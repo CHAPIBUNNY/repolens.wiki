@@ -7,7 +7,7 @@
 
 ## Domain: Other
 
-This domain contains the product’s core analysis and content-generation capabilities. Files named under src/ai and src/analyzers plus core configuration and scan entry points indicate responsibility for scanning repositories, running analyzers (type/graph/flow/domain inference), detecting drift, and producing AI-assisted document plans and sections. It also contains tests supporting these features.
+This domain contains the core product logic and uncategorized modules: AI-driven content generation, analysis engines, configuration, and test coverage. It appears to be where most business rules and feature implementations live (scanning, analysis, and document generation).
 
 Main modules:
 - tests
@@ -28,15 +28,15 @@ Main modules:
 - src/core/scan.js
 
 User-visible functionality:
-Users can initiate repository scans, receive analysis results (dependency graphs, inferred domains/flows, drift reports), and obtain AI-generated documentation sections or plans. The scan entry points suggest a scanning UI or CLI trigger exists.
+Users can trigger or view repository scans and receive analytical outputs such as dependency graphs, drift detection results, inferred domains, and AI-generated document plans/sections. The presence of scan pages suggests a scan-driven workflow accessible to users.
 
 Dependencies:
-- Shared Utilities for logging, error handling, metrics, and rate limiting
-- UI Components for assembling context shown to users
+- Shared Utilities
+- UI Components (integration likely for presenting analysis)
 
 ## Domain: Shared Utilities
 
-This domain provides common, reusable infrastructure that keeps the product reliable and observable. Utilities handle branching logic, error handling, structured logging, metrics collection, and request/rate controls used across analyzers, AI workflows, and core processes.
+This domain provides common helper code that supports stability, observability, and operational controls across the product. These utilities are foundational services used by analysis, AI, and core modules.
 
 Main modules:
 - src/utils/branch.js
@@ -46,22 +46,23 @@ Main modules:
 - src/utils/rate-limit.js
 
 User-visible functionality:
-End users don’t interact with these modules directly; they enable consistent behavior such as reliable scans, meaningful error messages, performance telemetry, and throttling to protect services during analysis or generation runs.
+There is no direct end-user feature here. Instead, these modules improve user experience indirectly by handling errors, logging, metrics collection, branch handling, and rate-limiting so scans and report generation behave reliably and transparently.
 
 Dependencies:
-- Consumed by Other (core analyzers and AI features)
-- Consumed by UI Components when building and presenting analysis context
+- None detected (used by Other and UI Components)
 
 ## Domain: UI Components
 
-This small domain focuses on building contextual pieces of analysis that are likely rendered to users or fed into document generation. The single listed module suggests a component responsible for assembling contextual information from analyzers into a form usable by interfaces or exporters.
+This domain is small in the scan and appears to contain components that prepare or assemble contextual data for presentation. The single detected module suggests UI-related logic is minimal or embedded in analyzer modules.
 
 Main modules:
 - src/analyzers/context-builder.js
 
 User-visible functionality:
-Users receive clearer, combined context in reports and generated documents—e.g., consolidated metadata and analysis fragments that make scan results and generated sections easier to read and act on.
+Likely contributes to the information shown to users by assembling context for analysis results or pages (for example, scan summaries or contextual details displayed in reports). Exact UI elements are not present in the scan; only context-building logic is visible.
 
 Dependencies:
-- Relies on Other for analyzer outputs and scan data
-- Uses Shared Utilities for logging, errors, and metrics
+- Other
+- Shared Utilities
+
+Note: Several decisions above are inferred from file names and structure. The scan provides limited direct information about interfaces, so descriptions focus on likely responsibilities and visible outcomes.
