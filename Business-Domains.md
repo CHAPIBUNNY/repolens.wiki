@@ -7,10 +7,10 @@
 
 ## Domain: Other
 
-This domain contains the core analysis and AI orchestration code. Business responsibility centers on analyzing repositories, inferring domain and flow structure, detecting drift, and generating AI-driven document plans and sections. It appears to implement the main scanning and analysis workflows that power RepoLens' insights.
+This domain contains the application’s core analysis, orchestration, and test artifacts. It groups modules that implement repository scanning, configuration, analyzers for different code types, and document-generation helpers. These pieces form the main business logic that inspects code, infers structure, and produces deliverables.
 
 Main modules:
-- tests
+- tests (test suite)
 - src
 - src/ai/document-plan.js
 - src/ai/generate-sections.js
@@ -25,18 +25,17 @@ Main modules:
 - src/analyzers/typescript-analyzer.js
 - src/core/config-schema.js
 - src/core/config.js
+- src/core/scan.js
 
 User-visible functionality:
-Users can trigger scans (scan entry points found under src/core/scan.js) to get repository analysis, domain and flow inferences, drift detection reports, and AI-generated document plans/sections derived from repository content.
+Users can initiate repository scans and receive analysis outputs such as inferred domain structure, dependency graphs, drift detection results, and generated document plans/sections (inferred from document-plan/generate-sections modules and the scan entry points).
 
 Dependencies:
-- Shared Utilities (for logging, errors, metrics, rate-limiting)
-- UI Components (for any front-facing context assembly)
-Note: dependency relationships are inferred from file organization.
+Shared Utilities; UI Components
 
 ## Domain: Shared Utilities
 
-This domain provides common helper services used across the project. Business responsibility is to supply reliable, centralized capabilities (logging, metrics, error handling, branch utilities, rate limiting) so analysis and AI modules remain focused on their domain logic.
+This domain provides common helper functions and infrastructure used across the codebase. It centralizes cross-cutting concerns so core modules and analyzers stay focused on business logic.
 
 Main modules:
 - src/utils/branch.js
@@ -46,22 +45,20 @@ Main modules:
 - src/utils/rate-limit.js
 
 User-visible functionality:
-End users do not interact with these directly. They improve the stability and observability of user-visible features (scans, reports, AI generation) by standardizing error behavior, logs, metrics, and API/operation throttling.
+No direct user UI; it enables reliable behavior for end features by supplying logging, error handling, metrics collection, rate limiting, and branch-related utilities that support scans and analyses.
 
 Dependencies:
-- None detected within the supplied context. These utilities are shared foundational services referenced by Other and UI Components.
+None (foundational). Used by Other and UI Components
 
 ## Domain: UI Components
 
-This domain contains reusable UI logic focused on composing analysis context. Business responsibility is to assemble and shape the data that presentation layers show to users—likely preparing context for rendering results or driving interactive flows.
+This small domain appears to host reusable presentation or context-building logic used when rendering analysis results or preparing context for other modules. It likely standardizes how analyzer results are assembled for display or downstream processing.
 
 Main modules:
 - src/analyzers/context-builder.js
 
 User-visible functionality:
-Users indirectly benefit when analysis results are displayed consistently. The context builder helps produce coherent views or structured payloads for UI screens that present scan results, inferred domains, or AI-generated documents. Exact UI pages/components are not present in the scan; details are limited.
+Supports consistent presentation and contextualization of analysis output—helping produce coherent views or reports from analyzer data (inferred from the context-builder module).
 
 Dependencies:
-- Shared Utilities (for common services like logging/metrics)
-- Other (consumes analysis outputs produced by analyzers)
-Note: UI surface material is minimal in the repository; finer UI behavior cannot be determined from the provided files.
+Shared Utilities; Other

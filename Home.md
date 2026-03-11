@@ -8,7 +8,7 @@
 |---|---|
 | **Project** | RepoLens |
 | **Branch** | `main` |
-| **Pages** | 15 |
+| **Pages** | 13 |
 | **Publisher** | GitHub Wiki |
 | **Source** | [RepoLens](https://github.com/CHAPIBUNNY/repolens) |
 
@@ -18,7 +18,6 @@
 
 - [[Executive Summary|Executive-Summary]] — High-level project summary for non-technical readers.
 - [[Business Domains|Business-Domains]] — Functional areas inferred from the repository and business logic.
-- [[Data Flows|Data-Flows]] — How information moves through the system and its major pathways.
 
 ## 🔧 For Engineers
 
@@ -34,7 +33,6 @@
 
 ## 🚀 For New Contributors
 
-- [[Developer Onboarding|Developer-Onboarding]] — What a new engineer needs to understand the repository quickly.
 - [[System Overview|System-Overview]] — Snapshot of stack, scale, structure, and detected capabilities.
 
 ## 📋 Change Tracking
