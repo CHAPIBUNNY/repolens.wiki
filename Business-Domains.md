@@ -7,7 +7,7 @@
 
 ## Domain: Other
 
-This uncategorized area appears to hold the core product logic: scanning, analysis, AI-driven document generation, configuration, and tests. It likely implements the main workflows that discover code structure and produce human-oriented outputs. Note: this description is inferred from filenames and counts; file contents were not inspected.
+This domain contains the core, uncategorized application logic and primary features of RepoLens. It holds scanning and analysis flows, AI-driven document planning and section generation, provider integrations, and the project's test surface. Business responsibility is delivering the main capabilities that analyze repositories and produce structured outputs such as document plans and generated sections.
 
 Main modules:
 - tests
@@ -15,18 +15,17 @@ Main modules:
 - src/ai/document-plan.js
 - src/ai/generate-sections.js
 - src/ai/prompts.js
-- (also contains analyzers and core files shown in top modules, e.g. src/analyzers/*, src/core/*)
 
 User-visible functionality:
-Users can initiate repository scans and receive analyses and generated documentation (plans and sections). The system performs code analysis (dependency graph, domain/flow inference, drift detection) and produces outputs used for reports or documentation.
+Users benefit from repository scanning and analysis features (scan orchestration, AI-backed document planning and section generation) and the outputs those produce. Tests in this domain support reliability but are not directly visible to end users.
 
 Dependencies:
-- Shared Utilities (logging, errors, metrics, rate limiting)
-- UI Components (context or presentation helpers)
+- Shared Utilities
+- UI Components
 
 ## Domain: Shared Utilities
 
-This domain provides common infrastructure used across the codebase: error handling, logging, metrics, branching helpers, and rate limiting. These utilities enable robustness, observability, and operational controls for the rest of the system. Note: inference based on filenames only.
+This domain provides common, reusable helpers that make the rest of the system reliable and observable. Its responsibility is to centralize error handling, logging, metrics, branching helpers, and rate-limiting so other parts of the product can focus on business logic.
 
 Main modules:
 - src/utils/branch.js
@@ -36,22 +35,21 @@ Main modules:
 - src/utils/rate-limit.js
 
 User-visible functionality:
-Not directly exposed to end users; it improves the user experience indirectly by producing clearer errors, consistent logs, reliable rate-limited operations, and metrics that support system health and dashboards.
+End users do not interact directly with these utilities. They improve the user experience indirectly by ensuring operations are logged, errors are handled cleanly, performance is measured, and external calls are protected from overload.
 
 Dependencies:
-- Other (consumers such as analyzers and core workflows)
-- UI Components (may use logging/metrics for presentation or telemetry)
+- (none detected)
 
 ## Domain: UI Components
 
-This small domain appears to focus on building contextual information for analyzers and any UI or report rendering. The single listed module suggests responsibility for assembling context used when presenting analysis results. Note: only file names indicate intent.
+This domain contains reusable components that help present analysis results and build context for displays. Its responsibility is preparing and shaping the information produced by analyzers so it can be rendered or consumed by front-end layers or output renderers.
 
 Main modules:
 - src/analyzers/context-builder.js
 
 User-visible functionality:
-Contributes to how analysis results are organized and displayed — shaping the context that users see in reports or generated documentation. It supports clearer, more structured output rather than raw analysis data.
+Users see the benefit through clearer, contextualized presentation of analysis outputs—context-builder prepares the data that drives how results, summaries, or documents are shown to users or downstream renderers.
 
 Dependencies:
-- Other (relies on analysis outputs and core scan results)
-- Shared Utilities (logging, errors, metrics used during context construction)
+- Shared Utilities
+- Other
