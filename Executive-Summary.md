@@ -5,42 +5,34 @@
 ---
 # Executive Summary
 
-## What this system does
-RepoLens appears to be a codebase analysis and documentation-generation tool focused on scanning repositories, inferring structure and domains, running language- and schema-specific analyzers, and producing rendered/published output and documents. The scan pipeline is central (noted by repeated scan page entries), and there are dedicated AI-driven modules for creating document plans and generating sections. The analysis covered 62 files.
+## What This System Does
 
-## Who it serves
-Primary users are engineering teams and technical writers who need automated insight into code structure, dependencies, and drift. Secondary audiences include release engineers, QA/security teams, and documentation/publishing workflows that consume generated artifacts.
+RepoLens is a general-purpose application built with multiple languages. The codebase contains **41 modules** spread across **62 files**, organized into 3 functional domains.
 
-## Core capabilities
-- Repository scanning and structural analysis (dependency graphs, domain inference).
-- Language/schema analyzers (TypeScript, Flow, GraphQL).
-- Drift detection (tracking changes against inferred expectations).
-- AI-assisted document generation (document plan, section generation, prompts, provider integration).
-- Rendering and publishing pipeline to produce consumable documentation or reports.
-- Shared utilities for logging, metrics, error handling and rate limiting to support operational concerns.
-- Test suite support via Vitest.
+It serves **3 application pages** to end users.
 
-## Main system areas
-- Core: configuration and scanning orchestration (src/core). Appears to be the entry point for scans and pipeline control.
-- Analyzers: modular analysis logic (src/analyzers) including dependency-graph, domain-inference, flow/typescript/GraphQL analyzers, and drift detection.
-- AI: document planning and generation helpers (src/ai) plus an AI provider abstraction for connecting to models.
-- Renderers/Publishers/Delivery: directories exist for rendering and publishing output, implying end-to-end generation to consumers.
-- Shared Utilities: common helpers for tracing, metrics, rate limiting and error handling (src/utils).
-- Tests and docs: a tests area and docs directory exist to support quality and user guidance.
+## Primary Functional Areas
 
-## Key dependencies
-- Test framework: Vitest is explicitly present. No other external frameworks, languages, or build tools are listed in the supplied context.
+The application is organized around the following business domains:
 
-## Operational and architectural risks
-- Large uncategorized area: a dominant "Other" domain suggests many modules lack clear domain boundaries, increasing maintenance friction.
-- Limited UI surface: only one UI component is detected, so user interaction or observability may be minimal.
-- No API routes: absence of programmatic APIs may limit integration with other systems or automation.
-- Undeclared tech stack: lack of explicit frameworks/languages/build tools in metadata creates onboarding and repeatability risks.
-- AI surface: AI provider and prompt code imply external model reliance; without explicit dependency details, there are operational and security considerations (rate limits, secrets, model drift).
+| Domain | Modules | Description |
+|--------|---------|-------------|
+| Other | 30 | Uncategorized module |
+| Shared Utilities | 10 | Common utilities and helper functions |
+| UI Components | 1 | Reusable user interface components |
 
-## Recommended focus areas
-- Clarify domain separation and move modules out of the uncategorized "Other" bucket.
-- Define and document the tech stack and deployment/runbook (languages, build tools, runtime).
-- Add or expose API endpoints if programmatic integration is required.
-- Harden AI integrations: document provider, secrets handling, rate-limit behavior, and testing strategy.
-- Expand UI/observability and increase test coverage where missing to reduce operational risk.
+## Technology Profile
+
+| Category | Details |
+|----------|---------|
+| Frameworks | Not detected |
+| Languages | Not detected |
+| Build Tools | Not detected |
+
+## Key Observations
+
+The codebase follows standard architectural patterns. The core functional areas — Other, Shared Utilities, UI Components — account for the majority of the application logic.
+
+---
+
+*This summary is generated deterministically from repository structure. Enable AI enhancement (`REPOLENS_AI_ENABLED=true`) for natural language insights tailored to non-technical readers.*

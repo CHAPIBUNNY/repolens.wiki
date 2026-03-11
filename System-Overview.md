@@ -6,32 +6,42 @@
 # System Overview
 
 ## Repository snapshot
-RepoLens contains 62 scanned files organized into 41 detected modules and 3 page routes. There are no detected API routes. The analysis highlights a codebase organized under multiple src/* roots with a notable test suite (15 test files). Test tooling observed: Vitest.
+- Project: RepoLens
+- Files scanned: 62, Modules detected: 41, Pages detected: 3, API routes detected: 0
+- Test framework observed: Vitest
+- No explicit frameworks, languages, or build tools were detected in the scan metadata.
 
 ## Main architectural layers
-From directory names and top files, the repository is arranged into these logical layers:
-- Core: configuration and scan entry points (src/core/config.js, src/core/config-schema.js, src/core/scan.js).
-- Analyzers: many single-purpose analyzer modules under src/analyzers (dependency-graph, domain-inference, drift-detector, typescript-analyzer, graphql-analyzer, flow-inference, context-builder).
-- AI / generation: small set of files under src/ai (prompts.js, document-plan.js, generate-sections.js, provider.js).
-- Utilities: shared helpers under src/utils (branch.js, errors.js, logger.js, metrics.js, rate-limit.js).
-- Presentation/publishing: directories exist for renderers, publishers, delivery, and docs, indicating output/publishing concerns though specific files were not enumerated in detail.
+The repository is organized into several logical roots that suggest layer responsibilities:
+- src/core — core configuration and scan entry point(s)
+- src/analyzers — static analysis and inference components
+- src/ai — document and generation helpers, prompts and provider integration
+- src/renderers, src/publishers, src/delivery — output/consumption surfaces (by name)
+- src/docs — documentation source
+- src/utils — shared utilities and helpers
+There is also a top-level tests area.
 
 ## Dominant domains
-- Other (uncategorized): 30 modules across 51 files; this is the largest bucket and contains most analyzer and AI files.
-- Shared Utilities: 10 modules (10 files) holding cross-cutting helpers.
-- UI Components: minimal footprint (1 module / 1 file: src/analyzers/context-builder.js listed here), suggesting limited reusable UI code.
+Three domain groupings were inferred from the structure:
+- Other (uncategorized): 30 modules / 51 files. Contains most of the codebase including tests, general src files, and AI helpers (document-plan.js, generate-sections.js, prompts.js).
+- Shared Utilities: 10 modules / 10 files. Key utilities include branch.js, errors.js, logger.js, metrics.js, rate-limit.js.
+- UI Components: 1 module / 1 file (src/analyzers/context-builder.js listed here).
 
 ## Main technology patterns
-- Modular analyzers: many analyzer files suggest a plugin-like or component pattern where small analyzer modules perform focused tasks.
-- Separation of concerns: distinct folders for core, analyzers, ai, utils, renderers, publishers imply clear responsibility boundaries.
-- Testing: a non-trivial test suite using Vitest.
-Note: explicit languages, frameworks, and build tools are not present in the scanned metadata.
+- Analyzer-first design: multiple analyzer modules (dependency-graph, drift-detector, flow-inference, graphql-analyzer, typescript-analyzer) indicate a pipeline of code-analysis concerns.
+- AI-assisted content generation: src/ai contains document-plan, generate-sections, prompts, and provider components, implying a generation/templating sub-system.
+- Clear separation of concerns by folder names (analyzers vs renderers vs publishers vs delivery vs docs).
+- Test coverage: a prominent tests folder with 15 files and Vitest listed as the test framework.
 
 ## Where most logic lives
-Most application logic appears under src/analyzers and src/ai. Core configuration and an entry scan page (src/core/scan.js) tie the pieces together. Shared utilities supply logging, error handling, metrics, and rate limiting.
+Most implementation appears under src/, with heavy concentration in:
+- src/analyzers — the largest set of focused analyzer modules
+- src/ai — logic for planning and producing document sections and prompt management
+- src/core — configuration (config.js, config-schema.js) and a scan entry point referenced by all detected pages (src/core/scan.js)
+Shared utilities in src/utils centralize cross-cutting support (logging, errors, metrics).
 
 ## Key observations
-- The repository is analyzer-centric: many small analyzer modules indicate extensibility and focused processing units.
-- Tests are substantial (15 files), indicating attention to verification.
-- No API routes were detected; three page entries all reference src/core/scan.js, suggesting a single scan-oriented entry point.
-- Tech details (language, framework, build tools) are not provided in the scanned metadata.
+- No API routes were detected; three "pages" all point to the same file (src/core/scan.js), suggesting a single entry/scan action surface.
+- Strong emphasis on analysis and content generation components rather than web/API endpoints.
+- Utility and analyzer code dominates; renderers/publishers/delivery folders imply downstream output stages but their contents were not enumerated in detail here.
+- The repository appears organized for a scan → analyze → generate → render/publish workflow, with test support via Vitest.

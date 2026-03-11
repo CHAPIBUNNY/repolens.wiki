@@ -6,40 +6,58 @@
 # Architecture Overview
 
 ## Architecture style
-The repository follows a layered, modular architecture with analyzer/processing components separated from configuration, utilities, and publishing/rendering concerns. The layout is directory-driven (repoRoots: src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, src/utils), suggesting pipeline-style processing where inputs are scanned, analyzed, enriched, and then rendered/published.
+RepoLens is organized as a layered, modular pipeline focused on static analysis and document generation. Layers are separated by responsibility: a small application entry (scan), an analyzer/service layer, AI-driven generation components, and publisher/renderer/delivery components. Common utilities and testing are centralized. The codebase leans toward composition of analyzers and processors rather than a monolithic service.
 
 ## Application layer
-Present: src/core contains config-schema.js, config.js and scan.js (the detected page entries all point at src/core/scan.js). This layer appears responsible for orchestration: configuration, scanning entry points, and kick‑starting analysis flows. There are 3 page entries mapped to the same scan module and no API routes detected.
+Present in src/core. Key files:
+- src/core/scan.js — listed as the primary page/entry point (three page route entries point to it).
+- src/core/config.js and src/core/config-schema.js — central configuration and validation.
+
+This layer orchestrates scans, reads configuration, and invokes downstream analyzers and renderers.
 
 ## UI / component layer
-Present: a very small component presence — src/analyzers/context-builder.js is listed under "UI Components" in the domain summary. There are no detected frontend frameworks or languages reported. This layer is minimal; treat it as lightweight components/helpers used by analyzers rather than a full UI stack.
+A minimal UI/component surface exists:
+- src/analyzers/context-builder.js is categorized under "UI Components" (single module, single file).
+
+This appears to be a reusable component used by analyzers to build contextual payloads rather than a full front-end. No other UI framework or components are detected.
 
 ## Domain / service layer
-Present: rich analyzer set under src/analyzers: dependency-graph.js, domain-inference.js, drift-detector.js, flow-inference.js, graphql-analyzer.js, typescript-analyzer.js and others. These modules implement domain logic and analytic services. The src/ai folder contains document-plan.js, generate-sections.js, prompts.js, provider.js — components that appear to generate or enrich content (plan/sections/prompts/provider). The service layer is where core processing and business rules live.
+The bulk of domain logic lives in src/analyzers and src/ai:
+- Analyzers: src/analyzers/dependency-graph.js, domain-inference.js, drift-detector.js, flow-inference.js, graphql-analyzer.js, typescript-analyzer.js. These implement analysis, inference, and detection responsibilities.
+- AI services: src/ai/document-plan.js, generate-sections.js, prompts.js, provider.js — components for plan generation and content synthesis.
+
+This layer implements the core business capabilities: analyzing code, inferring domains/flows, detecting drift, and generating document artifacts via AI modules.
 
 ## Data / integration layer
-Present: no external API routes were detected. Integration is likely local file/scan–based. RepoRoots include src/publishers, src/renderers, src/delivery which indicate output/integration channels (publishing and delivery are present as folders though not enumerated in topModules). Shared utilities (src/utils) provide helpers used across integrations.
+Integration and output are referenced by repository roots:
+- src/publishers, src/renderers, src/delivery, and src/docs appear intended for producing and delivering generated outputs. src/ai/provider.js likely abstracts an external AI provider.
+No API routes were detected (0 apiRoutes), and there are no declared external framework/integration entries in techStack.
 
 ## Cross-cutting concerns
-Present and centralized in src/utils: branch.js, errors.js, logger.js, metrics.js, rate-limit.js. These provide error handling, logging, metrics, branching logic and rate limiting — usable across core, analyzers and ai components. Tests are present (tests folder with 15 files) and Vitest is the test framework reported.
+Shared utilities are centralized under src/utils with explicit modules:
+- src/utils/branch.js, errors.js, logger.js, metrics.js, rate-limit.js
+These provide error handling, logging, metrics, rate limiting and branch handling across layers. Testing artifacts are present in tests/ (15 files) and the techStack indicates Vitest is used.
 
 ## Dependency flow
-Observed dependency direction (implicit from filenames and repo roots):
-- Entry/orchestration: src/core/scan.js reads configuration (src/core/config.js) and triggers processing.
-- Analysis layer: src/analyzers/* produce graphs, inference and contextual models (context-builder.js, dependency-graph.js, domain-inference.js, etc.).
-- Enrichment layer: src/ai/* consumes analyzer output to create plans and sections (document-plan.js, generate-sections.js, prompts.js, provider.js).
-- Output layer: src/renderers and src/publishers consume enriched results; src/delivery handles final delivery. Utilities in src/utils cross-cut these layers.
-No web APIs were detected; flows appear file/CLI or internal-service oriented.
+High-level flow:
+1. Entry: src/core/scan.js reads config (src/core/config.js).
+2. Application invokes analyzers (src/analyzers/*) to produce graphs, domain/flow inference and drift reports.
+3. Context builder and dependency-graph support analyzer composition.
+4. AI modules (src/ai/*) consume analyzer outputs to create document plans and sections via prompts and provider abstractions.
+5. Renderers/publishers/delivery produce final documentation or artifacts, stored in src/docs or published by src/publishers.
+
+The repository explicitly includes a dependency-graph analyzer to inspect and coordinate component dependencies.
 
 ## Architectural strengths
-- Clear separation: config/core, analyzers, ai enrichment, renderers/publishers/delivery and utils are distinct.
-- Rich analyzer suite: multiple focused analyzers make the system extensible for new analysis types (TypeScript, GraphQL, drift, flow).
-- Centralized cross-cutting utilities and a test suite (Vitest + tests folder) support quality and observability.
+- Clear separation: config/orchestration, analyzers, AI generation, and publishing are distinct.
+- Modular analyzers allow incremental addition of analysis capabilities (TypeScript, GraphQL, flow inference).
+- Centralized utilities (logging, errors, metrics) support consistent cross-cutting behavior.
+- Test directory (15 files) and Vitest indicate test infrastructure exists.
 
 ## Architectural weaknesses
-- Many modules categorized as "Other": 30 modules / 51 files are uncategorized, which can obscure boundaries and ownership.
-- Minimal UI layer and no detected API surface: integration points for external clients are not evident.
-- Tech stack fields are empty (frameworks, languages, buildTools); lack of explicit declaration increases onboarding friction.
-- Several repoRoots (publishers, renderers, delivery) are present but not represented in topModules, suggesting incomplete surface or under-tested code paths.
+- Tech stack metadata is sparse: techStack lists no frameworks, languages, or build tools; only file names (.js) hint at JavaScript. This limits automation and onboarding clarity.
+- Large "Other" domain (30 modules, 51 files) suggests weak module categorization; responsibilities may be unclear.
+- No detected API routes and minimal UI components: integration surface and user-facing endpoints are unclear.
+- Renderers/publishers/delivery appear present but their interfaces and external integrations are not described in the context.
 
-If you want, I can map the specific analyzer-to-ai-to-renderer call chain by scanning the listed files for exported functions and imports (requires file contents).
+If you want, I can produce a proposed call flow diagram or suggest refactoring priorities based on these observations.
