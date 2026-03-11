@@ -5,57 +5,79 @@
 ---
 # Developer Onboarding
 
-## Welcome
+## Start here
+1. Clone the repo and open it in your editor.
+2. Read the two core config files first: src/core/config-schema.js and src/core/config.js. They define runtime and validation expectations used throughout the codebase.
+3. Open the apparent entry point: src/core/scan.js. The project has three page routes that reference this file, so it’s the best place to understand how the system is invoked.
 
-This guide helps new contributors get oriented in the **RepoLens** repository. The project is built with general-purpose tools and standard languages, containing **41 modules** across **62 files**.
+Quick checks:
+- Run the test suite (Vitest is used). This validates behaviour while you learn.
+- Search the repo for "scan", "analyzer", and "provider" to locate call sites and integration points.
 
-## Repository Structure
+## Main folders
+Focus on the folders listed in repoRoots — these are the primary areas of work:
 
-The top-level directory is organized as follows:
+- src/core — Core orchestration, configuration, and the main scanner (src/core/scan.js).
+- src/analyzers — Multiple analyzers; look for context-builder.js, dependency-graph.js, domain-inference.js, drift-detector.js, flow-inference.js, graphql-analyzer.js, typescript-analyzer.js.
+- src/ai — AI-related building blocks: document-plan.js, generate-sections.js, prompts.js, provider.js.
+- src/renderers — Rendering output (review for how analysis results are turned into artifacts).
+- src/publishers — Publishing or exporting results (how rendered output is surfaced).
+- src/delivery — Delivery mechanisms for output (integrations or output targets).
+- src/docs — In-repo documentation and examples.
+- src/utils — Shared utilities: branch.js, errors.js, logger.js, metrics.js, rate-limit.js.
+- tests — The largest test area; use tests to learn expected behaviour and edge cases.
 
-| Directory | Purpose |
-|-----------|---------|
-| `src/core` | Project files |
-| `src/analyzers` | Project files |
-| `src/ai` | Project files |
-| `src/docs` | Project files |
-| `src/publishers` | Project files |
-| `src/renderers` | Project files |
-| `src/delivery` | Project files |
-| `src/utils` | Project files |
+## Core product flows
+To get productive, trace these flows in code (file names are important starting points):
 
-## Technology Stack
+1. Start point: src/core/scan.js — orchestration / route handling.
+2. Configuration: src/core/config.js + config-schema.js — load and validate settings.
+3. Analysis: modules under src/analyzers perform various codebase inferences (dependency graph, type/flow analysis, domain inference, drift detection, GraphQL analysis).
+4. Context assembly: src/analyzers/context-builder.js gathers data the rest of the system needs.
+5. AI processing: src/ai/provider.js, prompts.js, document-plan.js, generate-sections.js — create plans and generate artifacts from analyzer output.
+6. Rendering & publishing: src/renderers and src/publishers take generated content, render it, and publish/deliver via src/delivery.
 
-| Category | Technologies |
-|----------|-------------|
-| Frameworks | Not detected |
-| Languages | Not detected |
-| Build Tools | Not detected |
+Follow this path in code to understand end-to-end behaviour. Use tests to validate assumptions at each stage.
 
-## Largest Modules
+## Important routes
+- There are three page routes in the repository; all point to the same file: src/core/scan.js. No API routes are detected. Treat src/core/scan.js as the project’s public invocation point to understand how users trigger scans.
 
-These are the primary modules by file count — good starting points for understanding the system:
+## Important shared libraries
+Review src/utils early. These modules are used pervasively:
+- src/utils/logger.js — standardized logging across modules.
+- src/utils/errors.js — error types and helpers.
+- src/utils/metrics.js — telemetry/metrics hooks to observe behaviour.
+- src/utils/rate-limit.js — throttling helpers (useful when interacting with external services).
+- src/utils/branch.js — branch-related helpers (likely used for repo-specific logic).
 
-| Module | Files | Description |
-|--------|-------|-------------|
-| `tests` | 15 | Test infrastructure |
-| `src` | 8 | Core application module |
-| `src/ai/document-plan.js` | 1 | Core application module |
-| `src/ai/generate-sections.js` | 1 | Core application module |
-| `src/ai/prompts.js` | 1 | Core application module |
-| `src/ai/provider.js` | 1 | Core application module |
-| `src/analyzers/context-builder.js` | 1 | User interface components |
-| `src/analyzers/dependency-graph.js` | 1 | Code analysis and inference |
-| `src/analyzers/domain-inference.js` | 1 | Code analysis and inference |
-| `src/analyzers/drift-detector.js` | 1 | Code analysis and inference |
+Tests reference these utilities frequently — inspect tests to see usage examples.
 
-## Getting Started
+## Common change areas
+When making changes, the areas that typically need coordinated updates:
+- src/core/config.js and config-schema.js whenever behaviour or options change.
+- Any analyzer under src/analyzers when you change domain inference, dependency logic, or type analysis.
+- src/ai/* when altering generation prompts, plan shape, or provider integrations.
+- src/renderers and src/publishers when output format or delivery destinations change.
+- src/utils when you need consistent logging, error handling, or metrics across modules.
+- tests — keep tests updated to capture intended behaviour.
 
-1. Clone the repository and install dependencies
-2. Review the top-level directories above to understand the project layout
-3. Start with the largest modules listed above — they contain the core functionality
-4. Check for a `README.md` or `CONTRIBUTING.md` file for project-specific setup instructions
+## What to understand first
+Prioritize learning, in this order:
+1. src/core/scan.js — how the system is started and the high-level orchestration.
+2. src/core/config.js & config-schema.js — settings, validations, and defaults.
+3. A small analyzer (context-builder.js or dependency-graph.js) to see how inputs are produced.
+4. One AI flow: prompts.js → provider.js → document-plan.js → generate-sections.js to understand generation.
+5. src/utils/* for common services used everywhere.
+6. The tests that exercise the above components.
 
----
+Use tests as executable documentation: they show expected inputs and outputs.
 
-*This onboarding guide is generated deterministically. Enable AI enhancement (`REPOLENS_AI_ENABLED=true`) for a narrative-style guide with tips and common pitfalls.*
+## Known complexity hotspots
+- src/analyzers — multiple analyzers with different analysis techniques (type analysis, GraphQL, flow, dependency graph, domain inference). Each analyzer can be complex and may have edge cases tied to language semantics.
+- src/ai — prompt design, provider integrations, and generation pipelines are brittle: changing prompts or plan structure can ripple across renderers and publishers.
+- Configuration and schema (src/core/config-schema.js) — changes here affect validation and runtime behavior across the codebase.
+- Integration surfaces between analyzers → AI → renderers — these boundaries are where mismatched data shapes often cause bugs.
+
+If you need to make changes, add focused tests around these hotspots and run the Vitest suite to catch regressions.
+
+If anything is missing from this overview or you need runnable commands and environment info, that detail isn’t present in the scanned files—ask the team for the README or development scripts.

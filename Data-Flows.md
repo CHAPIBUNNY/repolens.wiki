@@ -5,10 +5,90 @@
 ---
 # Data Flows
 
-> Data flows describe how information moves through the system — from external inputs through processing layers to storage or presentation.
+## Repository scan (user-initiated scan)
 
-No data flows were detected. This typically means the system uses straightforward request–response patterns without distinct multi-step pipelines.
+A user triggers a repository scan (e.g., via the front-end page backed by src/core/scan.js). The system reads configuration, walks repo roots, and invokes analyzers to produce a code inventory and scan results that are returned to the user interface.
 
----
+Flow steps:
+1. User action on the scan page (src/core/scan.js) starts the scan.
+2. scan.js loads configuration via src/core/config.js (validated by src/core/config-schema.js).
+3. The scanner enumerates repo roots (src/core, src/analyzers, src/ai, etc.) and file lists.
+4. Relevant analyzers (dependency-graph.js, typescript-analyzer.js, graphql-analyzer.js, flow-inference.js) run over files to extract structure and metadata.
+5. Results are aggregated and returned to the page for display (scan.js renders or forwards results).
 
-*Enable AI enhancement (`REPOLENS_AI_ENABLED=true`) for heuristic-based flow descriptions.*
+Involved modules:
+- src/core/scan.js
+- src/core/config.js
+- src/core/config-schema.js
+- src/analyzers/dependency-graph.js
+- src/analyzers/typescript-analyzer.js
+- src/analyzers/graphql-analyzer.js
+- src/analyzers/flow-inference.js
+- repo roots (src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, src/utils)
+
+Critical dependencies:
+Configuration schema, file system access to repo roots, and the analyzer modules listed above.
+
+## Domain inference and classification
+
+After scanning, domain inference derives high-level groupings (e.g., "Shared Utilities", "UI Components", "Other") from analyzer outputs and dependency relationships.
+
+Flow steps:
+1. Aggregated scan metadata (file lists, imports, module names) is passed to domain-inference.js.
+2. dependency-graph.js provides module dependency relationships to inform grouping.
+3. flow-inference.js and drift-detector.js contribute heuristics about usage patterns and changes.
+4. domain-inference.js assigns modules into domains and produces domain summaries (module counts, top modules).
+5. Summaries are attached to scan results and surfaced to the user interface.
+
+Involved modules:
+- src/analyzers/domain-inference.js
+- src/analyzers/dependency-graph.js
+- src/analyzers/flow-inference.js
+- src/analyzers/drift-detector.js
+- src/analyzers/context-builder.js
+
+Critical dependencies:
+Dependency graph data, analyzer outputs (type/graph/flow), and context-building helpers to map files to domains.
+
+## AI-driven documentation generation
+
+The system can produce document plans and sections using AI helper modules that consume analyzer output and context to generate structured documentation content.
+
+Flow steps:
+1. Context is built from scan and analyzer outputs by src/analyzers/context-builder.js.
+2. document-plan.js consumes context to create an outline or plan for documentation.
+3. generate-sections.js uses prompts.js to craft specific prompts and calls provider.js to generate textual sections.
+4. Generated sections are assembled into a document, then optionally passed to renderers/publishers for output.
+
+Involved modules:
+- src/analyzers/context-builder.js
+- src/ai/document-plan.js
+- src/ai/prompts.js
+- src/ai/generate-sections.js
+- src/ai/provider.js
+- (optional) src/renderers, src/publishers (repo roots)
+
+Critical dependencies:
+Accurate analysis context, prompt templates (prompts.js), and the AI provider integration (provider.js). If render/publish is needed, renderer and publisher modules are required.
+
+## Telemetry, logging, and error handling
+
+Throughout scans and analyses, utilities capture logs, metrics, and enforce limits so the system remains observable and robust.
+
+Flow steps:
+1. Modules emit events or call logging utilities during operations (scan, analyze, generate).
+2. src/utils/logger.js records messages; src/utils/metrics.js increments counters or records timings.
+3. src/utils/errors.js standardizes error capture and propagation back to the caller (scan.js).
+4. src/utils/rate-limit.js enforces quotas or throttling for expensive operations; src/utils/branch.js may be used for conditional flows.
+5. Logged metrics and error summaries are surfaced to operators or included in returned results.
+
+Involved modules:
+- src/utils/logger.js
+- src/utils/metrics.js
+- src/utils/errors.js
+- src/utils/rate-limit.js
+- src/utils/branch.js
+- any caller modules (scan.js, analyzers, ai modules)
+
+Critical dependencies:
+Utility modules above, and consistent calls from scan and analyzer modules to emit telemetry and errors. Testing (Vitest) supports validation of these behaviors.

@@ -5,45 +5,60 @@
 ---
 # Business Domains
 
-> This document maps the codebase into business-oriented functional areas. Each domain represents a distinct area of responsibility.
+## Domain: Other
 
-**Total domains identified:** 3
+This is the core application area where most business logic lives. It groups uncategorized but essential capabilities: repository scanning and analysis, document generation using AI helpers, various analyzers (TypeScript, GraphQL, flow), dependency mapping, drift detection, and configuration handling. These pieces drive the product’s main value: understanding codebases and producing structured outputs.
 
----
+Main modules:
+- src/ai/document-plan.js
+- src/ai/generate-sections.js
+- src/ai/prompts.js
+- src/ai/provider.js
+- src/analyzers/context-builder.js
+- src/analyzers/dependency-graph.js
+- src/analyzers/domain-inference.js
+- src/analyzers/drift-detector.js
+- src/analyzers/flow-inference.js
+- src/analyzers/graphql-analyzer.js
+- src/analyzers/typescript-analyzer.js
+- src/core/config.js
+- src/core/scan.js
+- tests (test suite)
 
-## Other
+User-visible functionality:
+Users can trigger repository scans, get analyzer-driven summaries (dependency graphs, domain inference, drift reports), and receive AI-generated document plans and section drafts for the codebase.
 
-Uncategorized module
+Dependencies:
+- Shared Utilities
+- UI Components
 
-| Metric | Value |
-|--------|-------|
-| Modules | 30 |
-| Files | 51 |
+## Domain: Shared Utilities
 
-**Key modules:** `tests`, `src`, `src/ai/document-plan.js`, `src/ai/generate-sections.js`, `src/ai/prompts.js`
+This domain contains common helper code that supports reliability, observability, and operational behavior across the product. It centralizes error handling, logging, metrics, branch handling, and rate-limiting so other parts of the system can focus on core features.
 
-## Shared Utilities
+Main modules:
+- src/utils/branch.js
+- src/utils/errors.js
+- src/utils/logger.js
+- src/utils/metrics.js
+- src/utils/rate-limit.js
 
-Common utilities and helper functions
+User-visible functionality:
+Not directly visible, but enables consistent error messages, stable scanning behavior, performance metrics, and safe API or provider usage—improving the reliability and clarity of user-facing features.
 
-| Metric | Value |
-|--------|-------|
-| Modules | 10 |
-| Files | 10 |
+Dependencies:
+- None detected (consumed by other domains)
 
-**Key modules:** `src/utils/branch.js`, `src/utils/errors.js`, `src/utils/logger.js`, `src/utils/metrics.js`, `src/utils/rate-limit.js`
+## Domain: UI Components
 
-## UI Components
+This domain provides reusable components that prepare or format analysis output for presentation. From the layout of modules, its role is to construct contextual information used when showing analysis results or generated documents.
 
-Reusable user interface components
+Main modules:
+- src/analyzers/context-builder.js
 
-| Metric | Value |
-|--------|-------|
-| Modules | 1 |
-| Files | 1 |
+User-visible functionality:
+Helps produce well-structured, contextual views of analysis results and generated documentation so users receive clearer, organized insights from scans and AI outputs.
 
-**Key modules:** `src/analyzers/context-builder.js`
-
----
-
-*Domain mapping is based on directory naming conventions. Enable AI enhancement (`REPOLENS_AI_ENABLED=true`) for natural language descriptions aimed at non-technical stakeholders.*
+Dependencies:
+- Other
+- Shared Utilities
