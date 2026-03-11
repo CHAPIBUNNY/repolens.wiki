@@ -6,43 +6,41 @@
 # Executive Summary
 
 ## What this system does
-RepoLens appears to be a codebase analysis and documentation-generation tool that scans a repository, runs multiple static and behavioral analyzers, and assembles output artifacts (reports or pages). The codebase includes analyzer modules for dependency graphs, domain inference, type/flow inspection, GraphQL analysis, and drift detection. There is an AI-oriented submodule that creates document plans and generates sections, suggesting automated doc/report generation. The entrypoint for interactive or page-like output appears to be a scanner implementation (src/core/scan.js). The scan examined 62 files in this snapshot.
+RepoLens appears to be a codebase analysis and documentation-generation tool focused on scanning repositories, inferring structure and domains, running language- and schema-specific analyzers, and producing rendered/published output and documents. The scan pipeline is central (noted by repeated scan page entries), and there are dedicated AI-driven modules for creating document plans and generating sections. The analysis covered 62 files.
 
 ## Who it serves
-- Technical teams (engineers, architects) who need automated insight into code structure, dependencies, type/flow issues, and repository drift.
-- Documentation owners or product teams who want generated documentation or structured reports derived from source analysis.
-- Platform operators who need observability (metrics, logs, rate limiting) around analysis operations.
+Primary users are engineering teams and technical writers who need automated insight into code structure, dependencies, and drift. Secondary audiences include release engineers, QA/security teams, and documentation/publishing workflows that consume generated artifacts.
 
 ## Core capabilities
-- Static and semantic analysis: dependency graph, TypeScript and Flow inference, GraphQL inspection.
-- Drift detection: identifying divergence between expected and current repository state.
-- Domain inference: extracting probable domain boundaries or module groupings from code.
-- AI-assisted documentation: modules to craft document plans and generate content sections from analysis results.
-- Reporting/publishing pipeline: components for rendering, publishing and delivering generated outputs.
-- Operational utilities: logging, metrics, error handling, and rate limiting for controlled scans.
+- Repository scanning and structural analysis (dependency graphs, domain inference).
+- Language/schema analyzers (TypeScript, Flow, GraphQL).
+- Drift detection (tracking changes against inferred expectations).
+- AI-assisted document generation (document plan, section generation, prompts, provider integration).
+- Rendering and publishing pipeline to produce consumable documentation or reports.
+- Shared utilities for logging, metrics, error handling and rate limiting to support operational concerns.
+- Test suite support via Vitest.
 
 ## Main system areas
-- src/analyzers: core analysis engines (dependency graph, domain-inference, drift-detector, flow/type analyzers, GraphQL).
-- src/ai: AI-driven doc generation (document-plan, generate-sections, prompts, provider).
-- src/core: configuration and scanning orchestration (config, config-schema, scan entry).
-- src/utils: shared utilities (logger, metrics, errors, rate-limit, branch handling).
-- Rendering/publishing/delivery: modules noted under repo roots that format and push results to targets.
-- Tests and docs: a sizable tests area and docs support quality and user guidance.
+- Core: configuration and scanning orchestration (src/core). Appears to be the entry point for scans and pipeline control.
+- Analyzers: modular analysis logic (src/analyzers) including dependency-graph, domain-inference, flow/typescript/GraphQL analyzers, and drift detection.
+- AI: document planning and generation helpers (src/ai) plus an AI provider abstraction for connecting to models.
+- Renderers/Publishers/Delivery: directories exist for rendering and publishing output, implying end-to-end generation to consumers.
+- Shared Utilities: common helpers for tracing, metrics, rate limiting and error handling (src/utils).
+- Tests and docs: a tests area and docs directory exist to support quality and user guidance.
 
 ## Key dependencies
-- Vitest is present as the test framework.
-- No other external frameworks, languages, or build tools are declared in the provided context. An AI provider module exists, but no external provider libraries or credentials are visible in the snapshot.
+- Test framework: Vitest is explicitly present. No other external frameworks, languages, or build tools are listed in the supplied context.
 
 ## Operational and architectural risks
-- Organizational clarity: 30 of 41 detected modules are grouped as "Other / Uncategorized," indicating inconsistent module classification and potential maintainability friction.
-- Single entry pattern: all detected page routes reference the same scan implementation; this could create a single-point-of-change for UI/UX or integration behavior.
-- Sparse UI surface: only one UI component detected, suggesting limited interactive UX if broader user-facing features are planned.
-- Undeclared external dependencies: AI provider and publishing/delivery pieces are present conceptually but external integrations aren’t visible, which raises deployment and security unknowns.
-- Lack of detected API routes: no API endpoints are present in the context; if external automation or integrations are required, they may be missing.
+- Large uncategorized area: a dominant "Other" domain suggests many modules lack clear domain boundaries, increasing maintenance friction.
+- Limited UI surface: only one UI component is detected, so user interaction or observability may be minimal.
+- No API routes: absence of programmatic APIs may limit integration with other systems or automation.
+- Undeclared tech stack: lack of explicit frameworks/languages/build tools in metadata creates onboarding and repeatability risks.
+- AI surface: AI provider and prompt code imply external model reliance; without explicit dependency details, there are operational and security considerations (rate limits, secrets, model drift).
 
 ## Recommended focus areas
-- Catalog and reorganize modules into clearer domains to reduce the "Other" bucket and improve discoverability.
-- Document integration points and declare external dependencies (AI provider, publishing endpoints, auth) so deployment and security reviews are possible.
-- Expand UI surface or explicitly document intended UX if human-facing usage is required.
-- Harden operational aspects: validate logging, metrics, rate-limiting, and add deployment/CI specifics.
-- Add architecture docs that map analyzers → AI generation → render/publish pipeline to make capabilities and risks explicit.
+- Clarify domain separation and move modules out of the uncategorized "Other" bucket.
+- Define and document the tech stack and deployment/runbook (languages, build tools, runtime).
+- Add or expose API endpoints if programmatic integration is required.
+- Harden AI integrations: document provider, secrets handling, rate-limit behavior, and testing strategy.
+- Expand UI/observability and increase test coverage where missing to reduce operational risk.
