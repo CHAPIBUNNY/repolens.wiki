@@ -7,10 +7,11 @@
 
 ## Domain: Other
 
-This domain contains the application’s core analysis, orchestration, and test artifacts. It groups modules that implement repository scanning, configuration, analyzers for different code types, and document-generation helpers. These pieces form the main business logic that inspects code, infers structure, and produces deliverables.
+Business explanation
+This is the codebase’s core: analysis, orchestration and feature logic that drives RepoLens. It contains AI helpers, analyzers, configuration and project scanning. It also houses the majority of tests, indicating active verification of behavior.
 
 Main modules:
-- tests (test suite)
+- tests
 - src
 - src/ai/document-plan.js
 - src/ai/generate-sections.js
@@ -28,14 +29,16 @@ Main modules:
 - src/core/scan.js
 
 User-visible functionality:
-Users can initiate repository scans and receive analysis outputs such as inferred domain structure, dependency graphs, drift detection results, and generated document plans/sections (inferred from document-plan/generate-sections modules and the scan entry points).
+From structure, users can scan repositories (scan.js), run analyzers to infer domains, dependency graphs and code drift, and produce AI-driven document plans and generated sections. Tests indicate expected behavior is validated.
 
 Dependencies:
-Shared Utilities; UI Components
+- Shared Utilities (for logging, errors, metrics, rate-limiting)
+- UI Components (context building used by analyzers)
 
 ## Domain: Shared Utilities
 
-This domain provides common helper functions and infrastructure used across the codebase. It centralizes cross-cutting concerns so core modules and analyzers stay focused on business logic.
+Business explanation
+Shared Utilities provides cross-cutting, reusable helpers needed by the rest of the project: logging, error handling, metrics and rate limiting. It encapsulates infrastructure concerns so business logic remains focused.
 
 Main modules:
 - src/utils/branch.js
@@ -45,20 +48,22 @@ Main modules:
 - src/utils/rate-limit.js
 
 User-visible functionality:
-No direct user UI; it enables reliable behavior for end features by supplying logging, error handling, metrics collection, rate limiting, and branch-related utilities that support scans and analyses.
+Not directly user-facing; it improves reliability and observability of features users interact with (scans, analyzers, AI generation) by standardizing error handling, logging, metrics collection and rate controls.
 
 Dependencies:
-None (foundational). Used by Other and UI Components
+- None detected within the provided context (intended to be consumed by Other and UI Components)
 
 ## Domain: UI Components
 
-This small domain appears to host reusable presentation or context-building logic used when rendering analysis results or preparing context for other modules. It likely standardizes how analyzer results are assembled for display or downstream processing.
+Business explanation
+This domain holds reusable components that support user-facing flows or tooling integration. Only a single module is present, suggesting a focused component used by analyzers or small UI layers.
 
 Main modules:
 - src/analyzers/context-builder.js
 
 User-visible functionality:
-Supports consistent presentation and contextualization of analysis output—helping produce coherent views or reports from analyzer data (inferred from the context-builder module).
+Indirectly user-visible: it likely constructs contextual information that powers analyzer results or presentation layers (e.g., richer scan output or contextual UI views). Exact UI surfaces are not present in the scanned files.
 
 Dependencies:
-Shared Utilities; Other
+- Shared Utilities (for common helpers)
+- Other (consumes or complements analyzer logic)
