@@ -10,7 +10,7 @@ RepoLens generated this from the current git diff versus the base branch.
 ## Summary
 
 Added files: 0
-Removed files: 13
+Removed files: 12
 Modified files: 3
 Added routes: 0
 Removed routes: 0
@@ -23,7 +23,6 @@ Impacted modules: 2
 
 ## Removed Files
 
-- `node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json`
 - `node_modules/@esbuild/darwin-arm64/README.md`
 - `node_modules/@esbuild/darwin-arm64/bin/esbuild`
 - `node_modules/@esbuild/darwin-arm64/package.json`
