@@ -7,8 +7,7 @@
 
 ## Domain: Other
 
-Business explanation
-This is the primary uncategorized area holding core application logic, analyzers, AI document generation, configuration, and test code. It appears responsible for scanning and analyzing repositories, producing analysis artifacts, and driving AI-assisted content workflows (document plan, prompts, generation). Some responsibilities are inferred from filenames; source inspection would be needed for precise behavior.
+This domain contains the core product logic and analysis engines. It groups the primary application workflows: repository scanning, automated document planning and section generation, multiple code analyzers, configuration, and test coverage. It represents the business capabilities that perform insight extraction and prepare content or reports for users.
 
 Main modules:
 - tests
@@ -19,25 +18,22 @@ Main modules:
 - src/ai/provider.js
 - src/analyzers/context-builder.js
 - src/analyzers/dependency-graph.js
-- src/analyzers/domain-inference.js
 - src/analyzers/drift-detector.js
-- src/analyzers/flow-inference.js
 - src/analyzers/graphql-analyzer.js
 - src/analyzers/typescript-analyzer.js
-- src/core/config-schema.js
 - src/core/config.js
 - src/core/scan.js
 
 User-visible functionality:
-Users can trigger repository scans and receive analysis outputs and generated document content (plans/sections). The analyzers provide language, dependency and drift insights; AI modules generate structured documentation or sections. Exact UI/UX is not shown in the scanned files.
+From the structure, users can run repository scans (src/core/scan.js), get automated document plans and generated sections, and receive analysis outputs such as dependency graphs, drift detection, and type/schema insights. Tests indicate validation of these capabilities.
 
 Dependencies:
-- Shared Utilities
+- Shared Utilities (for logging, errors, metrics, rate limiting)
+- UI Components (context assembly used by analyzers)
 
 ## Domain: Shared Utilities
 
-Business explanation
-Shared Utilities provides common infrastructure used across the codebase: logging, error handling, metrics, rate limiting and branch handling. These modules standardize cross-cutting concerns so analysis and AI components remain focused on business logic.
+This domain provides foundational helper services used across the codebase. Its responsibility is to centralize common concerns like error handling, logging, metrics, branching logic, and rate control so product features remain consistent and observable.
 
 Main modules:
 - src/utils/branch.js
@@ -47,22 +43,21 @@ Main modules:
 - src/utils/rate-limit.js
 
 User-visible functionality:
-End users see the effect indirectly: more reliable scans, consistent error messages, measurable system behavior (metrics), and controlled API/workflow rates. There are no direct user interfaces in this domain.
+Utilities are not directly exposed to end users but ensure a stable experience: consistent error messages, reliable logging/observability, sensible rate limiting, and runtime metrics that support monitoring and troubleshooting.
 
 Dependencies:
-- (no other domains detected as dependencies)
+- none (foundation layer). Consumed by Other and UI Components.
 
 ## Domain: UI Components
 
-Business explanation
-Labeled as reusable UI components, this domain contains code intended to build contextual views for analyzers. Only one module was detected; its placement under analyzers suggests it assembles or formats analysis context for presentation. Details are limited by the available file list.
+This domain focuses on assembling presentation context for analysis output. It contains reusable pieces that prepare data for display or downstream rendering, helping translate analyzer results into user-facing context.
 
 Main modules:
 - src/analyzers/context-builder.js
 
 User-visible functionality:
-Likely prepares or structures analysis context for display in the application (e.g., contextual summaries, UI-ready payloads). Direct UI elements (buttons, pages) are not present in the scanned files.
+Inferred functionality includes building contextual views or payloads that drive UI screens or reports—e.g., packaging analyzer results so they can be rendered as readable summaries or documentation sections.
 
 Dependencies:
-- Shared Utilities
-- Other
+- Shared Utilities (for logging/errors/metrics)
+- Other (consumes analyzer outputs and scan results to build context)
