@@ -7,7 +7,7 @@
 
 ## Domain: Other
 
-This domain contains the core product logic and analysis engines. It groups the primary application workflows: repository scanning, automated document planning and section generation, multiple code analyzers, configuration, and test coverage. It represents the business capabilities that perform insight extraction and prepare content or reports for users.
+This uncategorized domain appears to contain the core application logic, analysis pipelines, AI-driven content modules, configuration, and the bulk of tests. Based on file names, it holds code that performs repository scanning and runs analyzers and AI document generation workflows. Details are inferred from structure; exact runtime behavior is not shown.
 
 Main modules:
 - tests
@@ -18,22 +18,26 @@ Main modules:
 - src/ai/provider.js
 - src/analyzers/context-builder.js
 - src/analyzers/dependency-graph.js
+- src/analyzers/domain-inference.js
 - src/analyzers/drift-detector.js
+- src/analyzers/flow-inference.js
 - src/analyzers/graphql-analyzer.js
 - src/analyzers/typescript-analyzer.js
+- src/core/config-schema.js
 - src/core/config.js
-- src/core/scan.js
 
 User-visible functionality:
-From the structure, users can run repository scans (src/core/scan.js), get automated document plans and generated sections, and receive analysis outputs such as dependency graphs, drift detection, and type/schema insights. Tests indicate validation of these capabilities.
+- Initiate repository scans (src/core/scan.js appears as a page entry).
+- Produce AI-backed document plans and generated sections.
+- Run analyzers for code structure, dependency graphs, drift detection, and type/GraphQL analysis.
 
 Dependencies:
-- Shared Utilities (for logging, errors, metrics, rate limiting)
-- UI Components (context assembly used by analyzers)
+- Shared Utilities (common helpers and infra).  
+(Insufficient context to list additional dependencies.)
 
 ## Domain: Shared Utilities
 
-This domain provides foundational helper services used across the codebase. Its responsibility is to centralize common concerns like error handling, logging, metrics, branching logic, and rate control so product features remain consistent and observable.
+This domain provides common helper functions and infrastructure-level utilities used across the codebase. It centralizes error handling, logging, metrics, rate limiting, and branch-related helpers so higher-level modules can remain focused on business logic.
 
 Main modules:
 - src/utils/branch.js
@@ -43,21 +47,23 @@ Main modules:
 - src/utils/rate-limit.js
 
 User-visible functionality:
-Utilities are not directly exposed to end users but ensure a stable experience: consistent error messages, reliable logging/observability, sensible rate limiting, and runtime metrics that support monitoring and troubleshooting.
+- No direct user-facing features. These modules enable reliable behavior for scans, analyzers, and AI generation by providing logging, error formatting, metrics collection, and request/rate controls.
 
 Dependencies:
-- none (foundation layer). Consumed by Other and UI Components.
+- None (infrastructure layer).  
+(Other domains are likely to depend on Shared Utilities.)
 
 ## Domain: UI Components
 
-This domain focuses on assembling presentation context for analysis output. It contains reusable pieces that prepare data for display or downstream rendering, helping translate analyzer results into user-facing context.
+This domain is intended for reusable user interface pieces, but only a single related module was detected. The module’s path suggests it may instead help build contextual data for analyzers or rendering; the role as UI versus analyzer helper is unclear from structure alone.
 
 Main modules:
 - src/analyzers/context-builder.js
 
 User-visible functionality:
-Inferred functionality includes building contextual views or payloads that drive UI screens or reports—e.g., packaging analyzer results so they can be rendered as readable summaries or documentation sections.
+- Unclear from files. It may prepare contextual information that supports rendered views or analysis outputs, but no explicit UI pages or renderer modules were detected.
 
 Dependencies:
-- Shared Utilities (for logging/errors/metrics)
-- Other (consumes analyzer outputs and scan results to build context)
+- Shared Utilities (for common helpers).  
+- Other (analyzers/core) — may consume or provide data to this module.  
+(Insufficient context to determine exact dependency graph.)

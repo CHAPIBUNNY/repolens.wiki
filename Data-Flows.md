@@ -5,126 +5,91 @@
 ---
 # Data Flows
 
-## Repository Scan (user-initiated)
+## Repository scan → analysis pipeline
 
-Plain language description:
-A user opens the scan page and requests a repository scan. The scan entrypoint collects configuration, walks repository roots, and hands code files to analyzers to produce a scan result shown in the UI.
+This flow describes what happens when a user triggers a repository scan (the central “scan” page). The system collects files, runs analyzers, and produces structured analysis artifacts (dependency graphs, domain inference, drift reports, etc.).
 
 Flow steps:
-1. User navigates to the scan page (entry: src/core/scan.js) and triggers a scan.
-2. src/core/scan.js loads configuration from src/core/config.js (validated by src/core/config-schema.js).
-3. The scan orchestrator enumerates repo roots (e.g., src/core, src/analyzers, src/ai, ...), reads files and forwards them to analyzer modules.
-4. Analyzer modules process files and return intermediate artifacts (dependency graphs, inferred domains, flow models).
-5. Results are aggregated and returned to the page process; UI renders summary and stores details for publishing or further processing.
+1. User opens or triggers the scan page handled by src/core/scan.js.
+2. scan.js loads configuration from src/core/config.js and validates against src/core/config-schema.js.
+3. The scan orchestration invokes analyzer modules under src/analyzers to process files and infer structure.
+4. Each analyzer (typescript, graphql, dependency-graph, flow-inference, domain-inference, drift-detector, context-builder) inspects code and emits structured outputs.
+5. Results are aggregated and handed back to the caller (page/UI or downstream renderer/publisher).
 
 Involved modules:
 - src/core/scan.js
 - src/core/config.js
 - src/core/config-schema.js
-- src/analyzers/* (see below)
-- repo roots (src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, src/utils)
-
-Critical dependencies:
-- File system access to repository roots
-- Config/schema in src/core
-- Analyzer modules under src/analyzers
-
-## Code Analysis Pipeline
-
-Plain language description:
-Code files are analyzed to build dependency graphs, infer domains and flows, and run language-specific analyzers (GraphQL, TypeScript). These analyses power visualizations, reports, and downstream AI generation.
-
-Flow steps:
-1. The orchestrator feeds source files to analyzers.
-2. src/analyzers/dependency-graph.js builds module relationships.
-3. src/analyzers/domain-inference.js groups modules into domains based on naming and graph structure.
-4. src/analyzers/flow-inference.js attempts to extract user-to-system flows.
-5. Language-specific analyzers (src/analyzers/graphql-analyzer.js, src/analyzers/typescript-analyzer.js) extract type/schema details.
-6. Analyzer outputs are normalized and returned to the scan aggregator.
-
-Involved modules:
-- src/analyzers/dependency-graph.js
-- src/analyzers/domain-inference.js
-- src/analyzers/flow-inference.js
-- src/analyzers/graphql-analyzer.js
 - src/analyzers/typescript-analyzer.js
-- src/analyzers/context-builder.js (for aggregated context)
+- src/analyzers/graphql-analyzer.js
+- src/analyzers/dependency-graph.js
+- src/analyzers/flow-inference.js
+- src/analyzers/domain-inference.js
+- src/analyzers/drift-detector.js
+- src/analyzers/context-builder.js
 
 Critical dependencies:
-- Clean access to source files under repo roots
-- Consistent module naming and file structure (used by domain inference)
-- src/analyzers/* implementations
+Relies on correct config, access to repository files, and the analyzer implementations. Shared utilities (logger, errors, metrics) support reliability and observability.
 
-## AI Document Generation
+## Analysis results → AI document generation
 
-Plain language description:
-When documentation or sections are needed, the AI module creates a document plan, generates sections, and uses prompts and a provider to produce text artifacts that explain code or flows.
+This flow describes how analysis outputs are transformed into human-friendly documents using the AI modules present in the repo.
 
 Flow steps:
-1. An aggregation of analysis outputs is passed to src/ai/document-plan.js to produce a high-level outline.
-2. src/ai/generate-sections.js iterates the outline and generates section drafts.
-3. src/ai/prompts.js builds prompt templates tailored to each section and analysis context.
-4. src/ai/provider.js sends prompts to the configured AI provider and receives generated text.
-5. Generated sections are assembled into a final document and returned to the caller (renderers or publishers).
+1. Aggregated analysis output from the analyzers is passed to the AI generation orchestrator (likely invoked after scan completes).
+2. The document planning module (src/ai/document-plan.js) creates a structure for the output document from analyzer data.
+3. Prompts are assembled by src/ai/prompts.js based on the plan and analysis context.
+4. src/ai/provider.js is called to send prompts to an AI provider and receive generated content.
+5. Generated sections are finalized and composed by src/ai/generate-sections.js into deliverable artifacts.
 
 Involved modules:
 - src/ai/document-plan.js
-- src/ai/generate-sections.js
 - src/ai/prompts.js
 - src/ai/provider.js
-- src/analyzers/context-builder.js (provides context for prompts)
+- src/ai/generate-sections.js
+- src/analyzers/context-builder.js (for contextual inputs)
 
 Critical dependencies:
-- Analyzer outputs (context, graphs, inferred domains)
-- A working AI provider integration in src/ai/provider.js
-- Prompt templates in src/ai/prompts.js
+Depends on well-structured analyzer output, prompt templates, and an AI provider integration via src/ai/provider.js. Logging and error utilities help track generation reliability.
 
-## Context Construction and Drift Detection
+## Generated output → renderers and publishers (render & deliver)
 
-Plain language description:
-A context builder consolidates analysis data into a coherent context for other subsystems (AI, renderer). A drift detector compares current analysis against prior snapshots to surface changes or regressions.
+This flow covers taking generated documents or analysis artifacts and producing final outputs (rendered files, published reports, or delivered assets).
 
 Flow steps:
-1. After analysis, src/analyzers/context-builder.js gathers outputs (graphs, domains, flow models).
-2. It normalizes metadata (file lists, modules, metrics) into a context object.
-3. src/analyzers/drift-detector.js compares the new context against stored snapshots to detect additions, removals, or structural changes.
-4. Drift results and enriched context are attached to scan results for display or to trigger follow-up actions (e.g., regenerate docs).
+1. The composed document/artifact from AI or analyzers is handed to renderer modules (found in src/renderers).
+2. Renderers produce target formats (HTML, markdown, etc.) or structured payloads.
+3. Publisher modules (src/publishers) take rendered artifacts and publish them to targets (file system, external services, or delivery pipelines).
+4. The delivery layer (src/delivery) handles transport, notifications, or final packaging.
+5. Completion status and metadata are recorded and surfaced to the invoking page or process.
 
 Involved modules:
-- src/analyzers/context-builder.js
-- src/analyzers/drift-detector.js
-- src/analyzers/dependency-graph.js (input)
-- src/analyzers/domain-inference.js (input)
+- src/renderers (repo root)
+- src/publishers (repo root)
+- src/delivery (repo root)
+- src/core/scan.js (as originator)
 
 Critical dependencies:
-- Persisted snapshots or prior scan data (for drift comparison)
-- Consistent context schema produced by context-builder
-- Aggregated analyzer outputs
+Requires renderers and publishers to be implemented and configured. Depends on config in src/core/config.js and utilities for logging/metrics and error handling.
 
-## Observability, Errors and Rate Controls
+## Observability, error handling, and rate control (support flow)
 
-Plain language description:
-Logging, metrics, error handling, and rate limiting capture operational state during scans and AI calls so operators can monitor, troubleshoot, and protect downstream services.
+This support flow describes cross-cutting concerns that affect scans, AI calls, rendering, and publishing.
 
 Flow steps:
-1. Operational code calls logging and metric helpers at key points (scan start/end, analyzer errors, AI calls).
-2. src/utils/rate-limit.js mediates outbound requests (e.g., to AI provider) to prevent overload.
-3. src/utils/errors.js standardizes error creation and formatting.
-4. src/utils/metrics.js emits counters/timers; src/utils/logger.js records structured logs.
-5. Observability outputs are collected by the runtime or forwarded by publishers.
+1. During any operation (scan, AI call, render, publish), modules use src/utils/logger.js to record progress and src/utils/metrics.js to emit metrics.
+2. Errors are normalized and handled via src/utils/errors.js; critical failures bubble up to the page or orchestrator.
+3. Rate limiting for external calls (e.g., AI provider) is enforced by src/utils/rate-limit.js to prevent throttling or abuse.
+4. Branch or contextual helpers (src/utils/branch.js) may modify behavior based on repo state or configuration.
+5. Test coverage and validation use the test suite (Vitest) under tests/ to ensure behavior.
 
 Involved modules:
 - src/utils/logger.js
 - src/utils/metrics.js
 - src/utils/errors.js
 - src/utils/rate-limit.js
-- src/utils/branch.js (branching logic used in flows)
+- src/utils/branch.js
+- tests (test files)
 
 Critical dependencies:
-- Instrumentation hooks in scan and analyzer modules
-- External sinks or runtime support for metrics/logs
-- Proper integration of rate limits where external calls occur
-
-Notes:
-- The repository includes a tests module (tests) using Vitest; it supports verification but is not part of runtime flows.
-- If you need more granular step-by-step mappings to specific functions within files, provide file contents.
+Observability and robustness depend on the utilities implementing consistent interfaces and the test suite to validate them. External providers must tolerate the configured rate limits.
