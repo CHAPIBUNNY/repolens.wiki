@@ -7,7 +7,7 @@
 
 ## Domain: Other
 
-This is the repository’s uncategorized core: application logic, analysis engines, and AI-driven document features that don’t fit a narrower category. It contains the scanning entry points, analyzers that inspect code and data, and AI helpers used to plan and generate content. This domain appears to hold the primary business workflows for analyzing repositories and producing structured output.
+This domain contains the core product workflows and many uncategorized pieces that implement the main business value: scanning code, analyzing structure, and generating document plans. It appears to centralize analyzers (for TypeScript, GraphQL, dependency graphs, flow/domain inference), AI-backed document generation (prompts, document-plan, generate-sections, provider), configuration, and the top-level scans and tests. For non-technical stakeholders, this is where the product “looks at” a codebase, identifies structure and drift, and produces suggested documentation or reportable findings.
 
 Main modules:
 - tests
@@ -15,18 +15,26 @@ Main modules:
 - src/ai/document-plan.js
 - src/ai/generate-sections.js
 - src/ai/prompts.js
-- (scan entry: src/core/scan.js referenced in routes)
+- src/ai/provider.js
+- src/analyzers/dependency-graph.js
+- src/analyzers/domain-inference.js
+- src/analyzers/drift-detector.js
+- src/analyzers/flow-inference.js
+- src/analyzers/graphql-analyzer.js
+- src/analyzers/typescript-analyzer.js
+- src/core/config.js
+- src/core/scan.js
 
 User-visible functionality:
-Users can trigger or view repository scans and receive generated document plans and section content derived from analysis. Test assets support quality and correctness of these features.
+Users can request repository scans that produce analyses and structured document plans, detect architectural drift, view inferred domains and flows, and obtain generated documentation sections or reports.
 
 Dependencies:
-- Shared Utilities (logging, error handling, metrics, rate limiting)
-- UI Components (context-building used by analyzers / renderers)
+- Shared Utilities
+- UI Components
 
 ## Domain: Shared Utilities
 
-This domain provides common, low-level services that keep the system reliable and observable. It centralizes error handling, logging, metrics, branch logic, and rate limiting so higher-level features remain focused on business behavior.
+This domain provides foundational helper code used across the product: logging, error handling, rate limiting, metrics, and branch utilities. These utilities enable consistent behavior (observability, resilience, and limits) for the higher-level analyzers and AI features. For business readers, this is the plumbing that keeps scans reliable, observable, and safe to run at scale.
 
 Main modules:
 - src/utils/branch.js
@@ -36,21 +44,21 @@ Main modules:
 - src/utils/rate-limit.js
 
 User-visible functionality:
-Not directly user-facing. It improves system stability, enforces usage limits, surfaces helpful error messages, and collects metrics that affect reliability and performance experienced by users.
+End users don’t interact directly with these files; instead they enable smoother, more reliable scans and analyses (better logs, controlled rates, and measurable metrics) which improves reporting quality and system stability.
 
 Dependencies:
-- No other domains required for its core roles (it is a foundational layer consumed by Other and UI Components)
+- (none identified within the provided domains)
 
 ## Domain: UI Components
 
-This small domain represents reusable pieces used when building presentation or context artifacts for analysis results. It appears focused on assembling the contextual data needed to render insights consistently.
+This small domain holds reusable UI-related pieces that prepare analysis context for rendering or presentation. The presence of a "context-builder" suggests it assembles the data slices that presentation layers will consume. For business stakeholders, this is the layer that shapes raw analysis into a coherent view for users.
 
 Main modules:
 - src/analyzers/context-builder.js
 
 User-visible functionality:
-Indirectly affects what users see by shaping the contextual information presented in scan results and generated documents—improving clarity and consistency of outputs.
+Supports user-facing pages or reports by assembling analysis results and context so that findings and generated documents are presented clearly and consistently.
 
 Dependencies:
-- Shared Utilities (for logging, errors, metrics)
-- Other (consumes or supplies analysis data used by the context builder)
+- Shared Utilities
+- Other
