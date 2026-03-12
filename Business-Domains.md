@@ -7,7 +7,7 @@
 
 ## Domain: Other
 
-This uncategorized domain appears to contain the core application logic, analysis pipelines, AI-driven content modules, configuration, and the bulk of tests. Based on file names, it holds code that performs repository scanning and runs analyzers and AI document generation workflows. Details are inferred from structure; exact runtime behavior is not shown.
+This is the uncategorized core of RepoLens containing the main analysis and AI-driven features. It appears to hold the scanning engine, analyzers (dependency graphs, drift detection, flow and type analyzers), and AI modules that plan and generate documentation. It also contains the bulk of tests and the central configuration.
 
 Main modules:
 - tests
@@ -15,29 +15,17 @@ Main modules:
 - src/ai/document-plan.js
 - src/ai/generate-sections.js
 - src/ai/prompts.js
-- src/ai/provider.js
-- src/analyzers/context-builder.js
-- src/analyzers/dependency-graph.js
-- src/analyzers/domain-inference.js
-- src/analyzers/drift-detector.js
-- src/analyzers/flow-inference.js
-- src/analyzers/graphql-analyzer.js
-- src/analyzers/typescript-analyzer.js
-- src/core/config-schema.js
-- src/core/config.js
+- (also contains analyzers and core config under src/)
 
 User-visible functionality:
-- Initiate repository scans (src/core/scan.js appears as a page entry).
-- Produce AI-backed document plans and generated sections.
-- Run analyzers for code structure, dependency graphs, drift detection, and type/GraphQL analysis.
+Users can run repository scans (src/core/scan.js) and benefit from automated analysis outputs. AI modules suggest or generate documentation sections and plans, and analyzers produce insights about dependencies, code drift, and type/flow issues.
 
 Dependencies:
-- Shared Utilities (common helpers and infra).  
-(Insufficient context to list additional dependencies.)
+Depends on Shared Utilities for logging, error handling, metrics, and rate limiting. Specific dependency links to UI Components are not explicit in the context.
 
 ## Domain: Shared Utilities
 
-This domain provides common helper functions and infrastructure-level utilities used across the codebase. It centralizes error handling, logging, metrics, rate limiting, and branch-related helpers so higher-level modules can remain focused on business logic.
+This domain provides common infrastructure used across the codebase: helpers for branching logic, consistent error handling, logging, metrics collection, and rate limiting. It exists to make the rest of the product more reliable, observable, and maintainable.
 
 Main modules:
 - src/utils/branch.js
@@ -47,23 +35,20 @@ Main modules:
 - src/utils/rate-limit.js
 
 User-visible functionality:
-- No direct user-facing features. These modules enable reliable behavior for scans, analyzers, and AI generation by providing logging, error formatting, metrics collection, and request/rate controls.
+Not directly user-facing. Indirectly improves user experience by stabilizing scans, surfacing consistent error messages, collecting usage/health metrics, and preventing overload through rate limiting.
 
 Dependencies:
-- None (infrastructure layer).  
-(Other domains are likely to depend on Shared Utilities.)
+Appears to be foundational and has no higher-level domain dependencies. Other domains (Other and UI Components) are likely consumers of these utilities.
 
 ## Domain: UI Components
 
-This domain is intended for reusable user interface pieces, but only a single related module was detected. The module’s path suggests it may instead help build contextual data for analyzers or rendering; the role as UI versus analyzer helper is unclear from structure alone.
+This small domain holds reusable UI-related building blocks; in this repo the identified module is a context-builder used by analyzers. Its role is to produce or organize contextual data that presentation layers or reports can use.
 
 Main modules:
 - src/analyzers/context-builder.js
 
 User-visible functionality:
-- Unclear from files. It may prepare contextual information that supports rendered views or analysis outputs, but no explicit UI pages or renderer modules were detected.
+Enables richer, contextual analysis outputs that users see in scan reports or generated documents. It shapes the data passed into renderer/presentation components so results are clearer and more actionable.
 
 Dependencies:
-- Shared Utilities (for common helpers).  
-- Other (analyzers/core) — may consume or provide data to this module.  
-(Insufficient context to determine exact dependency graph.)
+Likely depends on analyzers and core logic located in Other, and uses Shared Utilities for common services (logging, errors, metrics). The exact integration points are not fully detailed in the provided context.
