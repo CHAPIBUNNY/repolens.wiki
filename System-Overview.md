@@ -6,37 +6,30 @@
 # System Overview
 
 ## Repository snapshot
-Repo name: RepoLens. Scanned: 62 files across 41 modules. Detected pages: 3. No API routes detected. The repository roots include: src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, src/utils. The test suite uses Vitest.
+This scan examined 62 files and identified 41 modules. There are 3 pages detected and 0 API routes. The repository roots are organized under src/ with focused subfolders: src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, and src/utils. Vitest is present as the test framework; other framework, language, and build-tool metadata were not detected.
 
 ## Main architectural layers
-- Core: configuration and scan entry points (src/core).
-- Analyzers: a set of analysis engines (src/analyzers).
-- AI layer: modules that produce plans and generated content (src/ai).
-- Utilities: shared helpers for logging, errors, metrics, rate limiting (src/utils).
-- Rendering / publishing / delivery: directories exist for output stages (src/renderers, src/publishers, src/delivery).
-- Tests and docs: a nontrivial test area (tests) and documentation folder (src/docs).
+- Core: configuration and orchestration (e.g., src/core/config.js, src/core/config-schema.js).
+- Analyzers: a set of analysis modules (src/analyzers/*) that appear to implement dependency, type, flow, GraphQL and drift analysis.
+- AI-related: modules under src/ai (document-plan.js, generate-sections.js, prompts.js, provider.js) that look like higher-level content-generation or planning utilities.
+- Utilities: shared helpers under src/utils for logging, error handling, metrics, rate-limiting, and branch logic.
+- Delivery/rendering/publishing: folders exist for renderers, publishers, and delivery, suggesting output pathways (no detailed files listed in the top modules).
+- Tests: a sizable tests area (15 files) exercising the codebase.
 
 ## Dominant domains
-- Other (uncategorized): 30 modules, 51 files. Top entries include tests, src, and AI files such as src/ai/document-plan.js, src/ai/generate-sections.js, src/ai/prompts.js.
-- Shared Utilities: 10 modules, 10 files. Key utilities: src/utils/branch.js, errors.js, logger.js, metrics.js, rate-limit.js.
-- UI Components: 1 module, 1 file — src/analyzers/context-builder.js is listed here.
+- Other (Uncategorized): largest domain with 30 modules and 51 files; contains main code and tests (top modules: tests, src, and numerous src/ai files).
+- Shared Utilities: 10 modules / 10 files housing common helper functions (branch.js, errors.js, logger.js, metrics.js, rate-limit.js).
+- UI Components: minimal — a single detected component (src/analyzers/context-builder.js) listed under UI Components.
 
 ## Main technology patterns
-- File names indicate JavaScript modules (several .js files). No explicit frameworks, languages, or build tools are declared in the detected tech stack.
-- Testing is present and uses Vitest.
-- No API routes were detected; the repository appears oriented around analysis and generation workflows rather than serving HTTP APIs.
+- Analyzer-first structure: many analyzer modules indicate a plugin-like or modular analysis pipeline.
+- Central core + pluggable modules: core config and separate analyzer/ai directories suggest orchestration in core with specialized processing in subdirectories.
+- Test-driven presence: Vitest is included and tests are a prominent folder.
 
 ## Where most logic lives
-The bulk of observable logic is in:
-- src/analyzers — files like dependency-graph.js, domain-inference.js, drift-detector.js, flow-inference.js, graphql-analyzer.js, typescript-analyzer.js.
-- src/ai — document-plan.js, generate-sections.js, prompts.js, provider.js.
-- src/core — config.js and config-schema.js and scan.js (the scan.js file appears as the page entry point).
-
-These locations host the domain inference, analysis pipelines, AI-driven generation, and core configuration/scan orchestration.
+Most implementation logic appears in src/analyzers and src/ai, supported by core configuration in src/core and shared helpers in src/utils. The tests directory is also substantial, implying active validation around those areas.
 
 ## Key observations
-- Tests are substantial (15 files) suggesting active validation around core behavior.
-- Many modules are grouped under "Other" — domain categorization may be incomplete.
-- No API endpoints detected; interaction points appear to be CLI/scripted scan and generation flows (scan.js appears for the detected pages).
-- Minimal UI component surface in the scan; focus is on backend analysis/generation.
-- Tech metadata is sparse (no declared frameworks/build tools); repository relies on file structure and filenames to convey roles. If more detail is needed (build, runtime, language versions, or entry scripts), those artifacts are not present in the scanned snapshot.
+- No API routes detected; the project surface appears focused on analysis/generation rather than HTTP endpoints.
+- Three pages map to the same file (src/core/scan.js), suggesting a central scan entrypoint or repeatedly referenced page artifact.
+- Repo is heavy on analysis and AI orchestration but lacks explicit framework/language metadata in the scan; further inspection of file contents is needed to confirm languages and runtime details.
