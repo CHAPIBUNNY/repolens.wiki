@@ -51,6 +51,8 @@ Impacted modules: 4
 - `node_modules/esbuild/package.json`
 - `node_modules/fsevents/LICENSE`
 
+> Showing 25 of 109 removed files.
+
 ## Modified Files
 
 - `node_modules/.package-lock.json`
@@ -78,3 +80,5 @@ Impacted modules: 4
 - `node_modules/@vitest/mocker/package.json`
 - `node_modules/@vitest/pretty-format/dist/index.d.ts`
 - `node_modules/@vitest/pretty-format/dist/index.js`
+
+> Showing 25 of 133 modified files.

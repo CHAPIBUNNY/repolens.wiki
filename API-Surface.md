@@ -31,19 +31,19 @@ Third-party services the application connects to, grouped by category.
 
 | Service | Detected In |
 |---------|-------------|
-| Notion API | `src/init.js` |
+| Notion API | `src/doctor.js` |
+
+### Version Control
+
+| Service | Detected In |
+|---------|-------------|
+| GitHub API | `src/doctor.js` |
 
 ### Package Management
 
 | Service | Detected In |
 |---------|-------------|
 | npm Registry | `src/migrate.js` |
-
-### Version Control
-
-| Service | Detected In |
-|---------|-------------|
-| GitHub API | `src/core/scan.js` |
 
 ---
 

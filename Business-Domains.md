@@ -7,48 +7,123 @@
 
 ## Domain: Other
 
-This is the uncategorized core of RepoLens containing the main analysis and AI-driven features. It appears to hold the scanning engine, analyzers (dependency graphs, drift detection, flow and type analyzers), and AI modules that plan and generate documentation. It also contains the bulk of tests and the central configuration.
+This domain contains the core analysis and AI-driven features of RepoLens. It groups the primary logic that scans repositories, infers structure, runs analyzers, and orchestrates document generation workflows using AI helpers.
 
 Main modules:
-- tests
 - src
 - src/ai/document-plan.js
 - src/ai/generate-sections.js
 - src/ai/prompts.js
-- (also contains analyzers and core config under src/)
+- src/ai/provider.js
+- src/analyzers/context-builder.js
+- src/analyzers/dependency-graph.js
+- src/analyzers/domain-inference.js
+- src/analyzers/drift-detector.js
+- src/analyzers/flow-inference.js
+- src/analyzers/graphql-analyzer.js
+- src/analyzers/typescript-analyzer.js
+- src/core/scan.js (inferred from routes)
 
 User-visible functionality:
-Users can run repository scans (src/core/scan.js) and benefit from automated analysis outputs. AI modules suggest or generate documentation sections and plans, and analyzers produce insights about dependencies, code drift, and type/flow issues.
+Users can request repository analysis and receive structured outputs such as inferred domains, dependency graphs, drift detection results, and AI-generated document plans or section drafts. These features present insights about code organization and suggested documentation.
 
 Dependencies:
-Depends on Shared Utilities for logging, error handling, metrics, and rate limiting. Specific dependency links to UI Components are not explicit in the context.
+Shared Utilities; Configuration; Data Layer; UI Components; Analytics & Reporting; Search & Discovery; Testing.
+
+## Domain: Testing
+
+This domain houses the project's test suites, fixtures, and utilities. It ensures quality and validates behavior across the codebase.
+
+Main modules:
+- tests
+
+User-visible functionality:
+End users do not directly interact with tests. Tests increase confidence that scanning, analysis, and generation features behave as expected and reduce regressions.
+
+Dependencies:
+Other; Shared Utilities; Configuration; Data Layer (tests exercise and validate those domains).
 
 ## Domain: Shared Utilities
 
-This domain provides common infrastructure used across the codebase: helpers for branching logic, consistent error handling, logging, metrics collection, and rate limiting. It exists to make the rest of the product more reliable, observable, and maintainable.
+Shared Utilities provides common helper functions used across the application, such as logging, error handling, rate limiting, and retry logic.
 
 Main modules:
 - src/utils/branch.js
 - src/utils/errors.js
 - src/utils/logger.js
-- src/utils/metrics.js
 - src/utils/rate-limit.js
+- src/utils/retry.js
+- src/utils/metrics.js (also used for analytics)
 
 User-visible functionality:
-Not directly user-facing. Indirectly improves user experience by stabilizing scans, surfacing consistent error messages, collecting usage/health metrics, and preventing overload through rate limiting.
+Indirectly improves user experience by making features more reliable and traceable (consistent errors and logs, stabilized retries/rate-limited operations). Users benefit from smoother scanning and reporting.
 
 Dependencies:
-Appears to be foundational and has no higher-level domain dependencies. Other domains (Other and UI Components) are likely consumers of these utilities.
+None (foundation used by most other domains).
 
 ## Domain: UI Components
 
-This small domain holds reusable UI-related building blocks; in this repo the identified module is a context-builder used by analyzers. Its role is to produce or organize contextual data that presentation layers or reports can use.
+This domain contains reusable UI builders or context preparers that shape what is shown to users or fed into UI renderers.
 
 Main modules:
 - src/analyzers/context-builder.js
 
 User-visible functionality:
-Enables richer, contextual analysis outputs that users see in scan reports or generated documents. It shapes the data passed into renderer/presentation components so results are clearer and more actionable.
+Supports the presentation layer by constructing contextual information for views or reports—helping users see focused, relevant analysis results. It enables clearer, organized displays of scan outputs.
 
 Dependencies:
-Likely depends on analyzers and core logic located in Other, and uses Shared Utilities for common services (logging, errors, metrics). The exact integration points are not fully detailed in the provided context.
+Other; Shared Utilities; Configuration.
+
+## Domain: Data Layer
+
+Data Layer handles application data definitions and persistence-related schemas used by scanning and analysis flows.
+
+Main modules:
+- src/core/config-schema.js
+
+User-visible functionality:
+Users benefit from reliable behavior around configuration and stored settings; it enables consistent scanning results and predictable handling of project metadata.
+
+Dependencies:
+Configuration; Shared Utilities.
+
+## Domain: Configuration
+
+Configuration manages application settings and environment behavior. It centralizes how the tool is configured and customized.
+
+Main modules:
+- src/core/config.js
+
+User-visible functionality:
+Users can influence scanning and analysis through settings; configuration enables adapting RepoLens to different repositories or operational environments.
+
+Dependencies:
+Shared Utilities; Data Layer; Other.
+
+## Domain: Search & Discovery
+
+This domain is responsible for publishing, discovery, and any indexing or search-related actions that surface analysis results.
+
+Main modules:
+- src/publishers/index.js
+
+User-visible functionality:
+Users can find or navigate analyzed content—searching or discovering generated documents, reports, or published summaries derived from scans.
+
+Dependencies:
+Other; Shared Utilities; UI Components; Configuration.
+
+## Domain: Analytics & Reporting
+
+Analytics & Reporting provides metrics and reporting helpers to measure usage, performance, and outcomes of scans and generation jobs.
+
+Main modules:
+- src/utils/metrics.js
+
+User-visible functionality:
+Delivers dashboards or metric-backed feedback (via reports or internal telemetry) so stakeholders can understand scan coverage, processing performance, or trends over time.
+
+Dependencies:
+Shared Utilities; Data Layer; Configuration; Other.
+
+If any domain descriptions need more detail, the repository structure (file contents) would be required to expand beyond these high-level responsibilities.

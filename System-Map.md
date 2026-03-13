@@ -7,7 +7,9 @@
 
 > What is this? This visual diagram shows how different parts of your codebase connect to each other. Arrows indicate dependencies (which modules use which).
 
-Showing: 30 modules and 0 relationships
+Showing: 30 modules and 1 relationships
+
+**Source:** Real import analysis
 
 ---
 
@@ -44,7 +46,8 @@ Showing: 30 modules and 0 relationships
 │
 ✅  TESTING
 │
-└── tests (15 files)
+└── tests (16 files)
+       → src
 │
 📦  OTHER
 │
@@ -65,6 +68,6 @@ Showing: 30 modules and 0 relationships
 │
 
 Legend:
-  →  depends on / uses
+  →  imports / depends on
   ╌→ tests
 ```
