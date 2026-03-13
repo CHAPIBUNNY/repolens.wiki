@@ -15,7 +15,7 @@
 
 | Module | Files | Role |
 |--------|-------|------|
-| `tests` | 17 | Test suites and fixtures |
+| `tests` | 18 | Test suites and fixtures |
 | `src` | 8 | Application module |
 | `src/ai/document-plan.js` | 1 | Documentation generation |
 | `src/ai/generate-sections.js` | 1 | Application module |

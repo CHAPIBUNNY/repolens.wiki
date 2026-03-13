@@ -5,7 +5,7 @@
 ---
 # Dependency Graph
 
-> 67 files · 138 imports · 10 external packages · ✓ no circular dependencies · 2 orphan file(s)
+> 68 files · 148 imports · 10 external packages · ✓ no circular dependencies · 2 orphan file(s)
 
 This document maps every import relationship in the codebase, identifies the most-connected modules, and flags circular dependencies that may complicate refactoring or increase build times.
 
@@ -13,8 +13,8 @@ This document maps every import relationship in the codebase, identifies the mos
 
 | Metric | Value |
 |--------|-------|
-| Source files | 67 |
-| Import edges | 138 |
+| Source files | 68 |
+| Import edges | 148 |
 | External packages | 10 |
 | Circular dependencies | 0 |
 | Orphan files (no imports or importers) | 2 |
