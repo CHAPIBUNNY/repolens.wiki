@@ -6,81 +6,70 @@
 # Developer Onboarding
 
 ## Start here
-Welcome to RepoLens. The codebase centers on repository analysis and content generation (see folder names under src/*). The repository layout is small (63 files scanned), with heavy focus on analyzers and AI-driven document generation. The detected test framework is Vitest. The project context does not include explicit language, framework, or build-tool details — check the repository root (package.json, README, or ask the team) for exact setup commands.
+1. Read the configuration files first: src/core/config.js and src/core/config-schema.js. These define how the application is configured and what settings are required.
+2. Explore the repo roots to get a mental map: src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, src/utils.
+3. Run the test suite early to validate your environment and get fast feedback — the project uses Vitest (tests are in the tests/ folder).
+4. Open src/core/scan.js — it’s the primary page entry used by the app (appears as the main scan page). Reading it will show the high-level flow from input → analysis → output.
 
-Immediate first steps
-- Clone the repo and open it in your editor.
-- Locate and read src/core/config.js and src/core/config-schema.js to understand configuration and required environment variables.
-- Open src/core/scan.js — this file is referenced by the app’s page routes and likely orchestrates the scanning flow.
-- Run the test suite (Vitest) or ask for the exact command if scripts aren’t documented.
+If anything is unclear from the files, ask a teammate and open the tests to see example usage.
 
 ## Main folders
-Focus on the following top-level roots (present under src/):
-
-- src/core
-  - config.js, config-schema.js — central configuration and schema validation.
-  - scan.js — entry point referenced by pages; likely orchestrates scans.
-- src/analyzers
-  - context-builder.js, dependency-graph.js, domain-inference.js, drift-detector.js, flow-inference.js, graphql-analyzer.js, typescript-analyzer.js
-  - These implement the analysis logic for repository structure, dependencies, domain inference, drift detection, and language-specific analyzers.
-- src/ai
-  - document-plan.js, generate-sections.js, prompts.js, provider.js
-  - Components that build prompts, interact with a provider, create document plans, and generate sections — central to content generation.
-- src/publishers
-  - index.js — likely responsible for publishing or exporting analyzed outputs.
-- src/renderers, src/delivery
-  - Related to rendering and delivering final output (present in repo roots; inspect their contents).
-- src/utils
-  - branch.js, errors.js, logger.js, rate-limit.js, retry.js, metrics.js
-  - Shared utilities for logging, error handling, rate limiting, retries, and metrics.
-- tests
-  - 16 test files — important for understanding expected behavior and for validating changes.
+- src/core: Core configuration and orchestration (config.js, config-schema.js, scan entrypoints).
+- src/analyzers: Analyzer implementations — domain-inference, dependency-graph, flow-inference, drift-detector, graphql-analyzer, typescript-analyzer, and context-builder.
+- src/ai: AI-related logic — provider integration, prompts, document plan generation, and section generation (provider.js, prompts.js, document-plan.js, generate-sections.js).
+- src/utils: Shared utilities (branch.js, errors.js, logger.js, rate-limit.js, retry.js, metrics.js).
+- src/publishers: Publishing and discovery components (index.js).
+- src/renderers, src/delivery: Output rendering and delivery mechanisms (inspect these when implementing output changes).
+- src/docs: Project documentation sources.
+- tests: Test suites, fixtures, and examples (16 files).
 
 ## Core product flows
-Based on filenames and folder roles, the common flow is:
+The main high-level flow (from filenames and entrypoints):
+1. scan (src/core/scan.js) is the visible entry that triggers analysis of a repository or input.
+2. Core config (src/core/config.js/config-schema.js) controls behavior and plugins used by scans.
+3. Analyzers (src/analyzers/*) run various inference tasks — they build context, compute dependency graphs, infer domains and flows, detect drift, and analyze GraphQL/TypeScript artifacts.
+4. AI layer (src/ai/*) constructs document plans, prompts, and generates sections using an AI provider abstraction (provider.js).
+5. Publishers and renderers process the analysis results for discovery and output (src/publishers, src/renderers), and delivery handles final distribution.
 
-1. scan orchestration (src/core/scan.js) triggers repository analysis.
-2. analyzers (src/analyzers/*) inspect code: dependency graphs, domain inference, type- and GraphQL-specific analyses, drift detection, and flow inference.
-3. context construction (src/analyzers/context-builder.js) aggregates analysis outputs for downstream consumers.
-4. AI pipeline (src/ai/*) uses prompts and provider integrations to plan documents and generate sections (document-plan.js → generate-sections.js).
-5. publishers/renderers (src/publishers, src/renderers, src/delivery) format and deliver results to their final destination.
-
-Treat this as an inferred flow; validate by reading scan.js and the modules above.
+Read the scan entry and a representative analyzer (e.g., context-builder.js or dependency-graph.js) to see how data is passed between modules.
 
 ## Important routes
-- Pages: src/core/scan.js is mapped to the project’s page routes (three entries in routing data all point to this file). Exact route paths are not available in the scanned context. There are no detected API routes.
-- Action: open src/core/scan.js to confirm how routes and requests are handled and how it ties into the rest of the system.
+- Pages:
+  - src/core/scan.js — listed as the page entry (appears three times in route metadata). This is the primary UI/CLI entry point for scanning flows.
+- APIs:
+  - None detected (no api routes present).
 
 ## Important shared libraries
-Key util files to know early:
-- src/utils/logger.js — logging conventions and levels.
-- src/utils/errors.js — custom error types and handling patterns.
-- src/utils/rate-limit.js and src/utils/retry.js — concurrency and retry behavior for external calls (important for integrations).
-- src/utils/metrics.js — instrumentation points for analytics and monitoring.
-- src/utils/branch.js — may contain branch/context helpers used across analyzers.
+- src/core/config.js and src/core/config-schema.js — central configuration and schema; change here affects the whole app.
+- src/utils/logger.js — centralized logging; use it to instrument new code.
+- src/utils/errors.js — standard error handling utilities.
+- src/utils/rate-limit.js and src/utils/retry.js — resilience primitives used by long-running or networked operations.
+- src/utils/metrics.js — analytics and reporting helpers.
+- src/utils/branch.js — utilities around branch handling (used by analyzers/publishers).
 
-These utilities are reused widely; changes here have broad impact.
+Reuse these utilities instead of adding ad-hoc implementations.
 
 ## Common change areas
-- Adding or modifying analyses: src/analyzers/* (dependency graph, domain inference, drift detector, language analyzers).
-- Tuning AI output: src/ai/prompts.js, document-plan.js, generate-sections.js, provider.js.
-- Configuration: src/core/config.js and config-schema.js — update these when introducing new env variables or behavioral flags.
-- Publishing/Output: src/publishers and src/renderers when you change output formats or destinations.
-- Tests: update tests/ to reflect behavior changes; run Vitest to verify.
+- Adding or changing an analyzer: modify src/analyzers, update how the analyzer is wired into the scan flow and tests.
+- Updating AI behavior: change prompts (src/ai/prompts.js), document plan logic, or provider integration.
+- Configuration changes: update config-schema.js and config.js and ensure tests cover expected config shapes.
+- Output changes: modify publishers, renderers, or delivery code paths.
+- Cross-cutting concerns: logging, retries, rate limits, and metrics live in src/utils — update consistently.
+
+When making changes, update tests under tests/ and run the Vitest suite.
 
 ## What to understand first
-- Configuration and schema (src/core/config.js, config-schema.js).
-- Orchestration entrypoint (src/core/scan.js).
-- One analyzer (e.g., dependency-graph.js) to learn analyzer patterns.
-- The context builder to see the data shape passed into AI generation.
-- AI pipeline (prompts.js → document-plan.js → generate-sections.js) to understand how content is constructed.
-- Shared utilities (logger, errors, retry/rate-limit) to follow conventions for error handling and retries.
+1. src/core/scan.js — overall orchestration and how analyzers/AI are invoked.
+2. src/core/config.js & config-schema.js — what can be configured and how features are enabled.
+3. One analyzer end-to-end (context-builder.js → dependency-graph.js or domain-inference.js) to learn data shapes and conventions.
+4. src/ai/provider.js and src/ai/prompts.js — how AI requests are composed and sent.
+5. src/utils/logger.js and retry/rate-limit utilities — apply these consistently for reliability.
 
 ## Known complexity hotspots
-- AI provider integration (src/ai/provider.js): external API interactions, rate limits, and provider-specific behavior. Expect edge cases and retriable failures.
-- Analyzers that infer semantics (domain-inference.js, flow-inference.js, drift-detector.js): these contain heuristics and may be subtle to change.
-- Language-specific analyzers (typescript-analyzer.js, graphql-analyzer.js): handling of ASTs/types can be brittle and require deep knowledge of language tooling.
-- Concurrency and reliability utilities (rate-limit.js, retry.js): changing these affects overall throughput and error characteristics.
-- Configuration schema (config-schema.js): adding flags or changing validation can change runtime behavior unexpectedly.
+- src/analyzers: Contains many inference components (dependency-graph, domain-inference, flow-inference, drift-detector, graphql-analyzer, typescript-analyzer). These modules likely interact and depend on precise input shapes — changes can cascade.
+- src/ai: Prompt design and provider integrations are fragile: subtle prompt edits or provider changes affect downstream outputs.
+- Resilience code: rate-limit and retry logic affect calls to external systems; bug fixes here impact throughput and stability.
+- Config schema: Changing config-schema.js can break many consumers; validate with tests and representative config files.
+- Tests: The tests/ folder has substantial coverage; ensure changes are accompanied by updated tests.
 
-If anything in the repo is unclear (missing build scripts, undefined runtime expectations), ask the team for the standard local setup and deployment steps before making changes.
+If you need to make behavior-changing edits, start with small, well-covered components and add tests. When in doubt, trace an example scan in the tests to see the full execution path.

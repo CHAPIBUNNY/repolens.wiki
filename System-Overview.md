@@ -6,33 +6,36 @@
 # System Overview
 
 ## Repository snapshot
-RepoLens contains 63 scanned files across 41 detected modules. It reports 3 page routes and 0 API routes. The test suite is relatively prominent (16 test files). Top paths include src, tests, and several analyzer and AI-related files under src/analyzers and src/ai. Root folders observed: src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, src/utils.
+Repo name: RepoLens. The scan covered 63 files and identified 41 modules. There are 3 page routes and no API routes. Test code is substantial (16 files), and the codebase is organized into several top-level roots: src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, src/utils.
 
 ## Main architectural layers
-- Core: configuration and scanning entry points live under src/core (notably config.js and config-schema.js).
-- Analyzers: analysis logic (dependency, flow, drift, GraphQL, TypeScript) in src/analyzers.
-- AI helpers: document planning and section generation in src/ai with provider and prompts.
-- Publishers / Renderers / Delivery: publishing and rendering code organized under src/publishers, src/renderers, src/delivery.
-- Utilities: shared helpers (logging, retry, rate-limiting, errors, branch utils) in src/utils.
-- Tests: a sizeable test suite in tests/ using Vitest.
+- Core: configuration and the main scan entry (src/core/config.js, src/core/config-schema.js, src/core/scan.js).
+- Analyzers: multiple focused analysis modules (dependency graph, flow inference, GraphQL and TypeScript analyzers, drift detection).
+- AI/Generation: modules for document planning and content generation (document-plan.js, generate-sections.js, prompts.js, provider.js).
+- Presentation/Output: publishers, renderers and delivery directories suggest components that transform analysis results for consumption.
+- Utilities and support: shared helpers (errors, logger, rate-limit, retry, metrics) and a test suite.
 
 ## Dominant domains
-- Other (uncategorized): largest domain (26 modules, 33 files). Contains core entry points, AI modules, and many analyzer files.
-- Testing: 1 module, 16 files (tests).
-- Shared Utilities: 9 modules, 9 files (rate-limit, retry, logger, errors).
-- Smaller domains: UI Components (context builder), Data Layer (config schema), Configuration (config.js), Search & Discovery (publishers), Analytics (metrics util).
+The repository groups code into these observable domains:
+- Other (uncategorized): largest area with 26 modules and 33 files — contains core, analyzers, AI modules and other primary logic.
+- Testing: 16 test files; Vitest is the declared test framework.
+- Shared Utilities: helper modules for branching, error handling, logging, rate limiting, retries, and metrics.
+- Smaller focused domains: UI components (context-builder), Data Layer (config-schema), Configuration (config), Search & Discovery (publishers), Analytics & Reporting (metrics).
 
 ## Main technology patterns
-- Modular organization by concern (core, analyzers, ai, utils, publishers).
-- Analyzer-driven architecture: multiple specialized analyzer modules suggest a pipeline or set of independent analysis steps.
-- Shared utility layer for cross-cutting concerns (retry, rate-limit, logging).
-- Tests present and run with Vitest. Tooling, languages, and build tools are not specified in the scanned metadata.
+- Modular analyzers: multiple single-purpose analyzer modules imply a plugin-like or pipeline approach to analysis.
+- AI-assisted content generation: explicit ai/* files for prompts, document planning and generation suggest an integration layer for producing narrative output.
+- Centralized core and config: configuration and a single scan entry point imply a coordinated scanning workflow.
+- Testing with Vitest; no frameworks, languages or build tools are declared in the scanned metadata.
 
 ## Where most logic lives
-Most implementation appears in the uncategorized "Other" domain: src/analyzers and src/ai host the bulk of specialized logic (dependency-graph, drift-detector, flow-inference, document-plan, generate-sections, prompts, provider). Core orchestration and configuration live under src/core.
+Most application logic appears in the "Other" domain (src, src/analyzers, src/ai). Key files: analyzers (dependency-graph, flow-inference, graphql-analyzer, typescript-analyzer, drift-detector) and AI modules (document-plan, generate-sections, prompts, provider). Utilities support cross-cutting concerns.
 
 ## Key observations
-- No API routes detected; 3 page routes all point to the same core scanner file (src/core/scan.js).
-- Strong focus on analysis and AI-driven generation rather than web/API surface.
-- Clear utility layer for resiliency and observability (retry, rate-limit, logger, metrics).
-- Tests are present (Vitest) but overall repo lacks explicit metadata about languages or build tools in the provided scan.
+- The repo is compact but focused on analysis + generation concerns.
+- All detected pages route to src/core/scan.js (three entries point to the same file).
+- No API routes were found; outputs likely produced as files or internal artifacts.
+- Tests are prominent (16 files), indicating attention to correctness.
+- Configuration is explicit (config.js + config-schema.js) and metrics/logging utilities are present for observability.
+
+If you want, I can produce a suggested mapping of responsibilities or a dependency map based on these modules.
