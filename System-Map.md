@@ -44,7 +44,7 @@ Showing: 30 modules and 1 relationships
 │
 ✅  TESTING
 │
-└── tests (20 files)
+└── tests (21 files)
        → src
 │
 📦  OTHER

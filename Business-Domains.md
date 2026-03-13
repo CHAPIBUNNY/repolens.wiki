@@ -5,9 +5,11 @@
 ---
 # Business Domains
 
+Note: Some descriptions are inferred from file and folder names in the scan output; source code was not provided in detail.
+
 ## Domain: Other
 
-This uncategorized area houses the core analysis and AI-driven capabilities of the product. It appears to include the primary scanning, analysis, and AI content-generation logic that produce insights about repositories and generate structured document output.
+This domain holds uncategorized core capabilities and the AI/analysis features that drive the product's behavior. It appears to include the main scanning, analysis and AI orchestration logic responsible for exploring repositories and producing structured outputs.
 
 Main modules:
 - src
@@ -15,43 +17,32 @@ Main modules:
 - src/ai/generate-sections.js
 - src/ai/prompts.js
 - src/ai/provider.js
-- src/analyzers/codeowners.js
-- src/analyzers/dependency-graph.js
-- src/analyzers/domain-inference.js
-- src/analyzers/drift-detector.js
-- src/analyzers/flow-inference.js
-- src/analyzers/graphql-analyzer.js
-- src/analyzers/monorepo-detector.js
-- src/analyzers/typescript-analyzer.js
 
 User-visible functionality:
-Users benefit from automated repository analysis, AI-crafted document plans and content sections, and insights such as dependency maps, domain inference, drift detection, and language-specific analysis.
+Users can request repository scans and receive structured analyses or generated documentation sections (AI-driven document planning and content generation are indicated).
 
 Dependencies:
-- Shared Utilities (helpers, logging, caching)
-- Configuration (runtime settings)
-- Data Layer (schema/config persistence)
-- UI Components (contextual display)
+- Shared Utilities (logging, caching, rate limits)
+- Configuration (app settings)
+- Data Layer (schemas/persistence)
+- Analytics & Reporting
 
 ## Domain: Testing
 
-This domain contains test suites and fixtures that validate application behavior and guard quality during development and releases.
+This domain contains automated tests, fixtures, and utilities that verify the system works as expected.
 
 Main modules:
 - tests
 
 User-visible functionality:
-There is no direct user-facing feature; tests ensure the product is stable and that analysis and generation features behave as expected.
+End users do not interact directly; testing ensures reliability and prevents regressions in scan, analysis, and publishing features.
 
 Dependencies:
-- Other (analysis and AI code under test)
-- Shared Utilities (helpers used in tests)
-- Configuration (test settings)
-- Data Layer (if persistence is exercised)
+- Depends on all executable domains (Other, Shared Utilities, Configuration, Data Layer, Search & Discovery, Analytics & Reporting)
 
 ## Domain: Shared Utilities
 
-Shared Utilities provides cross-cutting helper functions and infrastructure used across the codebase: error handling, logging, rate limiting, caching, and branch utilities.
+Provides common helpers used across the application: logging, error handling, caching, and rate-limiting utilities that keep the system stable and observable.
 
 Main modules:
 - src/utils/branch.js
@@ -61,81 +52,80 @@ Main modules:
 - src/utils/rate-limit.js
 
 User-visible functionality:
-Indirect — these utilities improve reliability, performance, and observability of user-facing features (faster scans, consistent error messages, rate-managed APIs).
+No direct UI, but enables consistent behavior such as reliable scans, cached results, and controlled request rates which improve user experience.
 
 Dependencies:
-- None core — this domain is a foundational dependency used by most other domains (Other, UI Components, Search & Discovery, Analytics & Reporting, Configuration, Data Layer).
+- Widely reused by Other, Configuration, Data Layer, Search & Discovery, Analytics & Reporting
 
 ## Domain: UI Components
 
-This domain supplies components or builders that prepare contextual information for user interfaces, helping present analysis results meaningfully.
+Holds reusable pieces that support user-facing interfaces or context construction used by analyzers.
 
 Main modules:
 - src/analyzers/context-builder.js
 
 User-visible functionality:
-End users receive richer, context-aware displays (e.g., summarized analysis context or prepared content segments) driven by this component.
+Supports building contextual information shown in scan results or dashboards (inferred). It helps present analysis in meaningful context to users.
 
 Dependencies:
-- Shared Utilities (logging, caching)
-- Other (analysis outputs)
-- Configuration (display/tuning settings)
+- Other (analysis logic)
+- Shared Utilities
 
 ## Domain: Data Layer
 
-Responsible for data access, models, and persistence-related schema; provides structured configuration or model definitions used by runtime systems.
+Manages application data structures and persistence-related schemas that shape how scan results and settings are stored.
 
 Main modules:
 - src/core/config-schema.js
 
 User-visible functionality:
-Indirect — ensures consistent validation and storage of configuration and structured data that underpin user features like scanning and publishing.
+Determines how configuration and scan results are validated and stored; affects what users can save or retrieve in the application.
 
 Dependencies:
-- Configuration (uses schema and settings)
-- Shared Utilities (validation, caching)
-- Other (consumed by analysis/publish flows)
+- Configuration
+- Shared Utilities
+- Other (for producing/storing scan outputs)
 
 ## Domain: Configuration
 
-Manages application configuration, environment settings, and runtime options that control behavior across the product.
+Contains application configuration and environment settings that drive runtime behavior and feature toggles.
 
 Main modules:
 - src/core/config.js
 
 User-visible functionality:
-Changes to configuration affect how scans behave, how content is generated, and feature toggles; not directly visible but alters user experience and results.
+Indirectly surfaces through configurable scan options, environment-based behavior, and admin settings that change how scanning or publishing runs.
 
 Dependencies:
-- Shared Utilities (for reading, logging)
-- Data Layer (schema definitions)
+- Data Layer (schema/validation)
+- Shared Utilities
 
 ## Domain: Search & Discovery
 
-Provides search, filtering, and content discovery/publishing entry points that let users find and surface analysis results or generated content.
+Implements publishing and discovery mechanisms for analysis output and derived content.
 
 Main modules:
 - src/publishers/index.js
 
 User-visible functionality:
-Users can discover, filter, and publish analysis results or generated documents; this module likely orchestrates visibility and distribution of content.
+Allows discovered content or scan results to be published, indexed, or made searchable so users can find insights across scans (inferred).
 
 Dependencies:
-- Data Layer (content storage)
-- Shared Utilities (caching, rate limits)
-- Other (content and analysis inputs)
+- Other (analysis output)
+- Shared Utilities
+- Data Layer
 
 ## Domain: Analytics & Reporting
 
-Collects and exposes metrics, supporting dashboards and reporting about system behavior, usage, and performance.
+Collects and exposes metrics and reporting helpers to measure usage, performance, and quality of scans.
 
 Main modules:
 - src/utils/metrics.js
 
 User-visible functionality:
-Delivers reporting and visibility into system health and usage patterns—used by operators and product owners to monitor and improve the service.
+Power dashboards, usage reports, and operational insights that help teams understand scan coverage and system health (inferred).
 
 Dependencies:
-- Shared Utilities (logging and error info)
-- Data Layer (store or aggregate metrics)
-- Configuration (metric collection settings)
+- Shared Utilities
+- Data Layer
+- Other
