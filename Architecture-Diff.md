@@ -10,8 +10,8 @@ RepoLens generated this from the current git diff versus the base branch.
 ## Summary
 
 Added files: 0
-Removed files: 109
-Modified files: 133
+Removed files: 111
+Modified files: 134
 Added routes: 0
 Removed routes: 0
 Impacted modules: 4
@@ -51,7 +51,7 @@ Impacted modules: 4
 - `node_modules/esbuild/package.json`
 - `node_modules/fsevents/LICENSE`
 
-> Showing 25 of 109 removed files.
+> Showing 25 of 111 removed files.
 
 ## Modified Files
 
@@ -81,4 +81,4 @@ Impacted modules: 4
 - `node_modules/@vitest/pretty-format/dist/index.d.ts`
 - `node_modules/@vitest/pretty-format/dist/index.js`
 
-> Showing 25 of 133 modified files.
+> Showing 25 of 134 modified files.
