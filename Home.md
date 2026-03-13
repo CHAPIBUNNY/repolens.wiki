@@ -14,6 +14,10 @@
 
 ---
 
+## 📊 For Stakeholders
+
+- [[Executive Summary|Executive-Summary]] — High-level project summary for non-technical readers.
+
 ## 🔧 For Engineers
 
 - [[Architecture Overview|Architecture-Overview]] — Layered technical view of the system and its major components.
@@ -29,7 +33,6 @@
 ## 🚀 For New Contributors
 
 - [[Developer Onboarding|Developer-Onboarding]] — What a new engineer needs to understand the repository quickly.
-- [[System Overview|System-Overview]] — Snapshot of stack, scale, structure, and detected capabilities.
 
 ## 📋 Change Tracking
 
