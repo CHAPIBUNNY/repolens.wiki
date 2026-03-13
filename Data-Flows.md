@@ -5,91 +5,117 @@
 ---
 # Data Flows
 
-## Repository scan → analysis pipeline
+## Repository scan and analysis
 
-This flow describes what happens when a user triggers a repository scan (the central “scan” page). The system collects files, runs analyzers, and produces structured analysis artifacts (dependency graphs, domain inference, drift reports, etc.).
+A user (or an automated job) triggers a repository scan which performs structural and semantic analysis. The system walks repository roots, runs specialized analyzers, and produces a consolidated analysis used by later steps.
 
 Flow steps:
-1. User opens or triggers the scan page handled by src/core/scan.js.
-2. scan.js loads configuration from src/core/config.js and validates against src/core/config-schema.js.
-3. The scan orchestration invokes analyzer modules under src/analyzers to process files and infer structure.
-4. Each analyzer (typescript, graphql, dependency-graph, flow-inference, domain-inference, drift-detector, context-builder) inspects code and emits structured outputs.
-5. Results are aggregated and handed back to the caller (page/UI or downstream renderer/publisher).
+1. User action triggers the scan entry point (pages: src/core/scan.js).
+2. scan.js initializes configuration from src/core/config.js and validates with src/core/config-schema.js.
+3. scan.js invokes analyzers in src/analyzers (dependency-graph.js, domain-inference.js, flow-inference.js, typescript-analyzer.js, graphql-analyzer.js, monorepo-detector.js, drift-detector.js, codeowners.js, context-builder.js) to extract structure, domains, dependencies, and contextual hints.
+4. Each analyzer reports findings back to the scan orchestrator; results are logged with src/utils/logger.js and errors routed via src/utils/errors.js.
+5. The scan produces a structured analysis used by downstream flows (AI generation, publishing).
 
 Involved modules:
 - src/core/scan.js
 - src/core/config.js
 - src/core/config-schema.js
+- src/analyzers/dependency-graph.js
+- src/analyzers/domain-inference.js
+- src/analyzers/flow-inference.js
 - src/analyzers/typescript-analyzer.js
 - src/analyzers/graphql-analyzer.js
-- src/analyzers/dependency-graph.js
-- src/analyzers/flow-inference.js
-- src/analyzers/domain-inference.js
+- src/analyzers/monorepo-detector.js
 - src/analyzers/drift-detector.js
+- src/analyzers/codeowners.js
 - src/analyzers/context-builder.js
+- src/utils/logger.js
+- src/utils/errors.js
 
 Critical dependencies:
-Relies on correct config, access to repository files, and the analyzer implementations. Shared utilities (logger, errors, metrics) support reliability and observability.
+Configuration files, analyzer implementations, and stable file system access; logging and error utilities.
 
-## Analysis results → AI document generation
+## AI-driven document planning and section generation
 
-This flow describes how analysis outputs are transformed into human-friendly documents using the AI modules present in the repo.
+After analysis, the system builds human-readable documentation or sections using AI helpers. This converts analyzer output into a document plan and concrete sections.
 
 Flow steps:
-1. Aggregated analysis output from the analyzers is passed to the AI generation orchestrator (likely invoked after scan completes).
-2. The document planning module (src/ai/document-plan.js) creates a structure for the output document from analyzer data.
-3. Prompts are assembled by src/ai/prompts.js based on the plan and analysis context.
-4. src/ai/provider.js is called to send prompts to an AI provider and receive generated content.
-5. Generated sections are finalized and composed by src/ai/generate-sections.js into deliverable artifacts.
+1. The orchestrator provides analyzer output and context to src/ai/document-plan.js.
+2. document-plan.js uses prompts from src/ai/prompts.js to shape intents and expected sections.
+3. src/ai/generate-sections.js calls the AI provider abstraction in src/ai/provider.js to produce text for each planned section.
+4. Generated sections are validated and stitched into a final document; failures are logged via src/utils/logger.js and retried or surfaced as errors.
+5. Final content is stored or handed to caching/publishing layers for delivery.
 
 Involved modules:
 - src/ai/document-plan.js
 - src/ai/prompts.js
-- src/ai/provider.js
 - src/ai/generate-sections.js
-- src/analyzers/context-builder.js (for contextual inputs)
-
-Critical dependencies:
-Depends on well-structured analyzer output, prompt templates, and an AI provider integration via src/ai/provider.js. Logging and error utilities help track generation reliability.
-
-## Generated output → renderers and publishers (render & deliver)
-
-This flow covers taking generated documents or analysis artifacts and producing final outputs (rendered files, published reports, or delivered assets).
-
-Flow steps:
-1. The composed document/artifact from AI or analyzers is handed to renderer modules (found in src/renderers).
-2. Renderers produce target formats (HTML, markdown, etc.) or structured payloads.
-3. Publisher modules (src/publishers) take rendered artifacts and publish them to targets (file system, external services, or delivery pipelines).
-4. The delivery layer (src/delivery) handles transport, notifications, or final packaging.
-5. Completion status and metadata are recorded and surfaced to the invoking page or process.
-
-Involved modules:
-- src/renderers (repo root)
-- src/publishers (repo root)
-- src/delivery (repo root)
-- src/core/scan.js (as originator)
-
-Critical dependencies:
-Requires renderers and publishers to be implemented and configured. Depends on config in src/core/config.js and utilities for logging/metrics and error handling.
-
-## Observability, error handling, and rate control (support flow)
-
-This support flow describes cross-cutting concerns that affect scans, AI calls, rendering, and publishing.
-
-Flow steps:
-1. During any operation (scan, AI call, render, publish), modules use src/utils/logger.js to record progress and src/utils/metrics.js to emit metrics.
-2. Errors are normalized and handled via src/utils/errors.js; critical failures bubble up to the page or orchestrator.
-3. Rate limiting for external calls (e.g., AI provider) is enforced by src/utils/rate-limit.js to prevent throttling or abuse.
-4. Branch or contextual helpers (src/utils/branch.js) may modify behavior based on repo state or configuration.
-5. Test coverage and validation use the test suite (Vitest) under tests/ to ensure behavior.
-
-Involved modules:
+- src/ai/provider.js
 - src/utils/logger.js
-- src/utils/metrics.js
 - src/utils/errors.js
-- src/utils/rate-limit.js
-- src/utils/branch.js
-- tests (test files)
+- src/utils/doc-cache.js (optional storage)
 
 Critical dependencies:
-Observability and robustness depend on the utilities implementing consistent interfaces and the test suite to validate them. External providers must tolerate the configured rate limits.
+AI provider integration, stable prompts and planners, input from analyzers, and doc-cache if used.
+
+## Caching, rate limiting, and retries
+
+To avoid repeated work and to protect external providers, the system caches generated artifacts and enforces rate limits.
+
+Flow steps:
+1. Before invoking expensive operations (AI or remote publishing), modules check cache via src/utils/doc-cache.js.
+2. If a cache hit occurs, the cached artifact is returned to the requester; otherwise, processing proceeds.
+3. When making external calls (e.g., via src/ai/provider.js), rate limiting logic in src/utils/rate-limit.js is applied to throttle requests.
+4. Failures trigger retry logic and are recorded through src/utils/logger.js and src/utils/errors.js.
+5. Successful results may be written back to doc-cache.js for future reuse.
+
+Involved modules:
+- src/utils/doc-cache.js
+- src/ai/provider.js
+- src/utils/rate-limit.js
+- src/utils/logger.js
+- src/utils/errors.js
+
+Critical dependencies:
+Stable cache storage, accurate rate-limit configuration, and the AI/provider reliability.
+
+## Publishing and discovery
+
+Once content or analysis is ready, it can be published or made discoverable through the publishers module and search indexers.
+
+Flow steps:
+1. The orchestrator sends final artifacts to src/publishers/index.js to prepare publishing payloads.
+2. publishers/index.js formats metadata and content for downstream consumers (renderers, search).
+3. Subscribers or delivery components (src/renderers, src/delivery) consume the published artifacts to present UIs or export data.
+4. The publishing flow records metrics via src/utils/metrics.js and logs status via src/utils/logger.js.
+
+Involved modules:
+- src/publishers/index.js
+- src/renderers (repo root)
+- src/delivery (repo root)
+- src/utils/metrics.js
+- src/utils/logger.js
+
+Critical dependencies:
+Publishers implementation, renderers/delivery consumers, and metrics instrumentation.
+
+## Observability, errors, and testing feedback loop
+
+The system records metrics and surfaces errors to enable ongoing improvement; test suites validate behaviors.
+
+Flow steps:
+1. Operational events and metrics are emitted from components (analyzers, AI, publishers) using src/utils/metrics.js and src/utils/logger.js.
+2. Errors are normalized through src/utils/errors.js and propagated to calling flows; critical failures may abort the operation.
+3. Test suites in tests/ exercise key flows (using Vitest) to verify analyzers, AI integration, caching, and publishers.
+4. Test results inform fixes; logs and metrics guide performance tuning and reliability improvements.
+
+Involved modules:
+- src/utils/metrics.js
+- src/utils/logger.js
+- src/utils/errors.js
+- tests (test suites)
+
+Critical dependencies:
+Accurate logging and metrics, comprehensive test coverage, and consistent error-handling patterns.
+
+If you want, I can produce a flow diagram or expand any flow with step-level responsibilities and expected inputs/outputs.
