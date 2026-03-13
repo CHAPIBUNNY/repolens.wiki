@@ -8,7 +8,7 @@
 |---|---|
 | **Project** | RepoLens |
 | **Branch** | `main` |
-| **Pages** | 14 |
+| **Pages** | 13 |
 | **Publisher** | GitHub Wiki |
 | **Source** | [RepoLens](https://github.com/CHAPIBUNNY/repolens) |
 
@@ -33,7 +33,6 @@
 
 ## 🚀 For New Contributors
 
-- [[Developer Onboarding|Developer-Onboarding]] — What a new engineer needs to understand the repository quickly.
 - [[System Overview|System-Overview]] — Snapshot of stack, scale, structure, and detected capabilities.
 
 ## 📋 Change Tracking

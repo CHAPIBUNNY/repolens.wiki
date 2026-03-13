@@ -5,39 +5,22 @@
 ---
 # System Overview
 
-## Repository snapshot
-RepoLens contains 71 scanned files and 44 detected modules. The scan detected 3 page entries and 0 API routes. The repository roots observed are: src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, and src/utils. Test artifacts are substantial: a tests folder accounts for 21 files.
+## Repository Snapshot
 
-## Main architectural layers
-The codebase is organized around several clear folder-level layers (observed as repo roots):
-- Core (src/core): central orchestration or scan entrypoints (e.g., src/core/scan.js).
-- Analyzers (src/analyzers): many analyzer modules (dependency, flow, typescript, GraphQL, monorepo, drift, domain inference, codeowners).
-- AI (src/ai): document-plan, generate-sections, prompts, provider.
-- Delivery/Render (src/renderers, src/delivery, src/publishers): publishing, rendering, delivery concerns.
-- Utilities (src/utils): shared helpers, caching, logging, rate-limiting, metrics.
-- Docs and tests: documentation sources and a substantial test suite.
+RepoLens is a small-to-medium codebase: 72 files scanned, 44 modules detected, 3 pages and 0 API routes. The repository roots show a focused layout (src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, src/utils). Tests are substantial (22 files under tests). The top modules include a compact src tree and several AI-focused files (document-plan.js, generate-sections.js, prompts.js, provider.js).
 
-## Dominant domains
-- Other / Uncategorized: 28 modules, 35 files. This is the largest grouping and includes the src tree and AI modules.
-- Testing: 1 module entry but 21 files — indicates heavy testing coverage or many fixtures.
-- Shared Utilities: 10 modules, 10 files — common helpers such as branch, doc-cache, errors, logger, rate-limit.
-- Smaller domains present for configuration (src/core/config.js, config-schema), search/publish (src/publishers/index.js), and analytics (src/utils/metrics.js).
+## Main Architectural Layers
 
-## Main technology patterns
-- File naming shows JavaScript modules (e.g., *.js under src/ai and src/analyzers).
-- Test framework: Vitest is explicitly listed.
-- No web framework, build tools, or languages are listed in the techStack metadata; pages detected all point to src/core/scan.js and there are no API routes.
+The structure suggests these architectural layers: core (src/core) for configuration and scan entry points; analyzers (src/analyzers) implementing static/heuristic analysis; AI processing (src/ai) for document generation or planning; publishers/renderers/delivery for output and distribution; shared utilities (src/utils) for cross-cutting concerns like logging, errors, rate-limiting and metrics; tests as a verification layer. Configuration/schema live under src/core.
 
-## Where most logic lives
-Most observable logic appears in:
-- src/analyzers (multiple single-purpose analyzer modules).
-- src/ai (document planning and generation helpers).
-- src/core/scan.js (referenced by all detected page routes).
-- tests (heavy presence suggests logic is exercised thoroughly).
+## Dominant Domains
 
-## Key observations
-- The project emphasizes analysis and content generation (many analyzers and AI-related modules).
-- A large, uncategorized "Other" area suggests consolidation or clearer domain boundaries would help.
-- Tests are prominent, with Vitest used.
-- No API endpoints detected; pages map to the same core scan file.
-- Metadata lacks explicit framework/build/language entries beyond tests and .js filenames, so some environment details are missing.
+Dominant domains are: Other/Uncategorized (largest by module count, contains src and many ai files), Testing (large test suite and fixtures), Shared Utilities (helpers such as branch, doc-cache, logger, rate-limit, errors), UI Components (single context-builder analyzer), Data Layer (config-schema), Configuration (core config), Search & Discovery (publishers index), and Analytics & Reporting (metrics utility). The analyzers group contains codeowners, dependency-graph, drift-detector, flow/domain inference, GraphQL and TypeScript analyzers indicating multi-faceted repository analysis capabilities.
+
+## Main Technology Patterns
+
+Observable patterns: modular analyzer plugins (many single-purpose analyzer modules), separation of concerns between core/config, analysis, AI generation, and publishing, centralized utilities for cross-cutting behavior, and an emphasis on test-driven development (Vitest present and large tests folder). No web framework, languages, or build tools are enumerated in metadata; there are 3 page routes pointing at src/core/scan.js and no API routes detected.
+
+## Key Observations
+
+Most of the implementation logic appears concentrated in src/analyzers (many single-file analyzers) and src/ai (document planning and generation helpers). src/core contains configuration and a scan entry (scan.js is referenced by all detected pages), making it a likely orchestration point. Utilities in src/utils provide common services (logging, caching, metrics). The heavy test suite suggests active verification. Metadata lacks explicit language/framework info, so assumptions about runtime (Node, bundler, etc.) cannot be confirmed from the scanned structure alone.

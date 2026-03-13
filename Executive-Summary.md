@@ -6,41 +6,44 @@
 # Executive Summary
 
 ## What this system does
-RepoLens is a repository analysis and content-generation engine that scans codebases, runs a suite of static and semantic analyzers, builds contextual information about a repository, and produces structured outputs for publication. The codebase contains components that infer domains, analyze dependency graphs and TypeScript/GraphQL surfaces, detect drift, and assemble contextual data; it also includes an AI-driven document planning and section-generation pipeline and publishing/rendering primitives. The scan surface is driven from a small set of page entry points (scan.js). The repository analysis covered 71 files.
+RepoLens appears to be a repository analysis and content-generation tool that inspects source trees, infers structure and domains, and produces human-facing output. The codebase contains multiple "analyzers" (dependency graph, domain inference, drift detector, flow and type/GraphQL analyzers), an AI-driven document generation pipeline (document-plan, generate-sections, prompts, provider), and publishing/rendering components. The project was analyzed across 72 files.
 
 ## Who it serves
-Primary audiences are development and engineering teams who need automated insights about repository structure, maintainers, dependencies, and architectural drift. Secondary consumers likely include documentation or release teams that use generated document plans and sections for reports or guidance.
+Primary audiences are engineering teams, architects, and documentation/knowledge teams who need automated insight into code structure, dependencies, drift, and generated documentation. Secondary consumers include release or delivery pipelines that can consume rendered outputs for publishing.
 
 ## Core capabilities
-- Repository scanning and context assembly (scan entry points, context-builder).
-- Multiple analyzers: dependency graph, domain inference, monorepo detection, TypeScript/GraphQL analysis, code-ownership heuristics, and drift detection.
-- AI-assisted content generation: document planning and section generation modules with a provider abstraction.
-- Publishing and rendering hooks to output or distribute generated content.
-- Shared utilities: logging, rate limiting, error handling, caching, and metrics.
-- Test coverage scaffolded with Vitest.
+- Static and semantic analysis: dependency-graph, flow/TypeScript, GraphQL, monorepo and codeowners analysis.
+- Context assembly: context-builder and other analyzers aggregate repository context for downstream steps.
+- Drift detection: identifying divergence between expected and actual repository state.
+- AI-guided documentation: modules to plan documents, generate sections, and manage prompts/providers.
+- Publishing and delivery: publishers, renderers, and delivery modules prepare and emit final artifacts.
+- Operational utilities: configuration, caching, rate limiting, logging, metrics, and error handling.
+- Test coverage: a dedicated test suite using Vitest.
 
 ## Main system areas
-- Other (uncategorized): Contains the bulk of functional modules, notably the AI pipeline and analyzers.
-- Testing: A sizeable test suite and fixtures, indicating attention to correctness and regression control.
-- Shared Utilities: Reusable helpers for logging, caching, rate-limiting, and errors.
-- UI Components: Context building and any UI-facing analyzers.
-- Data Layer & Configuration: Configuration schema and runtime configuration.
-- Search & Discovery: A publisher entry point for content discovery/export.
-- Analytics & Reporting: Metrics utilities for instrumentation.
+- Other (uncategorized): Core implementation lives here, including AI orchestration and many top-level modules (src, src/ai/*). This contains the bulk of analysis and generation code.
+- Testing: Test suites, fixtures and utilities (tests) validate behavior and protect analyzers and generators.
+- Shared Utilities: Common helpers such as branch handling, doc-cache, errors, logger, rate-limit, and metrics underpin reliability.
+- UI Components: Context-building components used to prepare UI or presentation context.
+- Data Layer: Configuration schema and any persistence-related models.
+- Configuration: Central configuration and environment handling (src/core/config.js).
+- Search & Discovery: Publishing index or discovery entrypoints.
+- Analytics & Reporting: Metrics utilities to measure performance or usage.
 
 ## Key dependencies
-- Vitest is present as the test framework. No other explicit frameworks, languages, build tools, or external service libraries are listed in the supplied context.
+- Vitest (test framework) is present. No other external frameworks, languages, or build tools are detected in the provided context.
 
 ## Operational and architectural risks
-- Large uncategorized "Other" domain indicates weak module boundaries and a risk of increasing complexity as features grow.
-- No API routes detected and only a few page entry points may limit interactive or programmatic integration surfaces.
-- No explicit build tool or runtime metadata in the context increases deployment and onboarding uncertainty.
-- AI provider abstraction exists internally, but the presence/management of any external AI service credentials and operational costs is not detailed here.
-- Monorepo and drift detectors imply multi-repository complexity; scaling to many repositories could expose performance or orchestration challenges.
+- High concentration in an "Other" domain suggests limited modular boundaries and potential maintainability or ownership gaps.
+- Lack of explicitly-detected runtime frameworks, languages, build tools, or API routes increases uncertainty about deployment, packaging, and integration approach.
+- AI provider and generation logic imply external credentials and service dependence; without explicit configuration patterns, this is a potential security and operational risk.
+- Several single-file domains indicate tight coupling of concerns (e.g., config, publishers), raising risk when scaling features or teams.
+- Absence of API routes may limit programmatic integration; functionality appears page-driven (scan.js) which could constrain automation unless other interfaces exist.
 
 ## Recommended focus areas
-- Introduce clearer module boundaries and domain attribution to reduce the large "Other" bucket.
-- Add or document runtime/build metadata and deployment guidelines to reduce operational ambiguity.
-- Surface API endpoints or programmatic interfaces if external integrations are required.
-- Validate test coverage and add CI/monitoring hooks for the AI generation path and publishing pipeline.
-- Document external AI provider interactions and credential/quotas handling to reduce operational surprises.
+- Clarify runtime and deployment stack (languages, build tools, runtime) and document CI/CD expectations.
+- Refactor and reclassify "Other" modules into coherent domains to improve ownership and maintainability.
+- Harden AI integration: centralize provider configuration, secure credentials, and add retry/quotas monitoring.
+- Expand automated tests around critical analyzers (dependency graph, drift detector, AI generation) and validate end-to-end publishing paths.
+- Define and expose programmatic interfaces (APIs) if external automation or integrations are required.
+- Improve operational observability: ensure metrics, logging, and rate-limit behavior are instrumented and monitored.
