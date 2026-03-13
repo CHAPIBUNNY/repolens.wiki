@@ -5,58 +5,47 @@
 ---
 # Architecture Overview
 
-## Architecture style
-RepoLens is organized as a pragmatic layered architecture with modular analyzers and utilities. The observable structure centers on a “core” orchestration layer that invokes discrete analyzer and AI modules, supported by shared utilities and small integration/publishing endpoints. The codebase is file-oriented (many single-purpose .js modules), favoring composition over heavy frameworks. There are no detected API routes; three page entry points map to the same orchestration file (src/core/scan.js).
+## Architecture Style
 
-## Application layer
-The application or orchestration layer is represented by src/core. Key files include:
-- src/core/scan.js (entry/coordination point for detected pages)
-- src/core/config.js (runtime configuration)
-- src/core/config-schema.js (configuration schema, listed under Data Layer)
-This layer appears responsible for configuring and starting analysis workflows, routing to analyzers, and applying configuration validation.
+RepoLens shows a modular, layered architecture with analyzer and AI-centric processing at the core. Observable patterns indicate a separation of concerns between UI/page-level scan entry points, analyzer modules that infer repository structure, AI orchestration code for content generation, a small config/data layer, and utility libraries for cross-cutting functions. There are no detected API routes; the system appears to be a library/CLI or server-side process invoked from page handlers in src/core/scan.js. Testing is substantial (Vitest), reflecting an emphasis on behavioral verification.
 
-## UI / component layer
-There is minimal explicit UI code. A single component-like module is present:
-- src/analyzers/context-builder.js
-It likely builds presentation context for analyzers and downstream renderers/publishers. No front-end frameworks or view layers are detected; pages map to server-side scan orchestration rather than client UI.
+## Layers
 
-## Domain / service layer
-This is the richest area. The project contains many single-responsibility analyzer modules under src/analyzers:
-- codeowners.js, dependency-graph.js, domain-inference.js, drift-detector.js, flow-inference.js, graphql-analyzer.js, monorepo-detector.js, typescript-analyzer.js, etc.
-An AI subdomain exists under src/ai with modules:
-- document-plan.js, generate-sections.js, prompts.js, provider.js
-These modules implement domain logic: repository analysis, inference, drift detection, and AI-driven document generation. Analyzers appear designed as composable services that take repository context and emit findings or enriched context.
+### application
 
-## Data / integration layer
-Integration and persistence are minimal in the observable surface:
-- src/publishers/index.js (search & discovery / publishing point)
-- src/core/config-schema.js (data schema for config)
-There are repo roots named src/renderers and src/delivery, indicating rendering and delivery concerns exist, but their contents are not provided in the context. No external API routes or database-specific modules were detected.
+Present: src/core/scan.js appears as the canonical entry point (detected as page three times). Responsibility: coordinate a scan, invoke analyzers, and produce output. Flow: requests or CLI actions hit scan.js which sequences analyzers listed under src/analyzers, then passes results to publishers/renderers found in repo roots. Note: no API endpoints were detected — application-level exposure is via the scan page/file.
 
-## Cross-cutting concerns
-Shared utilities are centralized in src/utils and used across layers:
-- branch.js, doc-cache.js, errors.js, logger.js, rate-limit.js, metrics.js
-Tests are comprehensive: a tests directory with 22 files using Vitest. The project also includes a metrics utility (src/utils/metrics.js) for analytics and reporting. These utilities provide logging, error handling, caching, rate limiting, and telemetry.
+### ui_component
 
-## Dependency flow
-Observed dependency flow (inferred from file roles and names):
-1. src/core/scan.js (orchestration) initializes using src/core/config.js and config-schema.
-2. Orchestrator invokes analyzers in src/analyzers to inspect repo state and build context (context-builder).
-3. AI modules in src/ai consume analyzer output to create document plans and generate sections (provider.js, prompts.js).
-4. Publishers (src/publishers/index.js) and likely renderers/delivery layers take generated content to produce outputs/searchable artifacts.
-5. Cross-cutting utils (src/utils/*) are referenced at all steps for logging, caching, metrics, and rate limiting.
-Note: exact call graph is not available in the provided context; this flow is inferred from module names and structure.
+Present: a small surface in src/analyzers/context-builder.js and a single 'UI Components' module was detected. This suggests lightweight UI or component logic used to assemble context for analysis rather than a full front-end. Flow: context-builder prepares contextual payloads that application layer (scan) and analyzers consume when building document plans or outputs.
 
-## Architectural strengths
-- Clear modularization: many small, focused analyzer modules make reasoning and testing easier.
-- Centralized utilities for logging, caching, rate limiting and metrics reduce duplication.
-- Separation of concerns between orchestration (core), domain analyzers, AI generation, and publishing.
-- Strong test footprint (22 test files, Vitest) supports maintainability.
+### domain_service
 
-## Architectural weaknesses
-- Minimal explicit data/persistence or API surfaces in the provided context; integration points (renderers, delivery) are present but not visible.
-- Limited UI or front-end layer; if a user-facing UI is required, it’s not apparent here.
-- Many single-file modules can lead to high indirection; understanding full call chains requires code reading.
-- Tech stack and build tooling entries are empty in the supplied metadata, making automation/CI assumptions unclear.
+Present: many analyzer modules under src/analyzers (codeowners, dependency-graph, domain-inference, drift-detector, flow-inference, graphql-analyzer, monorepo-detector, typescript-analyzer). These implement core domain logic — inferring structure, detecting drift, building dependency graphs, and extracting metadata. AI orchestration modules under src/ai (document-plan.js, generate-sections.js, prompts.js, provider.js) implement higher-level services that translate analyzer outputs into generated documents or sections. Flow: analyzers produce structured findings consumed by AI modules to synthesize documentation or plans.
 
-If you want, I can map likely call relationships between specific analyzer and AI modules (e.g., which analyzers feed context-builder and which AI components consume it), but the repository call graph isn’t present in the supplied context.
+### data_integration
+
+Present: minimal persistence/config layer: src/core/config.js and src/core/config-schema.js are present; src/publishers/index.js is detected under 'Search & Discovery' likely responsible for publishing or indexing outputs. There is no detected database client or external API module in the scan — integration appears focused on configuration-driven output publishing and rendering (renderers/delivery directories exist but their contents are not described).
+
+### cross_cutting
+
+Present: utilities under src/utils include branch.js, doc-cache.js, errors.js, logger.js, rate-limit.js, and metrics.js. Testing (tests folder, Vitest) is a strong cross-cutting concern. These utilities provide logging, caching, error handling, rate control, and metrics and are referenced by analyzers and AI code to standardize behavior.
+
+### dependency_flow
+
+Observed flow: Entry (src/core/scan.js) -> analyzers (src/analyzers/*) -> AI orchestration (src/ai/*) -> publishers/renderers (src/publishers, src/renderers, src/delivery) with cross-cutting utilities (src/utils/*) used throughout. Config (src/core/config.js + config-schema) flows inward from top-level to domain and integration layers. Tests validate each layer (tests/*). There are no inbound API routes; the scan file is the primary trigger.
+
+## Architectural Strengths
+
+- Clear separation: analyzers (domain logic), AI orchestration (content generation), and publishing/rendering are distinct.
+- Comprehensive analyzer set — supports multiple repository analyses (dependency graphs, drift, type and flow inference) enabling rich domain processing.
+- Robust cross-cutting utilities (logging, caching, rate limiting, metrics) and a sizable test suite (Vitest) improve reliability and observability.
+- Config schema present (src/core/config-schema.js) enforces structured configuration inputs.
+
+## Architectural Weaknesses
+
+- No detected API surface or service endpoints — limits integration patterns and reuse unless scan is intended as CLI/embedded library.
+- Data/integration layer is thinly represented; no explicit persistence or external connector modules were detected, which may constrain scaling or long-term storage.
+- Repo layout shows many 'Other' files (28 modules) concentrated in src; the boundary between application and utility code may blur without clearer packaging.
+- Limited UI/component footprint — if richer user interaction is required, additional front-end structure will be needed.
+- Assumptions about flow between analyzers, AI modules, and publishers are inferred from filenames; the context lacks explicit call graphs or module exports, so some behavioral details are uncertain.

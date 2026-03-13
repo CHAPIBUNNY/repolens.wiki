@@ -7,16 +7,86 @@
 
 ## Start Here
 
-Clone the repository and get a working dev environment. The repo's entry points and orchestrator live under src/core and the primary integration pieces are in src/analyzers and src/ai. Recommended read order for first day: 1) src/core/config.js and src/core/config-schema.js to understand runtime options and required environment values; 2) src/core/scan.js — the main orchestration page/scan entry referenced by the pages detected; 3) src/analyzers/* to see how code is inspected and analyzed; 4) src/ai/* (document-plan.js, generate-sections.js, prompts.js, provider.js) to understand any content generation flow; 5) src/publishers/index.js and the renderers/delivery folders to see how results are produced and published; 6) src/utils for common helpers (branch, doc-cache, logger, rate-limit, errors, metrics). Run the test suite (Vitest is used in this repo). Use your package manager to run the test command available in repository scripts (e.g., run the project's test script or invoke Vitest directly). Start with small edits: change a util, run tests, then instrument logging in scan.js to trace a full run. If anything referenced here is missing at runtime, consult src/core for how modules are wired together.
+Quick start checklist
+
+1) Get the repo and run the test suite (Vitest). The tests/ folder is large (22 files) and provides runnable examples of how pieces are used and expected behavior — start there to get a feel for the code.
+
+2) Read the entry point for the scan flow: src/core/scan.js. This file is referenced as a page in the routing analysis and is the best place to understand how a repository scan is initiated and orchestrated.
+
+3) Inspect configuration early: src/core/config.js and src/core/config-schema.js define runtime options and validation. Confirm environment-dependent behavior here before changing other modules.
+
+4) Review shared utilities to understand common patterns: src/utils contains branch.js, doc-cache.js, errors.js, logger.js, rate-limit.js, and metrics.js. These utilities are used across analyzers and AI integrations.
+
+5) Explore analyzers and AI code next: src/analyzers and src/ai contain most core logic. Use tests in tests/ to see expected outputs and edge cases.
+
+Notes: The repository analysis does not list package/build metadata in the provided context. If you need install or run commands, check package.json and project README in the repo root once you clone it.
 
 ## Main Folders
 
-Key folders to know and why they matter: - src/core: configuration and the scan orchestration (core control flow). Important files: src/core/config.js, src/core/config-schema.js, src/core/scan.js. - src/analyzers: where analysis logic lives. Notable modules: dependency-graph.js, domain-inference.js, flow-inference.js, drift-detector.js, typescript-analyzer.js, graphql-analyzer.js, monorepo-detector.js, codeowners.js, context-builder.js. - src/ai: AI/content-generation helpers. Files: document-plan.js, generate-sections.js, prompts.js, provider.js. - src/publishers: publishing and discovery entry (src/publishers/index.js) — how analyzed/generated artifacts are exported or indexed. - src/renderers and src/delivery: transformation and delivery of published outputs. - src/utils: shared utilities used across the codebase. Notable files: branch.js, doc-cache.js, errors.js, logger.js, rate-limit.js, metrics.js. - src/docs: documentation artifacts (if present). - tests: test suites and fixtures (21 files) — a good place to learn expected behaviors by example.
+Key folders to inspect first
+
+src/core
+- src/core/scan.js: Primary scan orchestration and the most important single file to understand startup and high-level flow.
+- src/core/config.js, src/core/config-schema.js: Central configuration and validation.
+
+src/analyzers
+- Contains many focused analyzers: codeowners.js, context-builder.js, dependency-graph.js, domain-inference.js, drift-detector.js, flow-inference.js, graphql-analyzer.js, monorepo-detector.js, typescript-analyzer.js. These perform repository analysis and produce structured outputs used downstream.
+
+src/ai
+- src/ai/document-plan.js, generate-sections.js, prompts.js, provider.js: AI-related orchestration. Prompts and provider encapsulate how prompts are built and how external LLM providers are called.
+
+src/utils
+- Common helpers used across the codebase: branch.js, doc-cache.js, errors.js, logger.js, rate-limit.js, metrics.js. Expect to find error handling patterns and instrumentation here.
+
+src/publishers and src/renderers and src/delivery
+- These folders handle output/publishing/render steps. Key file detected: src/publishers/index.js. Follow outputs from analyzers/AI to these modules.
+
+tests
+- The largest concentrated body of examples (22 files). Use these to learn module contracts, expected inputs/outputs, and regression checks.
 
 ## Core Product Flows
 
-High-level flow to internalize: 1) Startup/config: src/core/config.js loads settings validated by config-schema.js. These values determine scan scope and integrations. 2) Scan/analysis orchestration: src/core/scan.js invokes a suite of analyzers in src/analyzers. Each analyzer inspects repository structure, dependencies, types (TypeScript), GraphQL schemas, monorepo layout, codeowners, and infers domains, flows, and drift. 3) Context building: context-builder and related analyzers assemble metadata and input for downstream steps. 4) AI/content generation: the ai modules take analyzer output and generate planned documents/sections using prompts and a provider abstraction (prompts.js, document-plan.js, generate-sections.js, provider.js). 5) Publishing & rendering: results are handed to publishers (src/publishers/index.js) and flow into renderers and delivery components for output or indexing. 6) Telemetry & safety: utils/metrics.js records metrics; logger.js and errors.js capture diagnostics; doc-cache and rate-limit manage resource reuse and throttling. Tests exercise these flows; read tests to see real examples of orchestration.
+High-level product flow (how code paths connect)
+
+1) Scan orchestration
+- The flow starts at src/core/scan.js. It orchestrates reading repository input, applying configuration, and invoking analyzers.
+
+2) Static analysis and inference
+- src/analyzers/* modules analyze the repository to infer domains, dependency graphs, code ownership, monorepo layouts, type information, and drift. These analyzers produce structured context used by later steps.
+- context-builder.js composes analyzer outputs into a coherent context object.
+
+3) AI-driven content generation
+- The AI layer (src/ai) consumes the composed context to generate higher-level artifacts: document plans and section content. Prompts are defined in src/ai/prompts.js and provider integrations live in src/ai/provider.js.
+
+4) Rendering and publishing
+- Generated content flows into renderers and publishers (src/renderers, src/publishers). src/publishers/index.js is the primary publishing entrypoint detected in the scan.
+
+5) Helpers and persistence
+- src/utils/doc-cache.js and other utilities manage caching, rate limiting, logging, and metrics (src/utils/metrics.js). These support stability and observability across flows.
+
+Where to look to follow a single request: start at scan.js -> analyzers/context-builder -> chosen analyzers (dependency-graph, domain-inference, etc.) -> ai/document-plan & generate-sections -> publishers/index.js -> renderers/delivery.
 
 ## Known Complexity Hotspots
 
-Known or likely complexity areas and how to approach them: - Analyzers (src/analyzers): Many specialized analyzers with interdependencies. Start by reading one analyzer end-to-end (e.g., dependency-graph or typescript-analyzer) and its unit tests, then step through how scan.js invokes them. - AI integration (src/ai): Prompts, generation orchestration, and provider abstraction can be brittle. Changes here require careful prompt/response handling and robust error handling and rate limiting. - Orchestration (src/core/scan.js): Central coordinator; small changes can have broad impact. Add observability (logger) when modifying. - Configuration surface (config.js + config-schema.js): Changing schema affects runtime behavior; validate changes with existing tests and sample runs. - Caching & rate limits (src/utils/doc-cache.js, rate-limit.js): Race conditions and stale-cache bugs are possible. Add tests and deterministic timeouts when modifying. - Tests (tests/): The test suite is sizeable and a primary safety net. When adding behavior, update tests and use them to validate end-to-end flows. Practical tips: make small incremental changes, lean on tests, add logging to scan runs, and pair review changes in analyzer or ai areas with focused unit tests.
+Areas likely to need careful attention
+
+AI integration (src/ai)
+- prompts.js and provider.js are complexity hotspots: prompt construction, prompt-versioning, provider error handling, rate limiting, and retries are all concentrated here. Changes can affect generated outputs and billing/errors.
+
+Analyzers that infer structure
+- dependency-graph.js, domain-inference.js, flow-inference.js, monorepo-detector.js, typescript-analyzer.js: these involve heuristics and are brittle by nature. Adding languages or new repository patterns will require careful test coverage.
+
+Drift detection (drift-detector.js)
+- Detecting and reporting drift often requires edge-case handling and careful performance considerations when scanning large repos.
+
+Caching, rate limiting, and concurrency
+- doc-cache.js and rate-limit.js affect correctness and performance across many flows. Concurrency bugs and stale cache issues commonly surface here.
+
+Configuration surface (config.js / config-schema.js)
+- Small changes in config validation propagate to many modules; keep schema changes minimal and well-tested.
+
+Tests
+- The tests/ folder is large and will be your guardrail. When refactoring the above hotspots, update and run these tests to avoid regressions.
+
+Practical advice
+- Make small, test-backed changes. Start by adding unit tests or running existing ones when touching analyzers or AI code. Use logger.js and metrics.js to add runtime telemetry for new behaviors before modifying production logic.
