@@ -30,9 +30,7 @@ Showing: 30 modules and 1 relationships
 📋  BUSINESS LOGIC
 │
 ├── render.js (1 file)
-├── renderAnalysis.js (1 file)
-├── renderDiff.js (1 file)
-└── renderMap.js (1 file)
+└── renderAnalysis.js (1 file)
 │
 🔌  INTEGRATION
 │
@@ -46,7 +44,7 @@ Showing: 30 modules and 1 relationships
 │
 ✅  TESTING
 │
-└── tests (16 files)
+└── tests (17 files)
        → src
 │
 📦  OTHER
@@ -56,12 +54,14 @@ Showing: 30 modules and 1 relationships
 ├── generate-sections.js (1 file)
 ├── prompts.js (1 file)
 ├── provider.js (1 file)
+├── codeowners.js (1 file)
 ├── context-builder.js (1 file)
 ├── dependency-graph.js (1 file)
 ├── domain-inference.js (1 file)
 ├── drift-detector.js (1 file)
 ├── flow-inference.js (1 file)
 ├── graphql-analyzer.js (1 file)
+├── monorepo-detector.js (1 file)
 ├── typescript-analyzer.js (1 file)
 ├── generate-doc-set.js (1 file)
 └── write-doc-set.js (1 file)

@@ -16,7 +16,7 @@
 
 ## 📊 For Stakeholders
 
-- [[Executive Summary|Executive-Summary]] — High-level project summary for non-technical readers.
+- [[Business Domains|Business-Domains]] — Functional areas inferred from the repository and business logic.
 
 ## 🔧 For Engineers
 
