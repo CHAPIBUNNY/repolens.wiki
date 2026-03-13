@@ -7,86 +7,16 @@
 
 ## Start Here
 
-Quick start checklist
-
-1) Get the repo and run the test suite (Vitest). The tests/ folder is large (22 files) and provides runnable examples of how pieces are used and expected behavior — start there to get a feel for the code.
-
-2) Read the entry point for the scan flow: src/core/scan.js. This file is referenced as a page in the routing analysis and is the best place to understand how a repository scan is initiated and orchestrated.
-
-3) Inspect configuration early: src/core/config.js and src/core/config-schema.js define runtime options and validation. Confirm environment-dependent behavior here before changing other modules.
-
-4) Review shared utilities to understand common patterns: src/utils contains branch.js, doc-cache.js, errors.js, logger.js, rate-limit.js, and metrics.js. These utilities are used across analyzers and AI integrations.
-
-5) Explore analyzers and AI code next: src/analyzers and src/ai contain most core logic. Use tests in tests/ to see expected outputs and edge cases.
-
-Notes: The repository analysis does not list package/build metadata in the provided context. If you need install or run commands, check package.json and project README in the repo root once you clone it.
+Quick entry path: 1) Open src/core/scan.js and src/core/diff.js to understand the kernel: scanning a repository and computing differences is the foundation. 2) Read src/analyzers/* (start with domain-inference.js and dependency-graph.js) to see how raw scan output is analyzed and annotated. 3) Inspect src/renderers/render.js and renderAnalysis.js to see how analysis results are converted into consumable output. 4) Skim src/publishers/publish.js and the publisher implementations (confluence.js, github-wiki.js, notion.js, markdown.js) to learn how outputs are distributed. 5) Look at src/ai/provider.js and src/ai/prompts.js to understand AI integration points used by documentation generation. Finally, run the test suite in tests/ (Vitest) to validate behavior and to get quick feedback while exploring the codebase.
 
 ## Main Folders
 
-Key folders to inspect first
-
-src/core
-- src/core/scan.js: Primary scan orchestration and the most important single file to understand startup and high-level flow.
-- src/core/config.js, src/core/config-schema.js: Central configuration and validation.
-
-src/analyzers
-- Contains many focused analyzers: codeowners.js, context-builder.js, dependency-graph.js, domain-inference.js, drift-detector.js, flow-inference.js, graphql-analyzer.js, monorepo-detector.js, typescript-analyzer.js. These perform repository analysis and produce structured outputs used downstream.
-
-src/ai
-- src/ai/document-plan.js, generate-sections.js, prompts.js, provider.js: AI-related orchestration. Prompts and provider encapsulate how prompts are built and how external LLM providers are called.
-
-src/utils
-- Common helpers used across the codebase: branch.js, doc-cache.js, errors.js, logger.js, rate-limit.js, metrics.js. Expect to find error handling patterns and instrumentation here.
-
-src/publishers and src/renderers and src/delivery
-- These folders handle output/publishing/render steps. Key file detected: src/publishers/index.js. Follow outputs from analyzers/AI to these modules.
-
-tests
-- The largest concentrated body of examples (22 files). Use these to learn module contracts, expected inputs/outputs, and regression checks.
+High-priority folders and representative files: - src/core: core/diff.js, core/scan.js, core/config.js, core/config-schema.js — kernel logic, configuration, and data schema. - src/analyzers: codeowners.js, dependency-graph.js, domain-inference.js, drift-detector.js, flow-inference.js, graphql-analyzer.js, monorepo-detector.js, typescript-analyzer.js — analysis pipeline modules that enrich scan results. - src/ai: provider.js, prompts.js, document-plan.js, generate-sections.js — AI provider integration and doc generation helpers. - src/renderers: render.js, renderAnalysis.js, renderDiff.js, renderMap.js — transform analysis into output formats. - src/publishers: publish.js and concrete publishers (confluence.js, github-wiki.js, notion.js, markdown.js) — multi-output publishing. - src/docs: generate-doc-set.js, write-doc-set.js — orchestration for producing documentation sets. - src/utils: branch.js, doc-cache.js, errors.js, logger.js, rate-limit.js, metrics.js — shared utilities and cross-cutting helpers. - src/delivery: comment.js — delivery integration points. - bin and src/ai/prompts.js: CLI entry points and prompts for interactive flows. - tests/: complete test suites and fixtures (Vitest) — important for learning behaviors and regression checks.
 
 ## Core Product Flows
 
-High-level product flow (how code paths connect)
-
-1) Scan orchestration
-- The flow starts at src/core/scan.js. It orchestrates reading repository input, applying configuration, and invoking analyzers.
-
-2) Static analysis and inference
-- src/analyzers/* modules analyze the repository to infer domains, dependency graphs, code ownership, monorepo layouts, type information, and drift. These analyzers produce structured context used by later steps.
-- context-builder.js composes analyzer outputs into a coherent context object.
-
-3) AI-driven content generation
-- The AI layer (src/ai) consumes the composed context to generate higher-level artifacts: document plans and section content. Prompts are defined in src/ai/prompts.js and provider integrations live in src/ai/provider.js.
-
-4) Rendering and publishing
-- Generated content flows into renderers and publishers (src/renderers, src/publishers). src/publishers/index.js is the primary publishing entrypoint detected in the scan.
-
-5) Helpers and persistence
-- src/utils/doc-cache.js and other utilities manage caching, rate limiting, logging, and metrics (src/utils/metrics.js). These support stability and observability across flows.
-
-Where to look to follow a single request: start at scan.js -> analyzers/context-builder -> chosen analyzers (dependency-graph, domain-inference, etc.) -> ai/document-plan & generate-sections -> publishers/index.js -> renderers/delivery.
+High-level product flows you should understand and trace end-to-end: 1) Scan -> Analyze -> Render -> Publish: scan.js produces repository structure and file diffs; analyzers process that data (dependency graph, domain inference, drift detection) and attach annotations; renderers turn annotated analysis into human-readable artifacts; publishers send those artifacts to targets (Confluence, GitHub Wiki, Notion, markdown output). 2) Diffing: core/diff.js computes differences which drive drift-detector and renderDiff renderer. 3) Documentation generation with AI: document-plan.js and generate-sections.js orchestrate doc creation using prompts and provider.js; prompts.js defines interaction patterns. 4) CLI tooling: bin/ and prompts.js expose scriptable and interactive ways to run scans and publish. 5) Caching and rate-limiting: src/utils/doc-cache.js and rate-limit.js are used across flows to prevent repeated expensive work and to throttle API calls. Follow these flows in code by tracing function calls from scan.js through analyzers to renderers and finally to publishers.
 
 ## Known Complexity Hotspots
 
-Areas likely to need careful attention
-
-AI integration (src/ai)
-- prompts.js and provider.js are complexity hotspots: prompt construction, prompt-versioning, provider error handling, rate limiting, and retries are all concentrated here. Changes can affect generated outputs and billing/errors.
-
-Analyzers that infer structure
-- dependency-graph.js, domain-inference.js, flow-inference.js, monorepo-detector.js, typescript-analyzer.js: these involve heuristics and are brittle by nature. Adding languages or new repository patterns will require careful test coverage.
-
-Drift detection (drift-detector.js)
-- Detecting and reporting drift often requires edge-case handling and careful performance considerations when scanning large repos.
-
-Caching, rate limiting, and concurrency
-- doc-cache.js and rate-limit.js affect correctness and performance across many flows. Concurrency bugs and stale cache issues commonly surface here.
-
-Configuration surface (config.js / config-schema.js)
-- Small changes in config validation propagate to many modules; keep schema changes minimal and well-tested.
-
-Tests
-- The tests/ folder is large and will be your guardrail. When refactoring the above hotspots, update and run these tests to avoid regressions.
-
-Practical advice
-- Make small, test-backed changes. Start by adding unit tests or running existing ones when touching analyzers or AI code. Use logger.js and metrics.js to add runtime telemetry for new behaviors before modifying production logic.
+Areas that typically require the most attention: - Analyzers: modules like dependency-graph.js, drift-detector.js, flow-inference.js and domain-inference.js contain heuristics and graph algorithms. Expect non-trivial logic and edge cases. - AI integration: src/ai/provider.js plus prompts and generation code introduces asynchronous external dependencies, retry logic, and prompt engineering. Behavior can change based on provider responses. - Multi-output publishing: publishers implement different destination APIs/formats; differences in capabilities and error handling increase complexity (Confluence vs GitHub Wiki vs Notion). - Renderer pipeline: renderers must support various output shapes (analysis, diffs, maps); adding a new output or changing templates can have ripple effects. - Shared utilities that affect global behavior: logger.js, errors.js, rate-limit.js, and doc-cache.js are widely used; bugs here impact many flows. - Tests and fixtures: tests/ holds critical scenarios; modifying analyzers or renderers will require corresponding updates to tests. Recommended approach: write small focused unit tests when changing analyzers; use the existing Vitest suites as a safety net; instrument loggers when debugging AI or publisher failures.

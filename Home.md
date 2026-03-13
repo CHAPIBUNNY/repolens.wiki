@@ -8,11 +8,15 @@
 |---|---|
 | **Project** | RepoLens |
 | **Branch** | `main` |
-| **Pages** | 12 |
+| **Pages** | 13 |
 | **Publisher** | GitHub Wiki |
 | **Source** | [RepoLens](https://github.com/CHAPIBUNNY/repolens) |
 
 ---
+
+## 📊 For Stakeholders
+
+- [[Executive Summary|Executive-Summary]] — High-level project summary for non-technical readers.
 
 ## 🔧 For Engineers
 

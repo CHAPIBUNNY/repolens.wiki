@@ -7,7 +7,7 @@
 
 > What is this? This visual diagram shows how different parts of your codebase connect to each other. Arrows indicate dependencies (which modules use which).
 
-Showing: 30 modules and 1 relationships
+Showing: 30 modules and 72 relationships
 
 **Source:** Real import analysis
 
@@ -24,50 +24,122 @@ Showing: 30 modules and 1 relationships
 │
 ├── config-schema.js (1 file)
 ├── config.js (1 file)
+│      → config-schema.js
+│      → src
 ├── diff.js (1 file)
+│      → src
 └── scan.js (1 file)
+       → src
+       → monorepo-detector.js
 │
-📋  BUSINESS LOGIC
+🔍  ANALYSIS
+│
+├── codeowners.js (1 file)
+│      → src
+├── context-builder.js (1 file)
+│      → domain-inference.js
+├── dependency-graph.js (1 file)
+│      → src
+├── domain-inference.js (1 file)
+├── drift-detector.js (1 file)
+│      → src
+├── flow-inference.js (1 file)
+├── graphql-analyzer.js (1 file)
+│      → src
+├── monorepo-detector.js (1 file)
+│      → src
+└── typescript-analyzer.js (1 file)
+       → src
+│
+🤖  AI / ML
+│
+├── document-plan.js (1 file)
+├── generate-sections.js (1 file)
+│      → provider.js
+│      → prompts.js
+│      → flow-inference.js
+│      ... +1 more
+├── prompts.js (1 file)
+└── provider.js (1 file)
+       → src
+│
+📝  DOCUMENTATION
+│
+├── generate-doc-set.js (1 file)
+│      → context-builder.js
+│      → flow-inference.js
+│      → graphql-analyzer.js
+│      ... +9 more
+└── write-doc-set.js (1 file)
+       → src
+│
+📋  RENDERING
 │
 ├── render.js (1 file)
 └── renderAnalysis.js (1 file)
 │
-🔌  INTEGRATION
+📤  PUBLISHING
 │
-├── comment.js (1 file)
 ├── confluence.js (1 file)
+│      → src
 ├── github-wiki.js (1 file)
+│      → src
 ├── index.js (1 file)
 ├── markdown.js (1 file)
+│      → src
 ├── notion.js (1 file)
+│      → src
 └── publish.js (1 file)
+       → notion.js
+       → src
+│
+📬  DELIVERY
+│
+└── comment.js (1 file)
+       → src
 │
 ✅  TESTING
 │
 └── tests (22 files)
        → src
+       → config.js
+       → generate-sections.js
+       ... +21 more
 │
 📦  OTHER
 │
-├── src (8 files)
-├── document-plan.js (1 file)
-├── generate-sections.js (1 file)
-├── prompts.js (1 file)
-├── provider.js (1 file)
-├── codeowners.js (1 file)
-├── context-builder.js (1 file)
-├── dependency-graph.js (1 file)
-├── domain-inference.js (1 file)
-├── drift-detector.js (1 file)
-├── flow-inference.js (1 file)
-├── graphql-analyzer.js (1 file)
-├── monorepo-detector.js (1 file)
-├── typescript-analyzer.js (1 file)
-├── generate-doc-set.js (1 file)
-└── write-doc-set.js (1 file)
+└── src (8 files)
+       → config.js
+       → scan.js
+       → diff.js
+       ... +8 more
 │
 
 Legend:
   →  imports / depends on
   ╌→ tests
 ```
+
+---
+
+## Key Connections
+
+**Most depended-on modules** (highest import count):
+
+| Module | Imported by |
+|--------|------------|
+| `src` | 56 modules |
+| `core/config.js` | 6 modules |
+| `core/scan.js` | 4 modules |
+| `renderers/render.js` | 4 modules |
+| `docs/generate-doc-set.js` | 3 modules |
+
+**Most dependent modules** (highest dependency count):
+
+| Module | Depends on |
+|--------|-----------|
+| `tests` | 54 modules |
+| `src` | 17 modules |
+| `docs/generate-doc-set.js` | 14 modules |
+| `ai/generate-sections.js` | 4 modules |
+| `publishers/confluence.js` | 4 modules |

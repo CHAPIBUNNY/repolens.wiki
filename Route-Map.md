@@ -9,15 +9,19 @@
 
 ---
 
-## Application Pages (3)
+## Route Detection
 
-These are the user-facing views in the application. Each row maps a URL path to its implementing component.
+No routes were auto-detected in this scan. RepoLens currently supports:
 
-| Path | Source File |
-|------|------------|
-| `...` | `src/core/scan.js` |
-| `...` | `src/core/scan.js` |
-| `...` | `src/core/scan.js` |
+| Framework | Pattern | Status |
+|-----------|---------|--------|
+| Next.js | `pages/` and `app/` directories | Supported |
+| Next.js API | `pages/api/` and App Router | Supported |
+| Express.js | `app.get`, `router.post`, etc. | Supported |
+| React Router | `<Route>` components | Supported |
+| Vue Router | `routes` array definitions | Supported |
+
+If your project uses a different routing framework, open an issue at [github.com/CHAPIBUNNY/repolens](https://github.com/CHAPIBUNNY/repolens/issues) to request support.
 
 ---
 
