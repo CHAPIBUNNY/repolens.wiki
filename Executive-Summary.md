@@ -5,23 +5,41 @@
 ---
 # Executive Summary
 
-## What This System Does
+## What this system does
+RepoLens is a repository-analysis and content-generation toolchain. The code structure shows a scanner (src/core/scan.js) and multiple analyzers that inspect codebases (dependency graphs, domain inference, flow/type analysis, monorepo detection, drift detection, GraphQL inspection, code owners). A parallel AI-focused subsystem (src/ai/*) generates document plans, prompts, and sections, tied to a provider module that likely mediates external AI integrations. The publishers and renderers folders indicate capabilities to prepare and output findings for consumption. Tests and utility modules support these operations.
 
-RepoLens scans code repositories, runs a suite of analyzers to infer structure and dependencies, and produces synthesized outputs such as document plans and assembled content sections. It combines static analysis (dependency graphs, type and flow inference, codeowner detection, drift detection) with AI-driven content generation (document planning, prompts, section generation) and publishes rendered outputs for discovery and reporting. The primary user interaction appears to be a scanning/analysis page driven by a central scan module.
+(70 files scanned across detected modules.)
 
-## Who It Serves
+## Who it serves
+RepoLens is aimed at developer teams, engineering managers, and platform operators who need automated insight into repositories: dependency and architecture analysis, drift detection, codebase documentation generation, and discovery/publishing of results. The mix of analyzers and AI generation suggests it targets both technical consumers (developers, architects) and non-technical consumers who need readable reports or documentation.
 
-Primary users are engineering teams (developers, architects, and maintainers) who need repository insight and automated documentation. Secondary users include QA/ops for drift and dependency monitoring, and product or docs teams that consume AI-generated documentation and analytics summaries.
+## Core capabilities
+- Repository scanning and analysis: automated inspection of repo structure, dependencies, types, and potential drift.
+- Report and document generation: AI-assisted composition of plans and narrative sections from analysis outputs.
+- Publishing and discovery: components to prepare and surface results (search/discovery publisher present).
+- Shared operational utilities: logging, rate limiting, metrics, caching, and error handling.
+- Test coverage: test suites exist (Vitest) to validate behaviors.
 
-## Core Capabilities
+## Main system areas
+- Other / Core: central scanner, AI generation modules, and top-level orchestration live under src and are responsible for the primary workflows.
+- Analyzers: modular analyzers that extract structural and semantic information about repositories.
+- AI: document-plan, prompts, generation, and provider modules that convert analyzer output into human-facing content.
+- Shared Utilities: cross-cutting helpers (logger, rate-limit, doc-cache, metrics) used by multiple subsystems.
+- Testing: a significant test suite and fixtures validating functionality.
+- Configuration & Data Layer: configuration entrypoints and a schema module indicate a controlled configuration surface.
+- UI / Publishing: light UI/context builder and publisher components for output and discovery.
 
-Repository analysis and domain inference: detect domains, dependency relationships, monorepo structure, and potential drift. AI-assisted documentation: create document plans and generate content sections from code context. Reporting and publishing: produce discovery outputs and metrics for consumption. Shared utilities and operational helpers: logging, error handling, caching, rate limiting. Test coverage and validation: a substantial test suite using Vitest to validate behavior.
+## Key dependencies
+Only the test framework is explicitly listed: Vitest. No other frameworks, languages, or external libraries are enumerated in the provided context.
 
-## Main System Areas
+## Operational and architectural risks
+- Ambiguous boundaries: a large portion is categorized as "Other," which suggests inconsistent modularization and unclear responsibility separation.
+- Hidden external integrations: an AI provider module implies external services, but no explicit dependency list is present — risk for deployment/configuration surprises.
+- Limited surface for APIs/UI: no API routes detected and pages point to the same scan file, which may limit integration or multi-user access patterns.
+- Unknown tech stack and build tooling: lack of declared languages/frameworks increases onboarding and CI risk.
 
-AI & content generation: modules for planning, prompting, and provider integration that produce human-readable documentation. Analyzers: multiple focused analyzers (dependency graph, typescript/flow inference, graphql analysis, drift detection, domain inference, monorepo detection, codeowner analysis) that extract structural and semantic repository information. Core & configuration: scan orchestration and config management coordinate analysis runs. Publishers & renderers: components that take analyzer outputs and produce discoverable outputs. Utilities & testing: shared helpers for common concerns and a dedicated tests area to exercise functionality.
-
-## Operational and Architectural Risks
-
-Unclear runtime and stack: the tech stack entries are empty, so language, framework, and build/runtime assumptions are not explicit—this complicates deployment and onboarding. Organizational risk: a large portion of code is marked as uncategorized, indicating possible module organization and maintainability issues. Integration surface: no API routes are detected, suggesting limited programmatic integration points and potentially reducing automation options. External AI dependency: AI provider integration exists in code, implying reliance on an external model/service (details not provided). Single scan entrypoint: multiple pages map to the same scan module, which may create a scalability or single-point-of-failure concern if scan orchestration is centralized.
-
+## Recommended focus areas
+- Improve modular boundaries and domain classification to reduce "Other" and clarify ownership.
+- Produce and record an explicit dependency and deployment manifest (third-party services, credentials).
+- Define API/UX surfaces if multi-user or automated integrations are required.
+- Expand CI and test coverage visibility and document runtime requirements for the AI provider integration.
