@@ -9,7 +9,7 @@
 
 
 
-**Dependencies:** Shared Utilities, Configuration, Data Layer, UI Components, Analytics & Reporting
+**Dependencies:** Shared Utilities, Configuration, Data Layer, UI Components, Search & Discovery, Analytics & Reporting
 
 ## Testing
 
@@ -39,17 +39,17 @@
 
 
 
-**Dependencies:** Shared Utilities
+**Dependencies:** Shared Utilities, Data Layer
 
 ## Search & Discovery
 
 
 
-**Dependencies:** Other, Data Layer, Shared Utilities
+**Dependencies:** Other, Shared Utilities, Configuration
 
 ## Analytics & Reporting
 
 
 
-**Dependencies:** Other, Shared Utilities, Data Layer
+**Dependencies:** Shared Utilities, Data Layer, Search & Discovery
 
