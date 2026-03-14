@@ -5,117 +5,15 @@
 ---
 # Data Flows
 
-## Repository scan and analysis
+## cli Command Flow
 
-A user (or an automated job) triggers a repository scan which performs structural and semantic analysis. The system walks repository roots, runs specialized analyzers, and produces a consolidated analysis used by later steps.
+A user runs a command in the RepoLens CLI. The CLI entry (src/cli) initializes execution, uses shared logging infrastructure for progress and errors, and accesses secrets when needed. The flow coordinates multiple modules (src/cli imports ~20 modules) and is marked critical because it touches core shared utilities.
 
-Flow steps:
-1. User action triggers the scan entry point (pages: src/core/scan.js).
-2. scan.js initializes configuration from src/core/config.js and validates with src/core/config-schema.js.
-3. scan.js invokes analyzers in src/analyzers (dependency-graph.js, domain-inference.js, flow-inference.js, typescript-analyzer.js, graphql-analyzer.js, monorepo-detector.js, drift-detector.js, codeowners.js, context-builder.js) to extract structure, domains, dependencies, and contextual hints.
-4. Each analyzer reports findings back to the scan orchestrator; results are logged with src/utils/logger.js and errors routed via src/utils/errors.js.
-5. The scan produces a structured analysis used by downstream flows (AI generation, publishing).
+## robustness.test Request Flow
 
-Involved modules:
-- src/core/scan.js
-- src/core/config.js
-- src/core/config-schema.js
-- src/analyzers/dependency-graph.js
-- src/analyzers/domain-inference.js
-- src/analyzers/flow-inference.js
-- src/analyzers/typescript-analyzer.js
-- src/analyzers/graphql-analyzer.js
-- src/analyzers/monorepo-detector.js
-- src/analyzers/drift-detector.js
-- src/analyzers/codeowners.js
-- src/analyzers/context-builder.js
-- src/utils/logger.js
-- src/utils/errors.js
+Running the robustness.test suite starts a test orchestrator that imports test utilities and shared telemetry, and may read secrets. This path verifies system stability and is marked critical because tests exercise important infrastructure.
 
-Critical dependencies:
-Configuration files, analyzer implementations, and stable file system access; logging and error utilities.
+## extended-analysis.test Request Flow
 
-## AI-driven document planning and section generation
+Running extended-analysis.test triggers a smaller test harness that exercises the GraphQL analyzer and shared logger, with secrets available if needed. This flow focuses on analysis functionality and reporting.
 
-After analysis, the system builds human-readable documentation or sections using AI helpers. This converts analyzer output into a document plan and concrete sections.
-
-Flow steps:
-1. The orchestrator provides analyzer output and context to src/ai/document-plan.js.
-2. document-plan.js uses prompts from src/ai/prompts.js to shape intents and expected sections.
-3. src/ai/generate-sections.js calls the AI provider abstraction in src/ai/provider.js to produce text for each planned section.
-4. Generated sections are validated and stitched into a final document; failures are logged via src/utils/logger.js and retried or surfaced as errors.
-5. Final content is stored or handed to caching/publishing layers for delivery.
-
-Involved modules:
-- src/ai/document-plan.js
-- src/ai/prompts.js
-- src/ai/generate-sections.js
-- src/ai/provider.js
-- src/utils/logger.js
-- src/utils/errors.js
-- src/utils/doc-cache.js (optional storage)
-
-Critical dependencies:
-AI provider integration, stable prompts and planners, input from analyzers, and doc-cache if used.
-
-## Caching, rate limiting, and retries
-
-To avoid repeated work and to protect external providers, the system caches generated artifacts and enforces rate limits.
-
-Flow steps:
-1. Before invoking expensive operations (AI or remote publishing), modules check cache via src/utils/doc-cache.js.
-2. If a cache hit occurs, the cached artifact is returned to the requester; otherwise, processing proceeds.
-3. When making external calls (e.g., via src/ai/provider.js), rate limiting logic in src/utils/rate-limit.js is applied to throttle requests.
-4. Failures trigger retry logic and are recorded through src/utils/logger.js and src/utils/errors.js.
-5. Successful results may be written back to doc-cache.js for future reuse.
-
-Involved modules:
-- src/utils/doc-cache.js
-- src/ai/provider.js
-- src/utils/rate-limit.js
-- src/utils/logger.js
-- src/utils/errors.js
-
-Critical dependencies:
-Stable cache storage, accurate rate-limit configuration, and the AI/provider reliability.
-
-## Publishing and discovery
-
-Once content or analysis is ready, it can be published or made discoverable through the publishers module and search indexers.
-
-Flow steps:
-1. The orchestrator sends final artifacts to src/publishers/index.js to prepare publishing payloads.
-2. publishers/index.js formats metadata and content for downstream consumers (renderers, search).
-3. Subscribers or delivery components (src/renderers, src/delivery) consume the published artifacts to present UIs or export data.
-4. The publishing flow records metrics via src/utils/metrics.js and logs status via src/utils/logger.js.
-
-Involved modules:
-- src/publishers/index.js
-- src/renderers (repo root)
-- src/delivery (repo root)
-- src/utils/metrics.js
-- src/utils/logger.js
-
-Critical dependencies:
-Publishers implementation, renderers/delivery consumers, and metrics instrumentation.
-
-## Observability, errors, and testing feedback loop
-
-The system records metrics and surfaces errors to enable ongoing improvement; test suites validate behaviors.
-
-Flow steps:
-1. Operational events and metrics are emitted from components (analyzers, AI, publishers) using src/utils/metrics.js and src/utils/logger.js.
-2. Errors are normalized through src/utils/errors.js and propagated to calling flows; critical failures may abort the operation.
-3. Test suites in tests/ exercise key flows (using Vitest) to verify analyzers, AI integration, caching, and publishers.
-4. Test results inform fixes; logs and metrics guide performance tuning and reliability improvements.
-
-Involved modules:
-- src/utils/metrics.js
-- src/utils/logger.js
-- src/utils/errors.js
-- tests (test suites)
-
-Critical dependencies:
-Accurate logging and metrics, comprehensive test coverage, and consistent error-handling patterns.
-
-If you want, I can produce a flow diagram or expand any flow with step-level responsibilities and expected inputs/outputs.

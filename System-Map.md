@@ -7,7 +7,7 @@
 
 > What is this? This visual diagram shows how different parts of your codebase connect to each other. Arrows indicate dependencies (which modules use which).
 
-Showing: 30 modules and 72 relationships
+Showing: 30 modules and 73 relationships
 
 **Source:** Real import analysis
 
@@ -76,6 +76,7 @@ Showing: 30 modules and 72 relationships
 📋  RENDERING
 │
 ├── render.js (1 file)
+│      → context-builder.js
 └── renderAnalysis.js (1 file)
 │
 📤  PUBLISHING

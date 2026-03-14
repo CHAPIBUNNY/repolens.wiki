@@ -5,22 +5,40 @@
 ---
 # System Overview
 
-## Repository Snapshot
+## Repository snapshot
+RepoLens — 72 files scanned, 44 detected modules. No web pages or API routes were found. Primary languages are JavaScript/Node.js with Vitest used for testing. Key roots: src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, src/utils. The largest surface areas are tests (22 files) and a shared src folder imported widely.
 
-RepoLens — 72 files scanned, 44 detected modules. No web pages or API routes were found. Primary languages: JavaScript/Node.js. Test framework: Vitest. Top-level roots: src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, src/utils. Tests folder is large (22 files).
+## Main architectural layers
+- Core Engine: foundational scanning and diffing logic (src/core).
+- Analysis & Detection: a suite of analyzers for code ownership, dependency graph, flow and domain inference, drift detection, etc. (src/analyzers).
+- AI/Content Generation: document planning and section generation plus a provider adapter (src/ai).
+- Rendering & Output: renderers that produce analysis, diffs, maps and general render pipeline (src/renderers).
+- Publishing & Delivery: multiple publishers targeting Confluence, GitHub Wiki, Notion, Markdown and delivery channels (src/publishers, src/delivery).
+- Shared Utilities & Configuration: common helpers, logging, rate-limiting, metrics and config (src/utils, src/core/config.js).
+- CLI & Tests: command-line glue and an extensive test suite orchestrating behavior (bin, src/ai/prompts.js, tests).
 
-## Main Architectural Layers
+## Dominant domains
+- Testing: largest single domain, indicates dedicated test infrastructure and orchestration.
+- Shared Utilities: many modules focused on reusable helpers used across the codebase.
+- Analysis & Detection: concentrated logic for static inspection and inference.
+- Publishing & Documentation: multi-output publishing and doc generation capabilities.
+- Rendering & Delivery: formatting and output pipelines for produced artifacts.
+Smaller domains cover AI integration, configuration, delivery channels, and analytics.
 
-Core engine: scan and diff modules (src/core). Analysis pipeline: multiple analyzers for dependency graphs, drift, codeowners, flow, TypeScript, monorepos (src/analyzers). AI/ML layer: provider and prompts used to drive content generation (src/ai). Rendering/output: renderers producing analysis, diffs, maps (src/renderers). Documentation & publishing: document plan, section generation, and multiple publishers for Markdown, Confluence, Notion, GitHub Wiki (src/docs, src/publishers). Utilities & infra: shared helpers (src/utils) including logging, rate-limiting, metrics. CLI: command entry points and prompts (bin, src/ai/prompts). Tests: dedicated suites and fixtures (tests). Configuration/data: config and schema under src/core.
+## Main technology patterns
+- Core/kernel architecture with clear boundaries between core scan/diff and higher-level components.
+- Analysis pipeline: analyzer modules feed downstream renderers and publishers.
+- Renderer pipeline and multi-output publishing: same analysis can be emitted to different formats/destinations.
+- CLI tool architecture with a shared utilities layer and acyclic dependency graph for clean layering.
+- AI/LLM integration is present but concentrated in a small surface (document plan, generator, provider).
+- Dedicated test infrastructure validating orchestration across modules.
 
-## Dominant Domains
+## Where most logic lives
+Most behavioral logic is in src/analyzers (several analyzer modules) and the core engine (scan, diff). Rendering and publisher modules contain transformation and distribution logic. Shared utilities and a centrally imported src folder hold cross-cutting concerns used by ~55 modules.
 
-Testing: extensive test suites and fixtures (tests). Shared Utilities: core helpers—branch, doc-cache, errors, logger, rate-limit, metrics (src/utils). Analysis & Detection: analyzers for codeowners, dependency-graph, domain-inference, drift, flow inference (src/analyzers). Documentation: document planning and section generation (src/ai, src/docs). Publishing & Delivery: multi-target publishers and delivery comment module (src/publishers, src/delivery). Rendering & Output: render pipeline for analyses and diffs (src/renderers). Core Engine: scanning and diff logic (src/core). AI: provider and prompt integration points (src/ai/provider.js, src/ai/prompts.js).
-
-## Main Technology Patterns
-
-Core/kernel architecture centered on scan/diff. Analysis pipeline of small analyzer modules. Renderer pipeline separating analysis → render → publish. Multi-output publishing (Markdown, Confluence, Notion, GitHub Wiki). CLI tool architecture with a small binary/entry. Shared utility layer for cross-cutting concerns. AI integration for content generation. Dedicated test infrastructure using Vitest. Delivery pipeline for comments and publisher index.
-
-## Key Observations
-
-Most business logic appears in src/analyzers and src/core; analyzers are the largest concentrated feature set. Publishing and rendering are modular and target multiple outputs, suggesting the product focuses on producing documentation/artifacts rather than a web service. Tests are prominent, indicating strong test coverage or complex verifier needs. There are no detected web pages or API routes—this is a CLI/engine library rather than a server app. AI integration exists but is small and focused on generation workflows. Config and schema are present but no DB drivers or external service clients are obvious. Repo structure is cleanly partitioned; runtime/framework details (build system, deployment config) are not present in the scanned files.
+## Key observations
+- Strong separation of concerns and acyclic layering make the codebase easy to reason about.
+- Testing is comprehensive and treated as a first-class citizen.
+- Focus is on static analysis and content generation/ publishing rather than serving web endpoints.
+- AI features are integrated but limited in surface area (one provider and a few generation helpers).
+- Build tooling and framework usage are not visible in the snapshot; runtime/config details are limited in the provided view.

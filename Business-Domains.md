@@ -5,137 +5,194 @@
 ---
 # Business Domains
 
-## Domain: Other
+> This document maps the codebase into business-oriented functional areas. Each domain represents a distinct area of responsibility.
 
-This is the codebase’s working area for core product logic and analysis features that have not been placed into a narrower domain. It contains the AI-driven content generation pieces and a set of analyzers that extract structure and signals from repositories (dependency graphs, drift detection, TypeScript/GraphQL analysis, monorepo detection, codeowners parsing, etc.). These components implement the primary product capabilities around repository inspection and automated document/section generation.
+**Total domains identified:** 16
 
-Main modules:
-- src
-- src/ai/document-plan.js
-- src/ai/generate-sections.js
-- src/ai/prompts.js
-- src/ai/provider.js
-- src/analyzers/codeowners.js
-- src/analyzers/context-builder.js
-- src/analyzers/dependency-graph.js
-- src/analyzers/domain-inference.js
-- src/analyzers/drift-detector.js
-- src/analyzers/flow-inference.js
-- src/analyzers/graphql-analyzer.js
-- src/analyzers/monorepo-detector.js
-- src/analyzers/typescript-analyzer.js
+---
 
-User-visible functionality:
-Users can request repository scans that produce structured analysis (detected domains, dependency maps, drift reports) and AI-generated document outlines or sections based on repository contents.
+## Testing
 
-Dependencies:
-- Shared Utilities (for logging, caching, errors, rate-limiting)
-- Configuration (runtime settings)
-- Data Layer (schemas/config validation)
-- Analytics & Reporting (metrics collection)
-- UI Components (context used to present results)
+Test suites, fixtures, and testing utilities
 
-## Domain: Testing
+| Metric | Value |
+|--------|-------|
+| Modules | 1 |
+| Files | 22 |
 
-This domain holds the project’s test suites, fixtures, and testing utilities. It ensures the product behaves as expected and protects analysis and generation features from regressions.
+**Key modules:** `tests`
 
-Main modules:
-- tests
+## Shared Utilities
 
-User-visible functionality:
-No direct user features. Indirectly increases product reliability and confidence in analysis and generation outputs.
+Common utilities and helper functions
 
-Dependencies:
-- Other (tests exercise core analyzers and AI code)
-- Shared Utilities (helper functions used in tests)
-- Configuration (test-time settings)
+| Metric | Value |
+|--------|-------|
+| Modules | 10 |
+| Files | 10 |
 
-## Domain: Shared Utilities
+**Key modules:** `src/utils/branch.js`, `src/utils/doc-cache.js`, `src/utils/errors.js`, `src/utils/logger.js`, `src/utils/rate-limit.js`
 
-A cross-cutting set of small libraries that provide common infrastructure: branch handling, document caching, error types, logging, and rate limiting. These promote reuse, consistency, and operational stability across the product.
+## Other
 
-Main modules:
-- src/utils/branch.js
-- src/utils/doc-cache.js
-- src/utils/errors.js
-- src/utils/logger.js
-- src/utils/rate-limit.js
+Uncategorized module
 
-User-visible functionality:
-No direct UI. These utilities support reliable behavior users rely on — consistent logs, guarded request rates, and cached results that speed response times.
+| Metric | Value |
+|--------|-------|
+| Modules | 1 |
+| Files | 8 |
 
-Dependencies:
-- Configuration (settings consumed by utilities)
-- All other domains (utilities are reused broadly)
+**Key modules:** `src`
 
-## Domain: UI Components
+## Analysis & Detection
 
-Contains code that prepares or structures analysis context for presentation. Though small, it supports the front-end or any renderer that turns analysis data into user-facing views.
+Code analysis, pattern detection, and static inspection
 
-Main modules:
-- src/analyzers/context-builder.js
+| Metric | Value |
+|--------|-------|
+| Modules | 8 |
+| Files | 8 |
 
-User-visible functionality:
-Enables richer, better organized displays of scan results or document suggestions by building the contextual payloads used by UI or renderers.
+**Key modules:** `src/analyzers/codeowners.js`, `src/analyzers/dependency-graph.js`, `src/analyzers/domain-inference.js`, `src/analyzers/drift-detector.js`, `src/analyzers/flow-inference.js`
 
-Dependencies:
-- Other (consumes analyzer outputs)
-- Shared Utilities (helpers for formatting, caching)
+## Publishing & Delivery
 
-## Domain: Data Layer
+Content and artifact publishing, deployment, and distribution
 
-Contains application data definitions and persistence-related schema. It codifies how configuration and core data are shaped for validation and use across the system.
+| Metric | Value |
+|--------|-------|
+| Modules | 5 |
+| Files | 5 |
 
-Main modules:
-- src/core/config-schema.js
+**Key modules:** `src/publishers/confluence.js`, `src/publishers/github-wiki.js`, `src/publishers/markdown.js`, `src/publishers/notion.js`, `src/publishers/publish.js`
 
-User-visible functionality:
-Indirect: ensures configuration and stored data follow expected formats, reducing misconfiguration and improving reliability for administrators and users.
+## Documentation
 
-Dependencies:
-- Configuration (defines what is validated)
-- Shared Utilities (error handling, caching)
+Documentation generation and management
 
-## Domain: Configuration
+| Metric | Value |
+|--------|-------|
+| Modules | 4 |
+| Files | 4 |
 
-Manages application configuration and environment settings used at runtime. This centralizes how features are enabled, tuned, and validated.
+**Key modules:** `src/ai/document-plan.js`, `src/ai/generate-sections.js`, `src/docs/generate-doc-set.js`, `src/docs/write-doc-set.js`
 
-Main modules:
-- src/core/config.js
+## Rendering & Output
 
-User-visible functionality:
-Governs behavior users or operators see (feature toggles, environment-specific behavior). Administrators may adjust these settings to change scan scope or AI provider behavior.
+Content rendering, formatting, and output generation
 
-Dependencies:
-- Shared Utilities (logging, error handling)
-- Data Layer (schema definitions for configuration)
-- Other (configuration drives analyzer/AI behavior)
+| Metric | Value |
+|--------|-------|
+| Modules | 4 |
+| Files | 4 |
 
-## Domain: Search & Discovery
+**Key modules:** `src/renderers/render.js`, `src/renderers/renderAnalysis.js`, `src/renderers/renderDiff.js`, `src/renderers/renderMap.js`
 
-Handles publishing and discovery of content derived from scans. It appears focused on assembling and exposing analyzed or generated content for discovery workflows.
+## CLI & Commands
 
-Main modules:
-- src/publishers/index.js
+Command-line interface and terminal commands
 
-User-visible functionality:
-Users can discover or surface generated documentation and analysis outputs — making results searchable or available for browsing/distribution.
+| Metric | Value |
+|--------|-------|
+| Modules | 2 |
+| Files | 2 |
 
-Dependencies:
-- Other (sources analyzed or generated content)
-- Shared Utilities (caching, rate-limiting)
-- Configuration (publish settings)
+**Key modules:** `src/ai/prompts.js`, `bin`
 
-## Domain: Analytics & Reporting
+## Core Engine
 
-Provides metric collection and reporting utilities to monitor product health and usage. Supports dashboards or telemetry that inform product decisions and operational response.
+Core business logic and foundational modules
 
-Main modules:
-- src/utils/metrics.js
+| Metric | Value |
+|--------|-------|
+| Modules | 2 |
+| Files | 2 |
 
-User-visible functionality:
-Indirect: powers dashboards and reports that stakeholders use to understand scan volume, generation success rates, and other operational signals.
+**Key modules:** `src/core/diff.js`, `src/core/scan.js`
 
-Dependencies:
-- Shared Utilities (logging and error handling)
-- Other (emits events and metrics during scans and generation)
+## AI & Machine Learning
+
+AI/ML integration, LLM providers, and intelligent features
+
+| Metric | Value |
+|--------|-------|
+| Modules | 1 |
+| Files | 1 |
+
+**Key modules:** `src/ai/provider.js`
+
+## UI Components
+
+Reusable user interface components
+
+| Metric | Value |
+|--------|-------|
+| Modules | 1 |
+| Files | 1 |
+
+**Key modules:** `src/analyzers/context-builder.js`
+
+## Data Layer
+
+Database access, models, and data persistence
+
+| Metric | Value |
+|--------|-------|
+| Modules | 1 |
+| Files | 1 |
+
+**Key modules:** `src/core/config-schema.js`
+
+## Configuration
+
+Application configuration and environment settings
+
+| Metric | Value |
+|--------|-------|
+| Modules | 1 |
+| Files | 1 |
+
+**Key modules:** `src/core/config.js`
+
+## Delivery
+
+Content delivery and distribution channels
+
+| Metric | Value |
+|--------|-------|
+| Modules | 1 |
+| Files | 1 |
+
+**Key modules:** `src/delivery/comment.js`
+
+## Search & Discovery
+
+Search functionality, filtering, and content discovery
+
+| Metric | Value |
+|--------|-------|
+| Modules | 1 |
+| Files | 1 |
+
+**Key modules:** `src/publishers/index.js`
+
+## Analytics & Reporting
+
+Data visualization, reporting, and analytics dashboards
+
+| Metric | Value |
+|--------|-------|
+| Modules | 1 |
+| Files | 1 |
+
+**Key modules:** `src/utils/metrics.js`
+
+## Cross-Domain Dependencies
+
+The following modules are heavily imported across the codebase, likely serving as shared infrastructure:
+
+- `src/utils/logger` — imported by 34 modules
+
+---
+
+*Domain mapping is based on directory naming conventions. Enable AI enhancement (`REPOLENS_AI_ENABLED=true`) for natural language descriptions aimed at non-technical stakeholders.*

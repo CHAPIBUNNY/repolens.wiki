@@ -11,18 +11,6 @@
 
 ## Route Detection
 
-No routes were auto-detected in this scan. RepoLens currently supports:
+This project is a **CLI tool** — it does not expose HTTP routes or serve web pages. This is expected behavior, not a detection failure.
 
-| Framework | Pattern | Status |
-|-----------|---------|--------|
-| Next.js | `pages/` and `app/` directories | Supported |
-| Next.js API | `pages/api/` and App Router | Supported |
-| Express.js | `app.get`, `router.post`, etc. | Supported |
-| React Router | `<Route>` components | Supported |
-| Vue Router | `routes` array definitions | Supported |
-
-If your project uses a different routing framework, open an issue at [github.com/CHAPIBUNNY/repolens](https://github.com/CHAPIBUNNY/repolens/issues) to request support.
-
----
-
-*Paths starting with `/api/` are backend endpoints; all others are user-facing pages.*
+CLI tools interact through terminal commands rather than URLs. See the **System Overview** or **Developer Onboarding** documents for command documentation.

@@ -15,12 +15,12 @@
 
 | Module | Files | Role |
 |--------|-------|------|
-| `tests` | 22 | Test suites and fixtures |
-| `src` | 8 | Application module |
+| `tests` | 22 | Test suites and fixtures · Orchestrator (coordinates 54 modules) |
+| `src` | 8 | Application module · Critical shared infrastructure (imported by 55 modules) |
 | `src/ai/document-plan.js` | 1 | Documentation generation |
-| `src/ai/generate-sections.js` | 1 | Application module |
-| `src/ai/prompts.js` | 1 | Application module |
-| `src/ai/provider.js` | 1 | Application module |
+| `src/ai/generate-sections.js` | 1 | Content generation pipeline |
+| `src/ai/prompts.js` | 1 | Prompt engineering and templates |
+| `src/ai/provider.js` | 1 | Service provider adapters |
 | `src/analyzers/codeowners.js` | 1 | Code analysis and intelligence |
 | `src/analyzers/context-builder.js` | 1 | Code analysis and intelligence |
 | `src/analyzers/dependency-graph.js` | 1 | Code analysis and intelligence |

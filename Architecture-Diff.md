@@ -10,75 +10,10 @@ RepoLens generated this from the current git diff versus the base branch.
 ## Summary
 
 Added files: 0
-Removed files: 109
-Modified files: 133
+Removed files: 0
+Modified files: 0
 Added routes: 0
 Removed routes: 0
-Impacted modules: 4
+Impacted modules: 0
 
-## Impacted Modules
-
-- `lib/main.d.ts`
-- `lib/main.js`
-- `node_modules`
-- `package-lock.json`
-
-## Removed Files
-
-- `node_modules/.bin/esbuild`
-- `node_modules/.bin/rollup`
-- `node_modules/@esbuild/darwin-arm64/README.md`
-- `node_modules/@esbuild/darwin-arm64/bin/esbuild`
-- `node_modules/@esbuild/darwin-arm64/package.json`
-- `node_modules/@rollup/rollup-darwin-arm64/README.md`
-- `node_modules/@rollup/rollup-darwin-arm64/package.json`
-- `node_modules/@rollup/rollup-darwin-arm64/rollup.darwin-arm64.node`
-- `node_modules/@vitest/mocker/dist/index.d-C-sLYZi-.d.ts`
-- `node_modules/@vitest/mocker/dist/mocker.d-TnKRhz7N.d.ts`
-- `node_modules/@vitest/mocker/dist/types.d-B8CCKmHt.d.ts`
-- `node_modules/@vitest/runner/dist/tasks.d-C7UxawJ9.d.ts`
-- `node_modules/@vitest/snapshot/dist/environment.d-DHdQ1Csl.d.ts`
-- `node_modules/@vitest/snapshot/dist/rawSnapshot.d-lFsMJFUd.d.ts`
-- `node_modules/@vitest/utils/dist/chunk-_commonjsHelpers.js`
-- `node_modules/@vitest/utils/dist/highlight.d.ts`
-- `node_modules/@vitest/utils/dist/highlight.js`
-- `node_modules/esbuild/LICENSE.md`
-- `node_modules/esbuild/README.md`
-- `node_modules/esbuild/bin/esbuild`
-- `node_modules/esbuild/install.js`
-- `node_modules/esbuild/lib/main.d.ts`
-- `node_modules/esbuild/lib/main.js`
-- `node_modules/esbuild/package.json`
-- `node_modules/fsevents/LICENSE`
-
-> Showing 25 of 109 removed files.
-
-## Modified Files
-
-- `node_modules/.package-lock.json`
-- `node_modules/@vitest/expect/README.md`
-- `node_modules/@vitest/expect/dist/index.d.ts`
-- `node_modules/@vitest/expect/dist/index.js`
-- `node_modules/@vitest/expect/package.json`
-- `node_modules/@vitest/mocker/README.md`
-- `node_modules/@vitest/mocker/dist/auto-register.js`
-- `node_modules/@vitest/mocker/dist/automock.d.ts`
-- `node_modules/@vitest/mocker/dist/automock.js`
-- `node_modules/@vitest/mocker/dist/browser.d.ts`
-- `node_modules/@vitest/mocker/dist/browser.js`
-- `node_modules/@vitest/mocker/dist/chunk-automock.js`
-- `node_modules/@vitest/mocker/dist/chunk-mocker.js`
-- `node_modules/@vitest/mocker/dist/chunk-registry.js`
-- `node_modules/@vitest/mocker/dist/chunk-utils.js`
-- `node_modules/@vitest/mocker/dist/index.d.ts`
-- `node_modules/@vitest/mocker/dist/index.js`
-- `node_modules/@vitest/mocker/dist/node.d.ts`
-- `node_modules/@vitest/mocker/dist/node.js`
-- `node_modules/@vitest/mocker/dist/redirect.js`
-- `node_modules/@vitest/mocker/dist/register.d.ts`
-- `node_modules/@vitest/mocker/dist/register.js`
-- `node_modules/@vitest/mocker/package.json`
-- `node_modules/@vitest/pretty-format/dist/index.d.ts`
-- `node_modules/@vitest/pretty-format/dist/index.js`
-
-> Showing 25 of 133 modified files.
+No architecture-relevant changes detected.
