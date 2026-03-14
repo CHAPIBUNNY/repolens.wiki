@@ -5,12 +5,9 @@
 **Overview**
 
 - [[System Overview|System-Overview]]
-- [[Business Domains|Business-Domains]]
-- [[Data Flows|Data-Flows]]
 
 **Architecture**
 
-- [[Architecture Overview|Architecture-Overview]]
 - [[Module Catalog|Module-Catalog]]
 - [[Route Map|Route-Map]]
 - [[API Surface|API-Surface]]

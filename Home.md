@@ -8,20 +8,14 @@
 |---|---|
 | **Project** | RepoLens |
 | **Branch** | `main` |
-| **Pages** | 13 |
+| **Pages** | 10 |
 | **Publisher** | GitHub Wiki |
 | **Source** | [RepoLens](https://github.com/CHAPIBUNNY/repolens) |
 
 ---
 
-## 📊 For Stakeholders
-
-- [[Business Domains|Business-Domains]] — Functional areas inferred from the repository and business logic.
-- [[Data Flows|Data-Flows]] — How information moves through the system and its major pathways.
-
 ## 🔧 For Engineers
 
-- [[Architecture Overview|Architecture-Overview]] — Layered technical view of the system and its major components.
 - [[Module Catalog|Module-Catalog]] — Structured inventory of modules, directories, and responsibilities.
 - [[API Surface|API-Surface]] — Detected endpoints, handlers, methods, and API structure.
 - [[Route Map|Route-Map]] — Frontend routes and page structure detected across the application.
