@@ -6,44 +6,66 @@
 # Architecture Overview
 
 ## Architecture style
-RepoLens follows a layered, pipeline-oriented Node.js architecture with clear separation between analysis, rendering, publishing and delivery stages. The codebase shows an acyclic dependency graph and kernel/core-style naming: small core modules coordinate multiple analyzer, renderer and publisher plugins. Key observable patterns include an analysis pipeline, renderer pipeline, multi-output publishing, CLI tool architecture, shared utility layer, and AI/LLM integration.
+RepoLens follows a layered, pipeline-oriented architecture with a clear core/kernel and multiple focused pipelines. Observable patterns include a core/kernel architecture, an analysis pipeline, a renderer pipeline, multi-output publishing, CLI tool architecture, and a shared utility layer. The codebase is Node.js/JavaScript with Vitest used for tests.
 
 ## Application layer
-The application orchestration appears in a small core and CLI surface. Core modules include src/core/scan.js and src/core/diff.js which represent the kernel duties (scanning code and producing diffs). The repository has a CLI entry (bin) and ai/prompts.js suggesting command-driven workflows that invoke the core scan/analyze/render/publish pipelines. Tests (tests folder, 22 files) act as an orchestrator in development, coordinating roughly 54 modules and validating end-to-end flows.
+The application is organized as a set of coordinated pipelines rather than a monolithic UI application. Primary entry points appear to be command/CLI-driven (repo roots include bin and src/ai/prompts.js) and core runners in:
+- src/core/scan.js (scanning/orchestration)
+- src/core/diff.js (diff computation)
+
+These drive downstream analyzers, renderers, and publishers rather than serving HTTP pages: pagesDetected and apiRoutesDetected are both 0.
 
 ## UI / component layer
-There is minimal UI surface in the repository. A single module flagged as a UI component is src/analyzers/context-builder.js; no web pages or API routes were detected. This indicates the project is primarily a CLI/automation tool rather than a web application. Any consumer-facing UI is likely lightweight or embedded in generated output rather than a dedicated frontend.
+There is no web pages or API routes detected (pagesDetected: 0, apiRoutesDetected: 0). A single UI-related module exists:
+- src/analyzers/context-builder.js
+This suggests small reusable UI/component code (likely helper for context building), but no hosted presentation layer is present in the repository analysis.
 
 ## Domain / service layer
-The analysis and domain logic are concentrated under src/analyzers and src/ai. Analyzers present include codeowners, dependency-graph, domain-inference, drift-detector, flow-inference, graphql-analyzer, monorepo-detector and typescript-analyzer. These modules implement the domain-specific detection and inference features. AI/documentation services live under src/ai (provider.js, document-plan.js, generate-sections.js, prompts.js) and are used to generate structured documentation or sections as part of the output pipeline.
+Domain and analysis responsibilities are concentrated under src/analyzers and src/ai:
+- Analysis & Detection: analyzers such as codeowners.js, dependency-graph.js, domain-inference.js, drift-detector.js, flow-inference.js, typescript-analyzer.js, graphql-analyzer.js, monorepo-detector.js.
+- AI/ML integration: src/ai/provider.js, plus ai helpers (prompts.js, document-plan.js, generate-sections.js).
+
+These modules implement core business logic for repository analysis, inference, and plan generation.
 
 ## Data / integration layer
-Persistent data and configuration are minimal. src/core/config.js and src/core/config-schema.js are the only explicit configuration/data artifacts detected. There are no database adapters or external storage modules found; instead the system appears to rely on in-memory models, filesystem scans and transient caches (e.g., src/utils/doc-cache.js). Integration points are provided by publisher and delivery modules (see below) rather than a dedicated data persistence layer.
+Integration and delivery are implemented with focused modules:
+- Delivery: src/delivery/comment.js
+- Publishing & Delivery: src/publishers (confluence.js, github-wiki.js, markdown.js, notion.js, publish.js)
+- Data/config: src/core/config.js and src/core/config-schema.js provide configuration and schema.
+No database drivers or external persistence modules are enumerated in the context.
 
 ## Cross-cutting concerns
-A shared utilities layer under src/utils provides common functionality: branch handling (branch.js), doc caching (doc-cache.js), logging (logger.js), error handling (errors.js), rate limiting (rate-limit.js) and metrics (utils/metrics.js). Configuration and schema live under src/core. Tests use Vitest. These utilities are imported broadly — the root src is noted as critical shared infrastructure (imported by 55 modules), so cross-cutting policies (logging, error handling, rate-limiting, metrics) are centralized there.
+A shared utilities layer is explicitly present (10 modules, 10 files) under src/utils, with notable modules:
+- src/utils/branch.js
+- src/utils/doc-cache.js
+- src/utils/errors.js
+- src/utils/logger.js
+- src/utils/rate-limit.js
+- src/utils/metrics.js (analytics)
+These utilities are consumed widely; src is noted as imported by 55 modules, indicating a single shared infrastructure surface.
+
+Other cross-cutting areas: testing (tests/ with 22 files), rendering (src/renderers/*), and documentation generation (src/docs/*, src/ai/*).
 
 ## Dependency flow
-Observed runtime flow (based on modules and patterns):
-- Core scanning: src/core/scan.js traverses repo state.
-- Analysis pipeline: src/analyzers/* run detectors (dependency-graph, flow-inference, domain-inference, drift-detector, etc.).
-- Enrichment: AI modules (src/ai/provider.js, document-plan.js, generate-sections.js) optionally produce structured content.
-- Rendering: renderers (src/renderers/render.js, renderAnalysis.js, renderDiff.js, renderMap.js) convert analysis into formatted artifacts.
-- Publishing & delivery: publishers (src/publishers/*.js — confluence, github-wiki, markdown, notion, publish.js) and delivery/comment.js push output to targets.
-Shared utilities and config are used at all stages. Tests and CLI coordinate and validate the end-to-end pipelines.
+Observed flow (concrete, based on filenames and repo roots):
+1. Core scan/diff (src/core/scan.js, src/core/diff.js) drives repository inspection.
+2. Analyzer pipeline executes analyzers in src/analyzers/* to produce analysis artifacts (dependency graphs, domain inference, drift).
+3. AI/document-plan and generate-sections (src/ai/*) consume analysis outputs to create document plans or sections.
+4. Renderer pipeline (src/renderers/*) formats analysis and diffs into output artifacts.
+5. Publisher/delivery pipeline (src/publishers/* and src/delivery/comment.js) publishes outputs to multiple channels (Confluence, GitHub Wiki, Notion, Markdown).
+Utilities (src/utils/*) and configuration (src/core/config.js) are shared across all layers.
+
+Tests (tests/) act as an orchestrator that coordinates 54 modules, validating cross-layer behavior.
 
 ## Architectural strengths
-- Clean separation of concern across analysis, rendering and publishing.
-- Modular analyzer and publisher plugins enable extension (many analyzer modules and multiple publisher targets).
-- Centralized utilities reduce duplication (logger, error handling, rate-limit, doc-cache).
-- Explicit AI/document generation modules for structured documentation output.
-- Good test investment (22 test files) and acyclic dependency graph make reasoning and refactoring easier.
+- Clear pipeline separation: analyzers → AI/document → renderers → publishers, supported by distinct directories under src.
+- Shared utility layer centralizes cross-cutting concerns (logging, errors, rate-limiting, caching, metrics).
+- Multi-output publishing is explicit (publishers for Confluence, GitHub Wiki, Notion, Markdown).
+- Dedicated test infrastructure: tests/ contains 22 files and orchestrates 54 modules, indicating substantial automated validation.
+- Acyclic dependency pattern and kernel-style naming are evident from reported patterns and repoRoots.
 
 ## Architectural weaknesses
-- Minimal data/persistence layer — no DB adapters or long-term storage modules detected; limits stateful workflows.
-- Little or no web/API surface (no pages or API routes), which constrains integration patterns to publishers and CLI.
-- Heavy reliance on a small set of shared infra (src) — increases blast radius for changes to core utilities.
-- Limited visibility into async orchestration, error/retry strategies and security for external publishers from the available files.
-- Only one UI component found; any richer UI would need additional work.
-
-If you want, I can produce a recommended module dependency diagram or propose changes to reduce central coupling and add persistence hooks.
+- No detected presentation or API surfaces: pagesDetected = 0 and apiRoutesDetected = 0, indicating no web endpoints in this repository.
+- High central coupling: a top-level src module is imported by 55 modules (critical shared infrastructure), creating a single high-impact surface.
+- Limited AI surface concentrated in one module: AI/ML is represented by a single module (src/ai/provider.js), which may centralize provider concerns into a single point of change.
+- No explicit build tools or frameworks listed (buildTools and frameworks arrays are empty), which is an observable omission in the repository metadata.

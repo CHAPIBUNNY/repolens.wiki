@@ -7,7 +7,7 @@
 
 ## cli Command Flow
 
-This flow describes what happens when the command-line interface entry point is executed. The CLI (src/cli) loads core logic and relies on shared utilities for logging and secret management. The system response emerges from that import chain: the CLI coordinates work (it imports many modules), produces logs via the logger utility, and reads any required secret values via the secrets module.
+This flow describes what happens when the command-line interface is invoked. The CLI entry point loads its dependencies, records activity through shared logging infrastructure, and accesses secrets. The chain is shallow: cli imports many modules (20), relies on a widely reused logger, and terminates at a secrets module that has no further imports.
 
 Flow steps:
 1. `cli` (entry point, imports 20 modules)  
@@ -20,13 +20,12 @@ Involved modules:
 - src/utils/secrets
 
 Critical dependencies:
-- src/utils/logger — shared logging infrastructure used throughout the codebase (noted as used by 34 files); if unavailable, CLI output and observability are impacted.
-- src/utils/secrets — leaf module that provides secret/config access; required for any operations that need protected values.
-- The entry point (src/cli) itself imports 20 modules, indicating a wide surface that relies on these utilities.
+- src/utils/logger — shared infrastructure; documented as being used by 34 files and acting as central logging for the codebase.  
+- src/utils/secrets — leaf module providing secrets access; has no downstream dependencies.
 
 ## robustness.test Request Flow
 
-This flow covers running the robustness test suite entry point. The test file pulls in a telemetry helper and the secrets utility so tests can gather runtime signals and access configured secret values. The system response is the test execution environment initialized with telemetry and secret access.
+This flow describes running the robustness test suite entry. The test file imports several modules, emits telemetry via a shared telemetry utility, and reads secrets. The test entry imports 10 modules; telemetry is used by a small set of files and secrets terminates the chain.
 
 Flow steps:
 1. `robustness.test` (entry point, imports 10 modules)  
@@ -39,13 +38,12 @@ Involved modules:
 - src/utils/secrets
 
 Critical dependencies:
-- src/utils/telemetry — lightweight shared telemetry used by multiple files (used by 5 files); necessary for capturing test metrics or runtime signals.
-- src/utils/secrets — provides secret values to tests; its absence prevents tests that require secrets from running correctly.
-- The test entry imports 10 modules, so many subsystems are involved in the test execution.
+- src/utils/telemetry — shared telemetry utility; noted as used by 5 files and provides observability for test runs.  
+- src/utils/secrets — leaf module supplying secret data.
 
 ## extended-analysis.test Request Flow
 
-This flow traces running the extended analysis test. The test loads a GraphQL analysis module (which itself imports another module), plus shared logger and secrets utilities. The resulting system behavior is an analysis run exercised under test with logging and any required secret/config access.
+This flow describes executing the extended analysis test. The test entry loads a GraphQL analyzer (which itself imports one module), uses the global logger, and finally accesses secrets. The test imports fewer modules (5) but touches analysis and shared logging before terminating at secrets.
 
 Flow steps:
 1. `extended-analysis.test` (entry point, imports 5 modules)  
@@ -60,6 +58,6 @@ Involved modules:
 - src/utils/secrets
 
 Critical dependencies:
-- src/analyzers/graphql-analyzer — analysis logic being exercised; it imports at least one downstream module, so failures there affect the analysis outcome.
-- src/utils/logger — shared logging used widely (34 files); required for observability during the analysis run.
-- src/utils/secrets — provides configuration or secret access needed by the analyzer or test harness.
+- src/analyzers/graphql-analyzer — analyzer used by the test; present in the analyzers set.  
+- src/utils/logger — shared logging used broadly (34 files).  
+- src/utils/secrets — leaf module for secrets access.
