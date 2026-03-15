@@ -6,37 +6,31 @@
 # System Overview
 
 ## Repository snapshot
-Repo name: RepoLens. 72 files scanned and 44 modules detected. No web pages or API routes were detected (pagesDetected: 0, apiRoutesDetected: 0). Key repo roots include src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, and src/utils.
+RepoLens contains 72 files scanned and 44 detected modules. There are no web pages or API routes in the scan (pagesDetected: 0, apiRoutesDetected: 0). The codebase is implemented in JavaScript for Node.js and uses Vitest for tests. Top-level roots include src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, and src/utils.
 
 ## Main architectural layers
-- Core engine: foundational modules under src/core (notably diff.js and scan.js).  
-- Analysis pipeline: multiple analyzers in src/analyzers performing static inspection and inference (codeowners, dependency-graph, flow-inference, drift-detector, etc.).  
-- Rendering/output: renderers under src/renderers for producing formatted outputs and diffs.  
-- Publishing & delivery: publishers in src/publishers (Confluence, GitHub Wiki, Markdown, Notion) and delivery code (src/delivery/comment.js).  
-- Shared utilities and configuration: common helpers in src/utils (branch, doc-cache, errors, logger, rate-limit, metrics) and config modules under src/core.  
-- AI integration and doc generation: AI provider and prompt/plan modules under src/ai and documentation writers under src/docs.  
-- CLI and tests: a small CLI layer (bin, prompts) and a dedicated test suite (tests).
+- Core engine: small, focused core modules (src/core/diff.js, src/core/scan.js).
+- Analysis layer: multiple analyzers under src/analyzers (codeowners, dependency-graph, domain-inference, drift-detector, flow-inference, etc.).
+- AI/automation: src/ai contains provider.js, prompts.js, document-plan.js, generate-sections.js for AI-driven document generation.
+- Rendering & publishing: renderers (render.js, renderAnalysis.js, renderDiff.js, renderMap.js) and publishers (confluence, github-wiki, markdown, notion, publish.js) form the output pipeline.
+- Utilities & infra: shared utils under src/utils (branch.js, doc-cache.js, errors.js, logger.js, rate-limit.js, metrics.js) and configuration under src/core/config.js.
+- Delivery & docs: small delivery component (src/delivery/comment.js) and docs modules (src/docs/*) for generating and writing documentation.
+- CLI/test: a bin directory and prompt helpers indicate CLI tooling; tests (22 files) provide a dedicated test infrastructure.
 
 ## Dominant domains
-- Testing: largest single domain by file count (22 files; top module tests) and acting as an orchestrator coordinating many modules.  
-- Shared Utilities: many small utility modules used across the codebase (10 modules).  
-- Analysis & Detection: dedicated set of analyzers (8 modules) that appear central to project functionality.  
-- Publishing & Documentation: multiple publisher modules and documentation generators for multi-target output.
+- Testing (22 files): largest single domain; labeled as an orchestrator coordinating many modules.
+- Shared Utilities (10 files): common helpers used across the codebase.
+- Analysis & Detection (8 files): focused on static inspection and inference.
+- Publishing & Delivery, Documentation, Rendering: multiple modules supporting multi-output publishing and document generation.
 
 ## Main technology patterns
-Observable patterns include a core/kernel architecture, an analysis pipeline, a renderer pipeline, multi-output publishing, a CLI tool structure, a shared utility layer, AI integration, a delivery pipeline, dedicated test infrastructure, and an acyclic dependency graph (clean layering).
+Observable patterns include a core/kernel style, an analysis pipeline, a renderer pipeline, multi-output publishing, CLI tool architecture, a shared utility layer, AI integration, a delivery pipeline, dedicated test infrastructure, and an acyclic dependency graph (clean layering).
 
 ## Where most logic lives
-Most implementation logic appears in:
-- src/analyzers (analysis rules, detectors, inference).  
-- src/utils (cross-cutting helpers and metrics).  
-- src/renderers and src/publishers (formatting and multi-channel output).  
-- src/core (scan and diff primitives).  
-Tests orchestrate behavior and validate integration.
+Most domain logic appears in src/analyzers and the src/ai and src/publishers groups. The shared src utilities and the central src folder are heavily imported (src is noted as critical shared infrastructure, imported by 55 modules). Tests coordinate behavior across the system (tests imports many modules).
 
 ## Key observations
-- Tests are prominent: tests contains 22 files and is labeled an orchestrator coordinating 54 modules.  
-- src acts as critical shared infrastructure (imported by 55 modules).  
-- Strong separation of concerns: analyzers, renderers, publishers, and utilities are clearly partitioned with repository roots reflecting that layering.  
-- Language/runtime: JavaScript on Node.js with Vitest for testing.  
-- No web routes or API surfaces are present in the scanned set; the project focuses on local analysis, rendering, and publishing workflows.
+- Strong separation of concerns with clear analyzer → renderer → publisher flow.
+- Heavy investment in tests and shared utilities suggests emphasis on reliability and reuse.
+- AI-driven documentation and multi-target publishing are first-class features (src/ai + multiple publishers).
+- No web UI or API endpoints are present in the scanned surface; the system is oriented toward CLI/automation and artifact generation.

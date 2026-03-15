@@ -7,61 +7,12 @@
 
 ## cli Command Flow
 
-Import chain starting from src/cli — traces how this entry point depends on 2 downstream modules.
-
-When a user invokes the command-line tool, the CLI entry module is executed and pulls in its dependencies to perform the requested action. This starts the command orchestration, initializes shared infrastructure (logging), and reads secrets needed for any authenticated or configuration-sensitive steps.
-
-Flow steps:
-1. User runs the CLI binary; Node executes src/cli (entry point — imports 20 modules).  
-2. src/cli initializes application components and imports src/utils/logger (shared logging infrastructure used by 34 files).  
-3. Any code path that needs credentials or config loads src/utils/secrets (leaf — no further dependencies).  
-4. The CLI completes the requested operation and emits output/exit status, relying on logger for messages and secrets for protected data.
-
-Involved modules:
-- src/cli
-- src/utils/logger
-- src/utils/secrets
-
-Critical dependencies:
-This flow is marked critical. It depends on the CLI entry (src/cli), the shared logger (widely used across the repo), and the secrets module for configuration/credentials.
+CLI entry point in src/cli triggers core command processing and relies on shared logging and secrets management. The cli module imports ~20 modules and orchestrates behavior that depends on shared utilities.
 
 ## robustness.test Request Flow
 
-Import chain starting from tests/robustness.test — traces how this entry point depends on 2 downstream modules.
-
-When the test suite runs the robustness test, the test file is executed by the test runner (Vitest), which imports instrumentation and any sensitive configuration needed to exercise stability scenarios. Telemetry records runtime signals and secrets supply required test credentials or fixtures.
-
-Flow steps:
-1. Test runner executes tests/robustness.test (entry point — imports 10 modules).  
-2. The test imports src/utils/telemetry to emit metrics/traces during the run (shared infra used by 5 files).  
-3. The test imports src/utils/secrets for any credential/configuration values (leaf — no further dependencies).  
-4. The test finishes and reports pass/fail; telemetry data may be recorded or exported.
-
-Involved modules:
-- tests/robustness.test
-- src/utils/telemetry
-- src/utils/secrets
-
-Critical dependencies:
-This flow is marked critical. It depends on the robustness test entry, telemetry for instrumentation, and the secrets module for protected inputs.
+A test suite entry (tests/robustness.test) exercises behavior that depends on telemetry capture and secrets access. The test imports roughly 10 modules and verifies robustness while recording telemetry.
 
 ## extended-analysis.test Request Flow
 
-Import chain starting from tests/extended-analysis.test — traces how this entry point depends on 3 downstream modules.
-
-Running the extended analysis test executes a focused analyzer (GraphQL analyzer), uses shared logging, and accesses secrets. The test drives the analyzer to perform analysis; the analyzer itself brings in at least one further dependency before returning results to the test harness.
-
-Flow steps:
-1. Test runner executes tests/extended-analysis.test (entry point — imports 5 modules).  
-2. The test imports src/analyzers/graphql-analyzer which in turn imports one additional module to perform its analysis.  
-3. The test and analyzer use src/utils/logger (shared infrastructure used by 34 files) for diagnostic output.  
-4. The test accesses src/utils/secrets where needed and completes, producing analysis results and test outcomes.
-
-Involved modules:
-- tests/extended-analysis.test
-- src/analyzers/graphql-analyzer
-- src/utils/logger
-- src/utils/secrets
-
-Critical dependencies:
-This flow is marked critical. It depends on the graphql-analyzer, the shared logger (broadly used), and the secrets module.
+An extended test (tests/extended-analysis.test) runs a GraphQL-focused analyzer and uses shared logging plus secrets. The test imports a small set of modules to exercise the graphql-analyzer pipeline.
