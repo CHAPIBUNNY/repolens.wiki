@@ -7,12 +7,12 @@
 
 ## cli Command Flow
 
-A user runs a RepoLens CLI command. The CLI bootstrap (src/cli) orchestrates work, uses shared logging infrastructure for structured output and diagnostics, and reads secrets when needed. The entry imports many modules (20) and relies on shared utilities that are widely used across the repository.
+A user invokes the command-line interface; execution begins at src/cli which orchestrates work across many imports, uses a shared logger for runtime tracing and a secrets module to retrieve credentials or sensitive configuration, then returns output and an exit code.
 
 ## robustness.test Request Flow
 
-A test run beginning at tests/robustness.test triggers test-only paths that exercise telemetry and secret access. The test entry imports multiple helpers and relies on telemetry instrumentation and secrets to validate behavior under robust conditions.
+A test run (tests/robustness.test) exercised by the test runner triggers imports that collect telemetry and read secrets. The test orchestrates behavior under test, telemetry captures metrics/telemetry events, and secrets supply any needed test secrets, concluding with test results reported by the test framework.
 
 ## extended-analysis.test Request Flow
 
-An extended analysis test run that invokes a GraphQL-specific analyzer and exercises logging and secret access. The entry imports fewer modules but chains into an analyzer plus shared infra and secrets.
+Running tests/extended-analysis.test triggers a focused analyzer (graphql-analyzer) that performs static analysis, uses the shared logger to record analysis steps, and consults secrets if analyses require credentials. The analyzer returns findings that the test asserts against, producing test results.

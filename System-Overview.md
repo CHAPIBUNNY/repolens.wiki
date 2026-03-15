@@ -5,32 +5,4 @@
 ---
 # System Overview
 
-## Repository snapshot
-RepoLens contains 72 files scanned and 44 detected modules. There are no web pages or API routes in the scan (pagesDetected: 0, apiRoutesDetected: 0). The codebase is implemented in JavaScript for Node.js and uses Vitest for tests. Top-level roots include src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, and src/utils.
-
-## Main architectural layers
-- Core engine: small, focused core modules (src/core/diff.js, src/core/scan.js).
-- Analysis layer: multiple analyzers under src/analyzers (codeowners, dependency-graph, domain-inference, drift-detector, flow-inference, etc.).
-- AI/automation: src/ai contains provider.js, prompts.js, document-plan.js, generate-sections.js for AI-driven document generation.
-- Rendering & publishing: renderers (render.js, renderAnalysis.js, renderDiff.js, renderMap.js) and publishers (confluence, github-wiki, markdown, notion, publish.js) form the output pipeline.
-- Utilities & infra: shared utils under src/utils (branch.js, doc-cache.js, errors.js, logger.js, rate-limit.js, metrics.js) and configuration under src/core/config.js.
-- Delivery & docs: small delivery component (src/delivery/comment.js) and docs modules (src/docs/*) for generating and writing documentation.
-- CLI/test: a bin directory and prompt helpers indicate CLI tooling; tests (22 files) provide a dedicated test infrastructure.
-
-## Dominant domains
-- Testing (22 files): largest single domain; labeled as an orchestrator coordinating many modules.
-- Shared Utilities (10 files): common helpers used across the codebase.
-- Analysis & Detection (8 files): focused on static inspection and inference.
-- Publishing & Delivery, Documentation, Rendering: multiple modules supporting multi-output publishing and document generation.
-
-## Main technology patterns
-Observable patterns include a core/kernel style, an analysis pipeline, a renderer pipeline, multi-output publishing, CLI tool architecture, a shared utility layer, AI integration, a delivery pipeline, dedicated test infrastructure, and an acyclic dependency graph (clean layering).
-
-## Where most logic lives
-Most domain logic appears in src/analyzers and the src/ai and src/publishers groups. The shared src utilities and the central src folder are heavily imported (src is noted as critical shared infrastructure, imported by 55 modules). Tests coordinate behavior across the system (tests imports many modules).
-
-## Key observations
-- Strong separation of concerns with clear analyzer → renderer → publisher flow.
-- Heavy investment in tests and shared utilities suggests emphasis on reliability and reuse.
-- AI-driven documentation and multi-target publishing are first-class features (src/ai + multiple publishers).
-- No web UI or API endpoints are present in the scanned surface; the system is oriented toward CLI/automation and artifact generation.
+> This document could not be generated. Check the logs for errors.

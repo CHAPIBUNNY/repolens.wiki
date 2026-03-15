@@ -8,7 +8,7 @@
 |---|---|
 | **Project** | RepoLens |
 | **Branch** | `main` |
-| **Pages** | 10 |
+| **Pages** | 15 |
 | **Publisher** | GitHub Wiki |
 | **Source** | [RepoLens](https://github.com/CHAPIBUNNY/repolens) |
 
@@ -16,10 +16,13 @@
 
 ## 📊 For Stakeholders
 
+- [[Executive Summary|Executive-Summary]] — High-level project summary for non-technical readers.
+- [[Business Domains|Business-Domains]] — Functional areas inferred from the repository and business logic.
 - [[Data Flows|Data-Flows]] — How information moves through the system and its major pathways.
 
 ## 🔧 For Engineers
 
+- [[Architecture Overview|Architecture-Overview]] — Layered technical view of the system and its major components.
 - [[Module Catalog|Module-Catalog]] — Structured inventory of modules, directories, and responsibilities.
 - [[API Surface|API-Surface]] — Detected endpoints, handlers, methods, and API structure.
 - [[Route Map|Route-Map]] — Frontend routes and page structure detected across the application.
@@ -28,6 +31,11 @@
 - [[Type Graph|Type-Graph]] — Type-level relationships and structural coupling across the codebase.
 - [[Dependency Graph|Dependency-Graph]] — Module and package dependency relationships.
 - [[Architecture Drift|Architecture-Drift]] — Detected drift between intended and current architecture patterns.
+
+## 🚀 For New Contributors
+
+- [[Developer Onboarding|Developer-Onboarding]] — What a new engineer needs to understand the repository quickly.
+- [[System Overview|System-Overview]] — Snapshot of stack, scale, structure, and detected capabilities.
 
 ## 📋 Change Tracking
 

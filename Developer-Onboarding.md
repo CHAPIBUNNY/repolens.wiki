@@ -5,41 +5,82 @@
 ---
 # Developer Onboarding
 
-## Start Here
+## Start here
+RepoLens is a Node.js project (JavaScript) with tests run using Vitest. The codebase is organized around a core scanning/diff engine, a set of analyzers, renderers, and multi-target publishers. Begin by cloning the repository and opening the repoRoots (listed below) in an editor to get file-level visibility.
 
-Overview and first steps:
-- Read README or top-level docs if present. If no top-level docs are present, start by opening src/ and tests/ to get a feel for flow and coverage. The repository uses Node.js/JavaScript and Vitest (test framework) — run the test suite with Vitest to validate the local environment and see live examples of usage and expected behavior.
-- Identify core entry points: src/core/scan.js and src/core/diff.js implement the core engine behaviors. Open these files early to understand how scans and diffs are orchestrated.
-- Inspect configuration: src/core/config.js and src/core/config-schema.js define runtime configuration and shape; read these before changing behavior or adding features.
-- Explore AI and generation layers next: src/ai/provider.js, src/ai/prompts.js, src/ai/document-plan.js, and src/ai/generate-sections.js implement the AI integration and document-generation helpers used by higher-level flows.
-- Run tests and a few analyzer flows (via tests) to trace execution paths and observe how modules interact. Tests are the primary orchestrator of real scenarios (see tests/ below).
+Repo roots (primary directories):
+- src/core
+- src/analyzers
+- src/ai
+- src/docs
+- src/publishers
+- src/renderers
+- src/delivery
+- src/utils
 
-## Main Folders
+Vitest is the test framework for the project; the test corpus lives under tests.
 
-Primary code roots (open in this order to learn the system):
-- src/core — Core engine and foundational modules (scan.js, diff.js, config.js, config-schema.js).
-- src/analyzers — Analysis & detection pipeline (codeowners.js, dependency-graph.js, domain-inference.js, drift-detector.js, flow-inference.js, graphql-analyzer.js, monorepo-detector.js, typescript-analyzer.js).
-- src/ai — AI integration and prompts (provider.js, prompts.js, document-plan.js, generate-sections.js).
-- src/renderers — Rendering and output generation (render.js, renderAnalysis.js, renderDiff.js, renderMap.js).
-- src/publishers — Multi-output publishing backends (confluence.js, github-wiki.js, markdown.js, notion.js, publish.js) and src/publishers/index.js (search/discovery entry).
-- src/delivery — Delivery channels (notably src/delivery/comment.js).
-- src/docs — Documentation generation utilities (generate-doc-set.js, write-doc-set.js).
-- src/utils — Shared utilities (branch.js, doc-cache.js, errors.js, logger.js, rate-limit.js, metrics.js and others).
-- tests — Dedicated test infrastructure and fixtures (22 files).
+## Main folders
+- src/core — foundational logic: includes core/diff.js and core/scan.js.
+- src/analyzers — analysis and detection modules (codeowners, dependency-graph, domain-inference, drift-detector, flow-inference, and more).
+- src/ai — AI integration and orchestration (provider.js, prompts.js, document-plan.js, generate-sections.js).
+- src/renderers — rendering pipeline (render.js, renderAnalysis.js, renderDiff.js, renderMap.js).
+- src/publishers — multi-output publishing (confluence.js, github-wiki.js, markdown.js, notion.js, publish.js).
+- src/docs — documentation generation (generate-doc-set.js, write-doc-set.js).
+- src/delivery — delivery channels (e.g., comment.js).
+- src/utils — shared utility functions (branch.js, doc-cache.js, errors.js, logger.js, rate-limit.js, metrics.js).
+- tests — dedicated test infrastructure (22 files).
 
-## Core Product Flows
+## Core product flows
+High-level flow supported by repository structure and modules:
+1. Scan: src/core/scan.js reads repository content and produces artifacts or representations.
+2. Analyze: analyzers under src/analyzers inspect the scan output (dependency graphs, type inference, domain inference, drift detection, codeowners, GraphQL and TypeScript analyzers).
+3. Render: src/renderers transforms analysis output into human-readable formats (analysis reports, diffs, maps).
+4. Publish/Deliver: src/publishers takes rendered output and publishes to multiple targets (Confluence, GitHub Wiki, Notion, Markdown), while src/delivery/comment.js handles delivery channels such as comments.
+5. Documentation/AI: src/docs and src/ai use AI-driven plans and section generation to build document sets from analyses.
 
-High-level product flows and where to find them in code:
-- Analysis pipeline: scan starts in src/core/scan.js and feeds analyzers under src/analyzers (dependency graph, domain inference, drift detection, etc.). The analyzers perform static inspection and emit analysis artifacts.
-- Rendering pipeline: renderer modules in src/renderers take analysis outputs and produce formatted content (render.js, renderAnalysis.js, renderDiff.js, renderMap.js).
-- Multi-output publishing/delivery: rendered artifacts are handed to publishers in src/publishers (confluence, github-wiki, markdown, notion) and delivery handlers such as src/delivery/comment.js for final distribution.
-- AI-assisted documentation generation: src/ai/document-plan.js and src/ai/generate-sections.js, together with src/ai/provider.js and src/ai/prompts.js, implement the document planning and generation pieces used by the docs flow in src/docs.
-- Test-driven orchestration: tests/ contains scenarios that exercise the end-to-end pipeline; tests act as practical examples of how scan → analyze → render → publish flows are invoked.
+This flow is reflected in repository patterns: "Analysis pipeline", "Renderer pipeline", "Multi-output publishing", "Delivery pipeline", "Shared utility layer", and "AI/LLM integration".
 
-## Known Complexity Hotspots
+## Important routes
+No web pages or API routes were detected in the repository. The project is a CLI/tooling style codebase rather than a web service (pages: 0, apis: 0).
 
-Evidence-backed areas to watch first:
-- tests/ (22 files) — Tests are labeled as an orchestrator that coordinates 54 modules. This indicates the test suite is large and central for integration scenarios; modifying tests or the fixtures they use can have broad impact.
-- src (critical shared infrastructure) — The src root is imported by 55 modules (noted as 'imported by 55 modules'), marking it as highly depended-on. Changes in core/shared modules are high-risk and require careful regression testing.
-- src/utils (Shared Utilities) — Contains 10 modules/files (branch.js, doc-cache.js, errors.js, logger.js, rate-limit.js, metrics.js). These are widely reused across the codebase and are change-sensitive; bugs here will surface across analyzers, renderers, and publishers.
-Notes: No API routes or pages are present (routes/apis empty), so runtime surface area is primarily CLI/tooling and library usage rather than an HTTP server. The repo demonstrates clean layering (acyclic graph) and multiple small analyzer modules, but the two hotspots above are the concrete complexity centers according to the repository analysis.
+## Important shared libraries
+Shared utilities centralize common behavior and are used widely:
+- src/utils/branch.js
+- src/utils/doc-cache.js
+- src/utils/errors.js
+- src/utils/logger.js
+- src/utils/rate-limit.js
+- src/utils/metrics.js
+
+The top-level src directory functions as critical shared infrastructure (imported by 55 modules), so changes here affect much of the codebase.
+
+## Common change areas
+Frequent and high-impact change targets:
+- src/core/scan.js and src/core/diff.js — core engine behavior and data model.
+- src/analyzers/* — analyzers drive most of the feature surface; adding or modifying analyses happens here.
+- src/renderers/* — changes affect output formats and downstream publishers.
+- src/publishers/* — adding a new delivery target or changing formatting logic lives here.
+- src/ai/* and src/docs/* — AI-driven doc generation and orchestration.
+- src/utils/* — shared helpers; modifying them impacts many modules.
+
+Tests live in tests/ (22 files) and should be consulted/updated when touching these areas.
+
+## What to understand first
+Read these files in sequence to build understanding quickly:
+1. src/core/scan.js — how the repository is scanned/represented.
+2. src/core/diff.js — how changes/deltas are computed.
+3. A representative analyzer: src/analyzers/dependency-graph.js or src/analyzers/domain-inference.js.
+4. src/renderers/render.js — how analyses are converted to outputs.
+5. src/publishers/publish.js and one concrete publisher (e.g., src/publishers/markdown.js).
+6. src/ai/provider.js and src/ai/prompts.js — AI integration hooks.
+7. src/utils/logger.js and src/utils/errors.js — shared operational behavior.
+8. tests/ — the test harness and example expectations (Vitest-based).
+
+## Known complexity hotspots
+- tests (tests/): 22 files. The tests module is described as an "Orchestrator (coordinates 54 modules)". This means the test suite exercises broad parts of the codebase and is a key touchpoint for integration behavior.
+- src (top-level): 8 files in the top-level src listing and described as "Critical shared infrastructure (imported by 55 modules)". Any change here has wide impact and requires careful review and tests.
+
+These two areas have the clearest evidence of cross-cutting complexity due to high import/orchestration counts.
+
+End of document.
