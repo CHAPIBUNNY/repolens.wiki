@@ -8,11 +8,15 @@
 |---|---|
 | **Project** | RepoLens |
 | **Branch** | `main` |
-| **Pages** | 10 |
+| **Pages** | 12 |
 | **Publisher** | GitHub Wiki |
 | **Source** | [RepoLens](https://github.com/CHAPIBUNNY/repolens) |
 
 ---
+
+## 📊 For Stakeholders
+
+- [[Data Flows|Data-Flows]] — How information moves through the system and its major pathways.
 
 ## 🔧 For Engineers
 
@@ -27,6 +31,7 @@
 
 ## 🚀 For New Contributors
 
+- [[Developer Onboarding|Developer-Onboarding]] — What a new engineer needs to understand the repository quickly.
 - [[System Overview|System-Overview]] — Snapshot of stack, scale, structure, and detected capabilities.
 
 ## 📋 Change Tracking
