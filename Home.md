@@ -16,6 +16,7 @@
 
 ## 📊 For Stakeholders
 
+- [[Executive Summary|Executive-Summary]] — High-level project summary for non-technical readers.
 - [[Data Flows|Data-Flows]] — How information moves through the system and its major pathways.
 
 ## 🔧 For Engineers
@@ -28,10 +29,6 @@
 - [[Type Graph|Type-Graph]] — Type-level relationships and structural coupling across the codebase.
 - [[Dependency Graph|Dependency-Graph]] — Module and package dependency relationships.
 - [[Architecture Drift|Architecture-Drift]] — Detected drift between intended and current architecture patterns.
-
-## 🚀 For New Contributors
-
-- [[System Overview|System-Overview]] — Snapshot of stack, scale, structure, and detected capabilities.
 
 ## 📋 Change Tracking
 
