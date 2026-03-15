@@ -8,7 +8,7 @@
 |---|---|
 | **Project** | RepoLens |
 | **Branch** | `main` |
-| **Pages** | 12 |
+| **Pages** | 10 |
 | **Publisher** | GitHub Wiki |
 | **Source** | [RepoLens](https://github.com/CHAPIBUNNY/repolens) |
 
@@ -20,7 +20,6 @@
 
 ## 🔧 For Engineers
 
-- [[Architecture Overview|Architecture-Overview]] — Layered technical view of the system and its major components.
 - [[Module Catalog|Module-Catalog]] — Structured inventory of modules, directories, and responsibilities.
 - [[API Surface|API-Surface]] — Detected endpoints, handlers, methods, and API structure.
 - [[Route Map|Route-Map]] — Frontend routes and page structure detected across the application.
@@ -29,10 +28,6 @@
 - [[Type Graph|Type-Graph]] — Type-level relationships and structural coupling across the codebase.
 - [[Dependency Graph|Dependency-Graph]] — Module and package dependency relationships.
 - [[Architecture Drift|Architecture-Drift]] — Detected drift between intended and current architecture patterns.
-
-## 🚀 For New Contributors
-
-- [[Developer Onboarding|Developer-Onboarding]] — What a new engineer needs to understand the repository quickly.
 
 ## 📋 Change Tracking
 
