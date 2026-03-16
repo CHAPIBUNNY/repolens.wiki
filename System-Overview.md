@@ -5,36 +5,22 @@
 ---
 # System Overview
 
-## Repository snapshot
-RepoLens contains 72 files scanned and 44 detected modules. There are no web pages or API routes detected (pagesDetected: 0, apiRoutesDetected: 0). The codebase is Node.js / JavaScript with Vitest used for testing.
+## Repository Snapshot
 
-## Main architectural layers
-The repository shows a layered CLI/tool-style architecture with clearly separated responsibilities:
-- Core engine: foundational modules under src/core (e.g., src/core/diff.js, src/core/scan.js).
-- Analysis layer: a suite of analyzers under src/analyzers (codeowners, dependency-graph, flow-inference, drift-detector, etc.).
-- AI/ML & documentation: single-file AI integration and multiple documentation generators under src/ai and src/docs (e.g., src/ai/provider.js, src/ai/document-plan.js, src/docs/write-doc-set.js).
-- Rendering & publishing: renderers and multi-output publishers under src/renderers and src/publishers (render.js, renderAnalysis.js; publishers for Confluence, GitHub Wiki, Markdown, Notion).
-- Shared utilities and delivery: utility helpers in src/utils and a delivery channel under src/delivery.
+RepoLens — 72 files scanned across 44 detected modules. No web pages or API routes were found. Tech stack is Node.js / JavaScript with Vitest used for tests. Repo roots include src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, and src/utils. Top artifacts: a tests suite (22 files) identified as an orchestrator coordinating 54 modules, and a critical shared 'src' area (8 files) imported by 55 modules.
 
-Repository roots indicated: src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, src/utils.
+## Main Architectural Layers
 
-## Dominant domains
-- Testing: a dedicated test suite (tests) with 22 files; described as an orchestrator that coordinates 54 modules.
-- Shared Utilities: 10 modules and files provide common helpers (examples: src/utils/logger.js, src/utils/rate-limit.js, src/utils/doc-cache.js).
-- Analysis & Detection: 8 modules focused on static inspection and inference (several single-file analyzers).
-- Publishing & Delivery, Documentation, Rendering & Output: small concentrated domains (4–5 files each) that implement multi-output publishing and rendering.
+The codebase follows a layered CLI/tool architecture: core engine (scan and diff), analysis/detection layer (multiple analyzers), rendering/output layer (renderers and diff/map renderers), publishing/delivery layer (publishers for multiple targets and delivery handlers), documentation generation, shared utilities, configuration/data schema, and a dedicated test layer. A small command interface and prompts appear under a CLI layer.
 
-Additional single-file domains include configuration (src/core/config.js), data layer (src/core/config-schema.js), delivery (src/delivery/comment.js), and metrics (src/utils/metrics.js).
+## Dominant Domains
 
-## Main technology patterns
-Observed patterns include a core/kernel architecture, renderer pipeline, analysis pipeline, multi-output publishing, CLI tool architecture, a shared utility layer, AI/LLM integration, delivery pipeline, dedicated test infrastructure, and an acyclic dependency graph (clean layering). The top-level modules show src as critical shared infrastructure (imported by 55 modules) and tests as an orchestrator.
+Dominant domains by presence: Testing (1 domain, 22 files — 'tests' orchestrator), Shared Utilities (10 modules, 10 files — branch, doc-cache, errors, logger, rate-limit, metrics), Analysis & Detection (8 modules, 8 files — codeowners, dependency-graph, domain-inference, drift-detector, flow-inference, graphql, monorepo, typescript analyzers), Publishing & Delivery (5 modules — multiple publisher targets plus publish orchestrator), Documentation (4 modules — document-plan, generate-sections, docs writers), Rendering & Output (4 modules — render, renderAnalysis, renderDiff, renderMap), Core Engine (scan, diff), Configuration and Data (config and config-schema), Delivery and Search (comment delivery and publisher index), and one module focused on machine-learning/model provider under src/ai/provider.js.
 
-## Where most logic lives
-Most functional logic appears in analyzers (src/analyzers) and the core scanning/diffing engine (src/core). Rendering and publishers contain concentrated output logic; utilities supply cross-cutting concerns like logging, error handling, caching, and rate-limiting.
+## Main Technology Patterns
 
-## Key observations
-- Strong separation of concerns: analyzers, core, renderers, and publishers are distinct.
-- Heavy test investment: tests/ (22 files) plays an orchestration role.
-- Multi-output publishing and rendering are first-class features (Confluence, GitHub Wiki, Markdown, Notion).
-- Minimal web surface: no pages or API routes detected, consistent with a CLI/tool focus.
-- Small, single-file AI integration (src/ai/provider.js) and several AI-driven documentation modules.
+Observable architectural patterns: Core/kernel naming and separation, a renderer pipeline for producing multiple outputs, multi-output publishing channels, a structured analysis pipeline made of discrete analyzers, a CLI/tool architecture, a layered shared-utility surface, an integration point for machine learning/model provider, a delivery pipeline for comments and publisher index, dedicated test infrastructure, and an acyclic dependency layout indicating clean layering.
+
+## Key Observations
+
+Most business logic is concentrated in src/analyzers (multiple single-purpose analyzers) and the publishers/renderers that transform analysis into outputs. Shared utilities under src/utils supply cross-cutting concerns and are heavily depended on. Tests play a coordinating role and cover orchestration. There are no frontend pages or API routes in the metadata, so the system appears intended as a CLI/analysis tool that scans repositories, runs analyzers, renders results, and publishes to multiple targets. The dependency roles show 'tests' orchestrating many modules and 'src' acting as critical shared infrastructure.
