@@ -5,111 +5,35 @@
 ---
 # System Overview
 
-## The Big Picture
+## Repository snapshot
+RepoLens contains 72 files scanned and 44 detected modules. There are no web pages or API routes detected (pages: 0, apis: 0). The codebase is organized under several src/* roots: src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, and src/utils.
 
-**RepoLens** is a medium-sized codebase with clear structure, containing **44 modules** spread across **72 files**.
+## Main architectural layers
+- Core engine: foundational logic in src/core (examples: src/core/diff.js, src/core/scan.js).  
+- Analysis layer: a collection of analyzers in src/analyzers (codeowners, dependency-graph, domain-inference, drift-detector, flow-inference, typescript- and monorepo detectors).  
+- AI / documentation: AI integration and doc generation in src/ai and src/docs (provider.js, prompts.js, document-plan.js, generate-sections.js, docs generation scripts).  
+- Rendering & publishing: renderers in src/renderers and multi-output publishers in src/publishers (Confluence, GitHub Wiki, Markdown, Notion).  
+- Utilities and delivery: shared utilities in src/utils (branch.js, doc-cache.js, errors.js, logger.js, rate-limit.js, metrics.js) and delivery hooks like src/delivery/comment.js.  
+- Tests: dedicated test infrastructure under tests (22 files).
 
-| Dimension | Details |
-|-----------|---------|
-| **Total Files** | 72 |
-| **Module Count** | 44 |
-| **Functional Domains** | 16 |
-| **Interface Type** | Command-Line Tool |
+## Dominant domains
+- Testing: 1 module, 22 files — the largest single file group and an orchestration point.  
+- Shared Utilities: 10 modules, 10 files — core helpers referenced across the repo.  
+- Analysis & Detection: 8 modules, 8 files — focused on static inspection and inference.  
+- Publishing & Documentation: multiple small domains covering publishers and docs generation (publishers: 5 files; docs: 4 files). Other single-file domains cover config, delivery, search, analytics, and a small UI component.
 
----
+## Main technology patterns
+- Node.js / JavaScript codebase with Vitest for tests.  
+- Pipeline-style architecture: analyzers → renderers → publishers (renderer pipeline, analysis pipeline, multi-output publishing).  
+- Shared utility layer and acyclic dependency graph (clean layering).  
+- CLI/tool orientation rather than web server (no pages or APIs detected).  
+- AI/LLM integration is present (src/ai/provider.js and prompts).
 
-## Technology Stack
+## Where most logic lives
+Most domain-specific logic is concentrated in src/analyzers and src/core (analysis and scanning/diffing). Rendering and multi-target publishing logic resides in src/renderers and src/publishers. Shared concerns and cross-cutting features are implemented in src/utils and referenced widely.
 
-The system is built on a modern technology foundation:
-
-| Layer | Technologies | Purpose |
-|-------|-------------|----------|
-| **Language** | Node.js, JavaScript | Primary development language |
-| **Quality** | Vitest | Automated testing |
-
-## Architecture Patterns
-
-The codebase follows **10 identified architectural patterns**:
-
-- **Core/kernel architecture (naming only)** — A structured approach to organizing code and managing complexity.
-- **Renderer pipeline** — A structured approach to organizing code and managing complexity.
-- **Multi-output publishing** — A structured approach to organizing code and managing complexity.
-- **Analysis pipeline** — A structured approach to organizing code and managing complexity.
-- **CLI tool architecture** — The system operates as a command-line interface, accepting user input through terminal commands and producing structured output.
-- **Shared utility layer** — A structured approach to organizing code and managing complexity.
-- **AI/LLM integration** — A structured approach to organizing code and managing complexity.
-- **Delivery pipeline** — A structured approach to organizing code and managing complexity.
-- **Dedicated test infrastructure** — A structured approach to organizing code and managing complexity.
-- **Acyclic dependency graph — clean layering** — The system operates as a command-line interface, accepting user input through terminal commands and producing structured output.
-
-## Module Architecture
-
-The system is organized into **5 architectural layers**:
-
-| Layer | Modules | Key Examples | Responsibility |
-|-------|---------|--------------|----------------|
-| **test** | 1 | `tests` | Supporting application functionality |
-| **Other Modules** | 1 | `src` | General purpose functionality |
-| **documentation** | 2 | `document-plan.js`, `generate-sections.js` | Supporting application functionality |
-| **ai** | 2 | `prompts.js`, `provider.js` | Supporting application functionality |
-| **analyzer** | 9 | `codeowners.js`, `context-builder.js` | Supporting application functionality |
-
-### Layer Details
-
-**test** — 1 module
-
-- `tests` — 22 files — Test infrastructure
-
-**Other Modules** — 1 module
-
-- `src` — 8 files — Core application module
-
-**documentation** — 2 modules
-
-- `src/ai/document-plan.js` — 1 files — Core application module
-- `src/ai/generate-sections.js` — 1 files — Core application module
-
-**ai** — 2 modules
-
-- `src/ai/prompts.js` — 1 files — Core application module
-- `src/ai/provider.js` — 1 files — Core application module
-
-**analyzer** — 9 modules
-
-- `src/analyzers/codeowners.js` — 1 files — Code analysis and inference
-- `src/analyzers/context-builder.js` — 1 files — User interface components
-- `src/analyzers/dependency-graph.js` — 1 files — Code analysis and inference
-- `src/analyzers/domain-inference.js` — 1 files — Code analysis and inference
-- *+5 more modules*
-
-## Functional Domains
-
-The following domains represent the largest functional areas by file count:
-
-| Rank | Domain | Scale | Business Capability |
-|------|--------|-------|---------------------|
-| 1 | **Testing** | 22 files | Test suites, fixtures, and testing utilities |
-| 2 | **Shared Utilities** | 10 files | Common utilities and helper functions |
-| 3 | **Other** | 8 files | Uncategorized module |
-| 4 | **Analysis & Detection** | 8 files | Code analysis, pattern detection, and static inspection |
-| 5 | **Publishing & Delivery** | 5 files | Content and artifact publishing, deployment, and distribution |
-| 6 | **Documentation** | 4 files | Documentation generation and management |
-| — | *+10 more* | — | Additional domains |
-## Dependency Graph
-
-**Codebase Health: 🟢 100/100**
-
-| Metric | Value | Assessment |
-|--------|-------|------------|
-| Internal Imports | 161 | Modules are connected |
-| External Packages | 10 | Lean dependencies |
-| Circular Dependencies | 0 | ✅ Clean |
-| Orphan Files | 2 | ⚠️ 2 unused |
-
-**Hub modules** (most imported):
-
-- `src/utils/logger` — imported by 34 files
-
----
-
-*This system overview was generated from comprehensive repository analysis. Enable AI enhancement with `GITHUB_TOKEN` for narrative context, architectural rationale, technology trade-off analysis, and scalability recommendations.*
+## Key observations
+- tests is the largest file group (22 files) and listed as an "Orchestrator (coordinates 54 modules)".  
+- src is identified as "Critical shared infrastructure (imported by 55 modules)".  
+- No frontend pages or API routes; repository appears tool/CLI-focused.  
+- Clear modular decomposition with small, purpose-specific files and explicit patterns for rendering, publishing, and analysis.
