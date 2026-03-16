@@ -7,34 +7,53 @@
 
 ## cli Command Flow
 
-A user invokes a command-line operation. The command entry (src/cli) loads its dependencies including shared logging and secret-access utilities. The CLI coordinates command logic, emits structured logs via the logger module, and reads configuration/credentials from secrets to complete the action and produce console output or artifacts.
+A user runs the CLI entry (for example via a terminal command). The CLI process (src/cli) initializes application behavior, pulling in shared infrastructure such as logging and any secret/config helpers. The run sequence loads the logger early (shared by many files) and then accesses secrets; secrets is a leaf module with no further imports. Observable outcome: command output, side effects, or exit code produced by the CLI after its imports and runtime logic complete.
 
-**Steps:**
-1. cli (entry point, imports 20 modules)
-2. logger (shared infrastructure, used by 34 files)
-3. secrets (leaf — no further dependencies)
+Flow steps:
+1. `cli` (entry point, imports 20 modules)  
+2. `logger` (shared infrastructure, used by 34 files)  
+3. `secrets` (leaf — no further dependencies)
 
-**Critical dependencies:** Relies on src/utils/logger (shared infra; referenced by 34 files) for observable output and on src/utils/secrets for credentials/config. Entry imports 20 modules; flow marked critical.
+Involved modules:
+- src/cli
+- src/utils/logger
+- src/utils/secrets
+
+Critical dependencies:
+This flow depends on shared infrastructure, especially the `logger` (wide reuse across the repo) and `secrets` (configuration/credentials). Failures in these modules affect CLI startup and behavior.
 
 ## robustness.test Request Flow
 
-When the robustness test runs (test runner executes tests), the test file (tests/robustness.test) imports instrumentation and secret access. The test orchestration triggers telemetry capture, reads secrets where needed, and exercises code paths to verify stability; telemetry records events used by other tools or reports.
+When the test runner executes the robustness test suite, the test entry file (tests/robustness.test) imports test helpers and instrumentation, including telemetry and secrets. Telemetry provides shared monitoring/metrics utilities (used by several files), then secrets is consulted for any configuration needed by the test. The test harness produces pass/fail results and telemetry emissions based on this chain.
 
-**Steps:**
-1. robustness.test (entry point, imports 10 modules)
-2. telemetry (shared infrastructure, used by 5 files)
-3. secrets (leaf — no further dependencies)
+Flow steps:
+1. `robustness.test` (entry point, imports 10 modules)  
+2. `telemetry` (shared infrastructure, used by 5 files)  
+3. `secrets` (leaf — no further dependencies)
 
-**Critical dependencies:** Depends on src/utils/telemetry for event/metric capture (used by 5 files) and on src/utils/secrets for any protected test data. Entry imports 10 modules; flow marked critical.
+Involved modules:
+- tests/robustness.test
+- src/utils/telemetry
+- src/utils/secrets
+
+Critical dependencies:
+Telemetry and secrets are critical to this test flow. Telemetry supplies instrumentation used across tests; secrets provides configuration. Problems in either can cause test failures or incomplete telemetry.
 
 ## extended-analysis.test Request Flow
 
-Running the extended analysis test causes tests/extended-analysis.test to load analyzers and shared utilities. The test invokes the graphql analyzer, which in turn imports its own module; logging is used for diagnostics and secrets provide any needed credentials. The test validates analysis outputs and emits logs/metrics.
+Running the extended-analysis test triggers an analysis-focused chain. The test entry (tests/extended-analysis.test) invokes the GraphQL analyzer, which itself imports a single dependent module. The analyzer and the test both rely on shared logger infrastructure; final configuration or credentials come from the secrets module (a leaf). The result is an analysis run whose logs and outputs depend on these components.
 
-**Steps:**
-1. extended-analysis.test (entry point, imports 5 modules)
-2. graphql-analyzer → imports 1 module
-3. logger (shared infrastructure, used by 34 files)
-4. secrets (leaf — no further dependencies)
+Flow steps:
+1. `extended-analysis.test` (entry point, imports 5 modules)  
+2. `graphql-analyzer` → imports 1 module  
+3. `logger` (shared infrastructure, used by 34 files)  
+4. `secrets` (leaf — no further dependencies)
 
-**Critical dependencies:** Depends on src/analyzers/graphql-analyzer (with its single import), src/utils/logger (shared infra; 34-file usage) for diagnostics, and src/utils/secrets for credentials. Entry imports 5 modules; flow marked critical.
+Involved modules:
+- tests/extended-analysis.test
+- src/analyzers/graphql-analyzer
+- src/utils/logger
+- src/utils/secrets
+
+Critical dependencies:
+This flow critically depends on the `graphql-analyzer` for analysis logic, the shared `logger` for observability, and `secrets` for any configuration. Issues in any of these will impede extended analysis runs.
