@@ -5,60 +5,277 @@
 ---
 # Data Flows
 
-## cli Command Flow
+## Understanding Data Movement
 
-A developer invokes the command-line interface; the CLI entry point (src/cli) orchestrates application behavior, loads shared infrastructure for logging, and reads secrets required for operation. The entry module imports 20 modules and delegates logging to a shared logger that is used across the codebase.
+Data flows describe how information moves through **RepoLens** — from external inputs through processing layers to storage or presentation. Understanding these flows is essential for debugging, performance optimization, and architectural decisions.
 
-Flow steps:
-1. Developer invokes the CLI entry point (`src/cli`).
-2. `src/cli` loads its dependent modules (it imports 20 modules total).
-3. Shared logging infrastructure (`src/utils/logger`) is initialized and used to record runtime events; this logger is a shared utility used by 34 files.
-4. Any needed credentials or configuration values are read from the secrets module (`src/utils/secrets`).
-5. The CLI completes the requested command and emits logs or outputs based on the operation.
+## Flow Summary
 
-Involved modules:
-- src/cli
-- src/utils/logger
-- src/utils/secrets
+**4 data flows** identified in the codebase:
 
-Critical dependencies:
-The flow depends critically on the CLI entry (`src/cli`), the shared logger (`src/utils/logger`) which is widely used (34 files), and the secrets provider (`src/utils/secrets`). The project is Node.js/JavaScript based (project tech stack).
+| Flow | Type | Complexity | Critical |
+|------|------|------------|----------|
+| cli Command Flow | Integration | Medium (3 steps) | 🔴 Yes |
+| logger Integration Flow | Integration | High (6 steps) | 🔴 Yes |
+| config Integration Flow | Integration | Medium (4 steps) | 🔴 Yes |
+| branch Integration Flow | Integration | Medium (4 steps) | 🔴 Yes |
 
-## robustness.test Request Flow
+---
 
-When the test suite runs the robustness test, the test entry (`tests/robustness.test`) imports test utilities and telemetry, then accesses secrets as needed. The test imports 10 modules; telemetry gathers runtime metrics and secrets supply protected values.
+## 1. cli Command Flow 🔴 **CRITICAL FLOW**
 
-Flow steps:
-1. Test runner (tests executed under the repository’s test infrastructure) starts `tests/robustness.test`.
-2. `tests/robustness.test` imports its dependent modules (10 modules total).
-3. The telemetry utility (`src/utils/telemetry`) is invoked to collect or report test metrics; this telemetry module is shared and used by 5 files.
-4. The test reads any required secrets from `src/utils/secrets` (leaf dependency).
-5. The test asserts behavior and emits results via the test runner.
+### Description
 
-Involved modules:
-- tests/robustness.test
-- src/utils/telemetry
-- src/utils/secrets
+Import chain starting from `src/cli` — traces how this entry point depends on 2 downstream modules
 
-Critical dependencies:
-This flow relies on the test entry (`tests/robustness.test`), the telemetry utility (`src/utils/telemetry`), and the secrets module (`src/utils/secrets`). The repository’s test framework (Vitest) is part of the test execution environment (tech stack).
+### Characteristics
 
-## extended-analysis.test Request Flow
+| Property | Value |
+|----------|-------|
+| Steps | 3 |
+| Modules Involved | 3 |
+| Criticality | Critical |
 
-Running the extended analysis test triggers an analyzer pipeline starting from the test entry. The test (`tests/extended-analysis.test`) invokes a GraphQL-focused analyzer, uses the shared logger for diagnostics, and reads secrets when required. The test imports 5 modules; the analyzer itself imports one additional module.
+### Processing Steps
 
-Flow steps:
-1. Test runner starts `tests/extended-analysis.test`.
-2. `tests/extended-analysis.test` imports its dependencies (5 modules).
-3. The GraphQL analyzer (`src/analyzers/graphql-analyzer`) is invoked; that analyzer imports one further module.
-4. Shared logging (`src/utils/logger`) records analysis progress and results; this logger is used across 34 files.
-5. Any required secrets are accessed from `src/utils/secrets`. The test completes and reports results through the test infrastructure.
+| Step | Action | Purpose |
+|------|--------|----------|
+| 1 | `cli` (entry point, imports 20 modules) | Data acquisition |
+| 2 | `logger` (shared infrastructure, used by 34 files) | Observability |
+| 3 | `secrets` (leaf — no further dependencies) | Processing step |
 
-Involved modules:
-- tests/extended-analysis.test
-- src/analyzers/graphql-analyzer
-- src/utils/logger
-- src/utils/secrets
+### Flow Diagram
 
-Critical dependencies:
-This flow depends critically on the test entry (`tests/extended-analysis.test`), the GraphQL analyzer (`src/analyzers/graphql-analyzer`), the shared logger (`src/utils/logger`), and the secrets module (`src/utils/secrets`).
+```
+┌─ START ─┐
+│ `cli` (entry point, imports 20 modules)            │
+│         ↓
+│ `logger` (shared infrastructure, used by 34 files) │
+│         ↓
+│ `secrets` (leaf — no further dependencies)         │
+└─ END ───┘
+```
+
+### Involved Modules
+
+| Module | Role |
+|--------|------|
+| `cli` | Core application module |
+| `logger` | Utility and helper functions |
+| `secrets` | Utility and helper functions |
+
+### Dependencies
+
+**Shared libraries used:** `src/utils/branch.js`, `src/utils/doc-cache.js`, `src/utils/errors.js`, `src/utils/logger.js`, `src/utils/metrics.js`
+
+### Insights
+
+- ⚠️ **Critical path** — Failures here have significant business impact
+- 📊 Consider adding monitoring and alerting
+- 🧪 Ensure comprehensive test coverage
+
+---
+
+## 2. logger Integration Flow 🔴 **CRITICAL FLOW**
+
+### Description
+
+`src/utils/logger` is a central module imported by 34 files, acting as an integration point for data and logic
+
+### Characteristics
+
+| Property | Value |
+|----------|-------|
+| Steps | 6 |
+| Modules Involved | 4 |
+| Criticality | Critical |
+
+### Processing Steps
+
+| Step | Action | Purpose |
+|------|--------|----------|
+| 1 | `cli` imports `logger` | Data acquisition |
+| 2 | `doctor` imports `logger` | Data acquisition |
+| 3 | `init` imports `logger` | Data acquisition |
+| 4 | `migrate` imports `logger` | Data acquisition |
+| 5 | `watch` imports `logger` | Data acquisition |
+| 6 | `logger` depends on `secrets` | Observability |
+
+### Flow Diagram
+
+```
+┌─ START ─┐
+│ `cli` imports `logger`                             │
+│         ↓
+│ `doctor` imports `logger`                          │
+│         ↓
+│ `init` imports `logger`                            │
+│         ↓
+│ `migrate` imports `logger`                         │
+│         ↓
+│ `watch` imports `logger`                           │
+│         ↓
+│ `logger` depends on `secrets`                      │
+└─ END ───┘
+```
+
+### Involved Modules
+
+| Module | Role |
+|--------|------|
+| `logger` | Utility and helper functions |
+| `cli` | Core application module |
+| `doctor` | Core application module |
+| `init` | Core application module |
+
+### Dependencies
+
+**Shared libraries used:** `src/utils/branch.js`, `src/utils/doc-cache.js`, `src/utils/errors.js`, `src/utils/logger.js`, `src/utils/metrics.js`
+
+### Insights
+
+- ⚠️ **Critical path** — Failures here have significant business impact
+- 📊 Consider adding monitoring and alerting
+- 🧪 Ensure comprehensive test coverage
+
+---
+
+## 3. config Integration Flow 🔴 **CRITICAL FLOW**
+
+### Description
+
+`src/core/config` is a central module imported by 6 files, acting as an integration point for data and logic
+
+### Characteristics
+
+| Property | Value |
+|----------|-------|
+| Steps | 4 |
+| Modules Involved | 4 |
+| Criticality | Critical |
+
+### Processing Steps
+
+| Step | Action | Purpose |
+|------|--------|----------|
+| 1 | `cli` imports `config` | Data acquisition |
+| 2 | `doctor` imports `config` | Data acquisition |
+| 3 | `watch` imports `config` | Data acquisition |
+| 4 | `config` depends on `config-schema`, `validate`, `logger` | Input validation |
+
+### Flow Diagram
+
+```
+┌─ START ─┐
+│ `cli` imports `config`                             │
+│         ↓
+│ `doctor` imports `config`                          │
+│         ↓
+│ `watch` imports `config`                           │
+│         ↓
+│ `config` depends on `config-schema`, `validate`... │
+└─ END ───┘
+```
+
+### Involved Modules
+
+| Module | Role |
+|--------|------|
+| `config` | Configuration management |
+| `cli` | Core application module |
+| `doctor` | Core application module |
+| `watch` | Core application module |
+
+### Dependencies
+
+**Shared libraries used:** `src/utils/branch.js`, `src/utils/doc-cache.js`, `src/utils/errors.js`, `src/utils/logger.js`, `src/utils/metrics.js`
+
+### Insights
+
+- ⚠️ **Critical path** — Failures here have significant business impact
+- 📊 Consider adding monitoring and alerting
+- 🧪 Ensure comprehensive test coverage
+
+---
+
+## 4. branch Integration Flow 🔴 **CRITICAL FLOW**
+
+### Description
+
+`src/utils/branch` is a central module imported by 6 files, acting as an integration point for data and logic
+
+### Characteristics
+
+| Property | Value |
+|----------|-------|
+| Steps | 4 |
+| Modules Involved | 4 |
+| Criticality | Critical |
+
+### Processing Steps
+
+| Step | Action | Purpose |
+|------|--------|----------|
+| 1 | `confluence` imports `branch` | Data acquisition |
+| 2 | `github-wiki` imports `branch` | Data acquisition |
+| 3 | `publishers` imports `branch` | Data acquisition |
+| 4 | `publish` imports `branch` | Data acquisition |
+
+### Flow Diagram
+
+```
+┌─ START ─┐
+│ `confluence` imports `branch`                      │
+│         ↓
+│ `github-wiki` imports `branch`                     │
+│         ↓
+│ `publishers` imports `branch`                      │
+│         ↓
+│ `publish` imports `branch`                         │
+└─ END ───┘
+```
+
+### Involved Modules
+
+| Module | Role |
+|--------|------|
+| `branch` | Utility and helper functions |
+| `confluence` | Publishing and output delivery |
+| `github-wiki` | Publishing and output delivery |
+| `publishers` | Publishing and output delivery |
+
+### Dependencies
+
+**Shared libraries used:** `src/utils/branch.js`, `src/utils/doc-cache.js`, `src/utils/errors.js`, `src/utils/logger.js`, `src/utils/metrics.js`
+
+### Insights
+
+- ⚠️ **Critical path** — Failures here have significant business impact
+- 📊 Consider adding monitoring and alerting
+- 🧪 Ensure comprehensive test coverage
+
+---
+
+## Import Network
+
+The system has **161 internal import edges** connecting 72 source files.
+
+### Network Topology
+
+| Metric | Value | Meaning |
+|--------|-------|----------|
+| Total Edges | 161 | Direct import relationships |
+| Hub Count | 1 | Central integration points |
+| Avg Connections | ~2.2 per file | Coupling density |
+
+### Key Integration Points
+
+These modules aggregate data from multiple sources:
+
+| Hub | Inbound | Role |
+|-----|---------|------|
+| `logger` | 34 files | Utility and helper functions |
+
+---
+
+*Flow detection uses naming conventions, import patterns, and dependency graph analysis. Enable AI enhancement with `GITHUB_TOKEN` for end-to-end flow narratives, failure mode analysis, data transformation descriptions, and performance bottleneck identification.*
