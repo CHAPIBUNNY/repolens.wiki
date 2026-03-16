@@ -6,41 +6,40 @@
 # Executive Summary
 
 ## What this system does
-RepoLens is a Node.js code analysis and documentation toolchain that inspects repositories, detects structural patterns, generates documentation, and publishes output to multiple targets. Evidence for this includes analyzers under src/analyzers (codeowners, dependency-graph, domain-inference, drift-detector, flow-inference, etc.), documentation generators under src/docs and src/ai (document-plan, generate-sections), renderer modules (render.js, renderAnalysis.js, renderDiff.js, renderMap.js), and multiple publishers (confluence, github-wiki, markdown, notion). The repository analysis scanned 72 files and found 44 modules.
+RepoLens is a Node.js/JavaScript command-line–oriented analysis and documentation toolset that scans and processes source repositories. The codebase (72 files scanned, 44 modules detected) implements static analysis and detection pipelines, generates documentation plans and sections, renders outputs, and publishes content to multiple targets. There are no web pages or API routes detected in the repository.
 
 ## Who it serves
-The system serves two primary audiences:
-- Technical maintainers and platform engineers who need automated repository analysis, dependency mapping, drift detection, and publishable documentation.
-- Documentation consumers and knowledge workers who receive rendered artifacts (markdown, Confluence, Notion, GitHub Wiki) produced by the publishing pipeline.
+The system serves development and documentation workflows: engineers and documentation authors who need automated code analysis, documentation generation, multi-channel publishing, and delivery of findings (including comments). Test infrastructure is prominent, indicating strong support for verification and quality assurance.
 
 ## Core capabilities
-- Static analysis and detection: multiple specialized analyzers perform dependency graphing, domain inference, flow and TypeScript analysis, monorepo detection, and drift detection.
-- Documentation generation: AI-assisted planning and section generation modules produce document plans and sections.
-- Multi-output publishing: a publishing layer supports several delivery targets (Confluence, GitHub Wiki, Markdown, Notion).
-- Rendering pipeline: renderers format analyses, diffs, maps, and other outputs before publishing.
-- Test infrastructure: a dedicated test suite (Vitest) orchestrates and validates broad module interaction.
+- Static analysis and pattern detection (codeowners, dependency graph, drift detection, flow/domain/TypeScript/GraphQL analysis).
+- Documentation generation (document plans, section generation, docs orchestration).
+- Rendering and multi-format output (renderers for analysis, diffs, maps; multi-output publishing to Markdown, Confluence, GitHub Wiki, Notion).
+- Delivery and distribution (publishers plus a comment-based delivery component).
+- Test orchestration and validation (dedicated test suite using Vitest).
+- AI/ML integration for content generation (provider and prompt modules used by documentation workflows).
 
 ## Main system areas
-- Analysis & Detection: src/analyzers implements the static-inspection and pattern-detection logic.
-- Documentation & AI: src/ai and src/docs combine generative planning with document assembly.
-- Rendering & Publishing: src/renderers and src/publishers produce formatted artifacts and send them to delivery channels.
-- Core Engine & Data Layer: src/core contains scanning and diff logic and configuration/schema components.
-- Shared Utilities & Infrastructure: src/utils provides logging, rate-limiting, error handling, doc caching, branching utilities, and metrics.
-- Testing: a substantial tests domain orchestrates module-level validation (tests listed as an orchestrator coordinating many modules).
+- Analysis & Detection: analyzers that inspect repository structure and content.
+- Documentation: AI-assisted document planning and section generation.
+- Rendering & Output: formatting analysis results and documentation for different targets.
+- Publishing & Delivery: adapters for Confluence, GitHub Wiki, Notion, Markdown and a delivery/comment component.
+- Shared Utilities and Core Engine: utility helpers, core diffing and scanning logic, and configuration.
+- CLI & Commands: terminal-facing prompts and entry points.
+- Testing: dedicated test suites and fixtures orchestrating validation of ~54 modules.
+- Supporting areas: metrics/analytics utilities, configuration schema, and a single UI/context builder module.
 
 ## Key dependencies
-- Platform: Node.js and JavaScript are the primary languages.
-- Test framework: Vitest is used for testing.
-No other external frameworks or build tools are declared in the repository metadata.
+- Languages/platform: Node.js and JavaScript.
+- Test framework: Vitest.
+No other external frameworks or build tools are detected in the provided context.
 
 ## Operational and architectural risks
-- Centralized coupling: a core "src" module is marked as "Critical shared infrastructure (imported by 55 modules)," indicating a high-centrality single point whose changes may have broad impact.
-- Test coupling: tests are the top orchestrator coordinating 54 modules; test maintenance or failures could block progress across many components.
-- No web runtime surface detected: pages and API routes are absent (pagesDetected: 0, apiRoutesDetected: 0), indicating the system may be intended as a CLI/analysis tool rather than a hosted service; this is factual, not a verdict.
-- Missing declared frameworks/build tools: frameworks and buildTools arrays are empty, which is a concrete repository characteristic.
+- High central coupling: a critical shared infrastructure module ("src") is imported by 55 modules, indicating a single point of coupling that could hamper modular changes.
+- Centralized test orchestration: the "tests" module coordinates 54 modules; test complexity and fragility could increase maintenance cost.
+- No runtime web/API surface: absence of detected pages or APIs means the system is not structured as a deployable web service; integration expectations should align with CLI/batch usage.
 
 ## Recommended focus areas
-- Stabilize and document the shared core (src) to reduce the impact surface of central changes.
-- Keep test suites focused and fast, given their orchestration role across many modules.
-- Harden the AI/provider integration (src/ai/provider.js) and ensure publishing renderers and publishers are covered by tests, since they form the end-to-end delivery chain.
-- Maintain analyzer coverage and the acyclic dependency layering patterns to preserve clean modularity documented in repository patterns.
+- Reduce coupling around the core "src" shared infrastructure to improve modularity and enable safer refactors.
+- Maintain and document the test orchestration strategy to manage complexity as analyzers and publishers evolve.
+- Exercise and validate multi-output publishers and renderers to ensure consistent delivery across Confluence, GitHub Wiki, Notion, and Markdown, given the system’s multi-publishing emphasis.

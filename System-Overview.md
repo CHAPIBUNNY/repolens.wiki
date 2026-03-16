@@ -5,22 +5,36 @@
 ---
 # System Overview
 
-## Repository Snapshot
+## Repository snapshot
+RepoLens contains 72 scanned files and 44 detected modules. No web pages or API routes were found (pagesDetected: 0, apiRoutesDetected: 0). The repository roots include src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, and src/utils. The test suite is substantial (tests: 22 files). Primary languages are Node.js and JavaScript; Vitest is used for testing.
 
-RepoLens: 72 files scanned, 44 modules detected, 0 pages and 0 API routes. Test suites are prominent (22 test files). The repository roots include src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, and src/utils. Top modules: a large tests orchestrator, a critical shared src entrypoint (imported by 55 modules), and many single-file analyzers, publishers, renderers, and AI helpers.
+## Main architectural layers
+- Core engine: src/core (diff.js, scan.js) implements foundational scanning and diff functionality.
+- Analysis layer: src/analyzers hosts multiple static-analysis modules (codeowners, dependency-graph, flow-inference, drift-detector, etc.).
+- AI/ML and documentation: src/ai (provider.js, prompts.js, document-plan.js, generate-sections.js) supports intelligent generation and documentation workflows.
+- Rendering & publishing: src/renderers and src/publishers produce output (render.js, renderAnalysis.js) and target multiple formats (markdown, Confluence, GitHub Wiki, Notion).
+- Utilities and delivery: src/utils provides shared helpers (branch.js, logger.js, rate-limit.js, metrics.js); src/delivery contains distribution-related code (comment.js).
 
-## Main Architectural Layers
+## Dominant domains
+- Testing: 1 module, 22 files — dedicated test infrastructure (tests is the top module and coordinates many modules).
+- Shared Utilities: 10 modules, 10 files — common helpers used across the codebase.
+- Analysis & Detection: 8 modules, 8 files — core analyzers for static inspection and domain inference.
+- Publishing & Delivery, Documentation, Rendering: multiple small modules focused on multi-output publishing and content generation.
+Additional single-file domains include AI provider, config, delivery, and analytics.
 
-The codebase follows a layered CLI/tool architecture with clear responsibilities: core engine (src/core/scan.js, src/core/diff.js) implements foundational workflows; analysis layer (src/analyzers/*) performs static inspection and inference (dependency-graph, drift-detector, flow-inference, domain-inference, codeowners, etc.); AI/ML layer (src/ai/provider.js, prompts.js, document-plan.js, generate-sections.js) supplies intelligent features and document generation helpers; rendering/output layer (src/renderers/*) transforms analysis into formatted outputs; publishing/delivery layer (src/publishers/*, src/delivery/comment.js) handles multi-target publishing (Confluence, GitHub Wiki, Markdown, Notion); shared utilities (src/utils/*) and config (src/core/config.js, config-schema.js) provide cross-cutting support. Tests sit in a dedicated top-level test domain.
+## Main technology patterns
+Observable patterns include:
+- Core/kernel architecture and acyclic dependency layering (noted pattern list).
+- Analysis pipeline and renderer pipeline feeding multi-output publishing.
+- CLI tool architecture (presence of bin and CLI modules) and a shared utility layer.
+- AI integration (presence of an AI provider and prompts modules).
+- Dedicated test infrastructure (tests orchestrator coordinating many modules).
 
-## Dominant Domains
+## Where most logic lives
+Most functional code is concentrated under src: core scanning/diff logic, the analyzers folder (several specialized detectors), AI/documentation modules, renderers, and publishers. The top “src” node is imported by many modules (depRole: critical shared infrastructure, imported by 55 modules). The tests module is an orchestrator coordinating 54 modules.
 
-Dominant domains observable from structure: Testing (22 files, central orchestrator), Shared Utilities (10 modules like branch.js, logger.js, rate-limit.js), Analysis & Detection (8 modules concentrated in src/analyzers), Publishing & Delivery (5 publisher modules), Documentation generation (AI-driven document plan and section generation), Rendering & Output (4 renderers), Core Engine (scan and diff), AI & Machine Learning (provider and prompts), plus smaller domains for CLI, configuration, data schema, delivery, search/indexing, and metrics.
-
-## Main Technology Patterns
-
-The repository exhibits: Core/kernel architecture (separate core engine), an analysis pipeline (analyzers feeding renderers/publishers), a renderer pipeline, multi-output publishing strategy, a CLI/tool orientation, a shared utility layer, AI/LLM integration for document generation, a delivery pipeline for comments/publish targets, dedicated test infrastructure, and an acyclic dependency structure indicated by clean layering and explicit repo roots.
-
-## Key Observations
-
-Most application logic appears concentrated in src/analyzers (analysis rules and detectors), src/core (scan/diff orchestration), and the publishers/renderers that convert analysis into outputs. Shared utilities and config are heavily reused (src imported by 55 modules). Tests play an orchestration role and are extensive. Technology stack is Node.js/JavaScript with Vitest for testing. There are no web pages or API routes detected, suggesting a non-server-rendered CLI/tool focused on static analysis, document generation, and multi-target publishing.
+## Key observations
+- Repository is a command-line oriented analysis and publishing toolchain rather than a web app (no pages/APIs and presence of bin/CLI).
+- Strong separation of concerns: analysis, rendering, publishing, and utilities are organized into distinct folders.
+- Multi-output publishing and AI-assisted documentation are first-class features (publishers + src/ai modules).
+- Testing and utility coverage is notable, suggesting emphasis on correctness and shared infra.
