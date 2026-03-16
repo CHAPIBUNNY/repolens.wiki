@@ -7,7 +7,7 @@
 
 > What is this? This visual diagram shows how different parts of your codebase connect to each other. Arrows indicate dependencies (which modules use which).
 
-Showing: 30 modules and 73 relationships
+Showing: 30 modules and 74 relationships
 
 **Source:** Real import analysis
 
@@ -113,7 +113,7 @@ Showing: 30 modules and 73 relationships
        → config.js
        → scan.js
        → diff.js
-       ... +8 more
+       ... +9 more
 │
 
 Legend:
@@ -133,14 +133,14 @@ Legend:
 | `core/config.js` | 6 modules |
 | `core/scan.js` | 4 modules |
 | `renderers/render.js` | 4 modules |
-| `docs/generate-doc-set.js` | 3 modules |
+| `core/config-schema.js` | 4 modules |
 
 **Most dependent modules** (highest dependency count):
 
 | Module | Depends on |
 |--------|-----------|
 | `tests` | 54 modules |
-| `src` | 17 modules |
+| `src` | 18 modules |
 | `docs/generate-doc-set.js` | 14 modules |
 | `ai/generate-sections.js` | 4 modules |
 | `publishers/confluence.js` | 4 modules |

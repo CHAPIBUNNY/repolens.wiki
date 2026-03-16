@@ -101,7 +101,7 @@ The following domains represent the largest functional areas by file count:
 
 | Metric | Value | Assessment |
 |--------|-------|------------|
-| Internal Imports | 160 | Modules are connected |
+| Internal Imports | 161 | Modules are connected |
 | External Packages | 10 | Lean dependencies |
 | Circular Dependencies | 0 | ✅ Clean |
 | Orphan Files | 2 | ⚠️ 2 unused |

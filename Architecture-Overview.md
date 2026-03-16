@@ -160,7 +160,7 @@ Modules are classified into **5 architectural roles**:
 
 | Metric | Value | Status | Recommendation |
 |--------|-------|--------|----------------|
-| Import Edges | 160 | ✅ | Healthy module connectivity |
+| Import Edges | 161 | ✅ | Healthy module connectivity |
 | External Packages | 10 | ✅ | Lean dependency set |
 | Circular Deps | 0 | ✅ | Clean module boundaries |
 | Orphan Files | 2 | ⚠️ | Review for dead code |
