@@ -5,111 +5,40 @@
 ---
 # System Overview
 
-## The Big Picture
+## Repository snapshot
+RepoLens contains 72 scanned files and 44 detected modules. There are no site pages or API routes detected. The codebase is Node.js / JavaScript and uses Vitest for tests.
 
-**RepoLens** is a medium-sized codebase with clear structure, containing **44 modules** spread across **72 files**.
+## Main architectural layers
+- Core engine: foundational scan and diff pieces under src/core (e.g., scan.js, diff.js).
+- Analysis & detection: multiple analyzers under src/analyzers (dependency graph, drift detection, domain/flow inference, TypeScript/GraphQL analyzers).
+- AI / intelligent features: AI integration and orchestration in src/ai (provider, prompts, document-plan, generate-sections).
+- Documentation and publishing: docs generation and multiple publishers under src/docs and src/publishers (Confluence, GitHub Wiki, Notion, Markdown).
+- Rendering/output: renderer pipeline under src/renderers (render, renderAnalysis, renderDiff, renderMap).
+- Utilities and infra: shared helpers under src/utils (logging, errors, rate-limiting, metrics, branch and doc-cache).
+- Delivery & CLI: delivery channels and CLI glue in src/delivery and bin.
+- Testing: dedicated test suite and fixtures in tests (22 files).
 
-| Dimension | Details |
-|-----------|---------|
-| **Total Files** | 72 |
-| **Module Count** | 44 |
-| **Functional Domains** | 16 |
-| **Interface Type** | Command-Line Tool |
+## Dominant domains
+- Testing (22 files): orchestrator role coordinating many modules.
+- Shared Utilities (10 files): central helpers used broadly.
+- Analysis & Detection (8 files): primary functional surface for code inspection.
+- Publishing & Delivery (5 files) and Documentation (4 files): multi-output content delivery and doc generation.
+Other small domains include Core Engine, AI, Renderers, Configuration, Data Layer, Search, and Analytics.
 
----
+## Main technology patterns
+Observable patterns include a core/kernel architecture, a renderer pipeline, an analysis pipeline, multi-output publishing, a shared utility layer, a CLI-centered tool architecture, AI/LLM integration points, a delivery pipeline, dedicated test infrastructure, and an acyclic dependency graph emphasizing layered structure.
 
-## Technology Stack
+## Where most logic lives
+Most executable logic concentrates in:
+- src/analyzers (specialized analyzers listed in topModules).
+- src/publishers and src/docs (content formatting and publishing).
+- src/renderers (output assembly).
+- src/core (scan and diff).
+Shared utilities (src/utils) are heavily reused — the top-level src is imported by 55 modules, and tests orchestrate ~54 modules.
 
-The system is built on a modern technology foundation:
-
-| Layer | Technologies | Purpose |
-|-------|-------------|----------|
-| **Language** | Node.js, JavaScript | Primary development language |
-| **Quality** | Vitest | Automated testing |
-
-## Architecture Patterns
-
-The codebase follows **10 identified architectural patterns**:
-
-- **Core/kernel architecture (naming only)** — A structured approach to organizing code and managing complexity.
-- **Renderer pipeline** — A structured approach to organizing code and managing complexity.
-- **Multi-output publishing** — A structured approach to organizing code and managing complexity.
-- **Analysis pipeline** — A structured approach to organizing code and managing complexity.
-- **CLI tool architecture** — The system operates as a command-line interface, accepting user input through terminal commands and producing structured output.
-- **Shared utility layer** — A structured approach to organizing code and managing complexity.
-- **AI/LLM integration** — A structured approach to organizing code and managing complexity.
-- **Delivery pipeline** — A structured approach to organizing code and managing complexity.
-- **Dedicated test infrastructure** — A structured approach to organizing code and managing complexity.
-- **Acyclic dependency graph — clean layering** — The system operates as a command-line interface, accepting user input through terminal commands and producing structured output.
-
-## Module Architecture
-
-The system is organized into **5 architectural layers**:
-
-| Layer | Modules | Key Examples | Responsibility |
-|-------|---------|--------------|----------------|
-| **test** | 1 | `tests` | Supporting application functionality |
-| **Other Modules** | 1 | `src` | General purpose functionality |
-| **documentation** | 2 | `document-plan.js`, `generate-sections.js` | Supporting application functionality |
-| **ai** | 2 | `prompts.js`, `provider.js` | Supporting application functionality |
-| **analyzer** | 9 | `codeowners.js`, `context-builder.js` | Supporting application functionality |
-
-### Layer Details
-
-**test** — 1 module
-
-- `tests` — 22 files — Test infrastructure
-
-**Other Modules** — 1 module
-
-- `src` — 8 files — Core application module
-
-**documentation** — 2 modules
-
-- `src/ai/document-plan.js` — 1 files — Core application module
-- `src/ai/generate-sections.js` — 1 files — Core application module
-
-**ai** — 2 modules
-
-- `src/ai/prompts.js` — 1 files — Core application module
-- `src/ai/provider.js` — 1 files — Core application module
-
-**analyzer** — 9 modules
-
-- `src/analyzers/codeowners.js` — 1 files — Code analysis and inference
-- `src/analyzers/context-builder.js` — 1 files — User interface components
-- `src/analyzers/dependency-graph.js` — 1 files — Code analysis and inference
-- `src/analyzers/domain-inference.js` — 1 files — Code analysis and inference
-- *+5 more modules*
-
-## Functional Domains
-
-The following domains represent the largest functional areas by file count:
-
-| Rank | Domain | Scale | Business Capability |
-|------|--------|-------|---------------------|
-| 1 | **Testing** | 22 files | Test suites, fixtures, and testing utilities |
-| 2 | **Shared Utilities** | 10 files | Common utilities and helper functions |
-| 3 | **Other** | 8 files | Uncategorized module |
-| 4 | **Analysis & Detection** | 8 files | Code analysis, pattern detection, and static inspection |
-| 5 | **Publishing & Delivery** | 5 files | Content and artifact publishing, deployment, and distribution |
-| 6 | **Documentation** | 4 files | Documentation generation and management |
-| — | *+10 more* | — | Additional domains |
-## Dependency Graph
-
-**Codebase Health: 🟢 100/100**
-
-| Metric | Value | Assessment |
-|--------|-------|------------|
-| Internal Imports | 161 | Modules are connected |
-| External Packages | 10 | Lean dependencies |
-| Circular Dependencies | 0 | ✅ Clean |
-| Orphan Files | 2 | ⚠️ 2 unused |
-
-**Hub modules** (most imported):
-
-- `src/utils/logger` — imported by 34 files
-
----
-
-*This system overview was generated from comprehensive repository analysis. Enable AI enhancement with `GITHUB_TOKEN` for narrative context, architectural rationale, technology trade-off analysis, and scalability recommendations.*
+## Key observations
+- No web pages or API endpoints are present; RepoLens is structured as a CLI/analysis tool rather than a web app.
+- Strong separation of concerns: analysis, rendering, publishing, and utils are clearly modularized.
+- Visible investment in multi-channel publishing and automated documentation generation.
+- AI-related modules exist (provider, prompts, generation helpers), indicating integration points for intelligent workflows.
+- Testing is extensive and central to orchestration, with Vitest as the test framework.
