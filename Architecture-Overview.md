@@ -5,179 +5,68 @@
 ---
 # Architecture Overview
 
-## Architectural Philosophy
-
-**RepoLens** follows a **Core/kernel architecture (naming only)** architecture with elements of **Renderer pipeline, Multi-output publishing, Analysis pipeline, CLI tool architecture, Shared utility layer, AI/LLM integration, Delivery pipeline, Dedicated test infrastructure, Acyclic dependency graph — clean layering**.
-
-### Pattern Analysis
-
-**Core/kernel architecture (naming only)**
-
-A structured approach to organizing code and managing complexity.
-
-*Benefits:* Structured organization, maintainability, clarity
-
-**Renderer pipeline**
-
-A structured approach to organizing code and managing complexity.
-
-*Benefits:* Structured organization, maintainability, clarity
-
-**Multi-output publishing**
-
-A structured approach to organizing code and managing complexity.
-
-*Benefits:* Structured organization, maintainability, clarity
-
-**Analysis pipeline**
-
-A structured approach to organizing code and managing complexity.
-
-*Benefits:* Structured organization, maintainability, clarity
-
-**CLI tool architecture**
-
-The system operates as a command-line interface, accepting user input through terminal commands and producing structured output.
-
-*Benefits:* Automation-friendly, scriptable, integrates with CI/CD pipelines
-
-**Shared utility layer**
-
-A structured approach to organizing code and managing complexity.
-
-*Benefits:* Structured organization, maintainability, clarity
-
-**AI/LLM integration**
-
-A structured approach to organizing code and managing complexity.
-
-*Benefits:* Structured organization, maintainability, clarity
-
-**Delivery pipeline**
-
-A structured approach to organizing code and managing complexity.
-
-*Benefits:* Structured organization, maintainability, clarity
-
-**Dedicated test infrastructure**
-
-A structured approach to organizing code and managing complexity.
-
-*Benefits:* Structured organization, maintainability, clarity
-
-**Acyclic dependency graph — clean layering**
-
-The system operates as a command-line interface, accepting user input through terminal commands and producing structured output.
-
-*Benefits:* Automation-friendly, scriptable, integrates with CI/CD pipelines
-
-## System Layers
-
-The system is organized into **16 functional layers**, each encapsulating a distinct area of responsibility:
-
-| Layer | Responsibility | Scale | Key Insight |
-|-------|----------------|-------|-------------|
-| **Testing** | Test suites, fixtures, and testing utilities | 22 files | Quality assurance — critical for refactoring |
-| **Shared Utilities** | Common utilities and helper functions | 10 files | Shared infrastructure — high reuse |
-| **Other** | Uncategorized module | 8 files | Standard domain |
-| **Analysis & Detection** | Code analysis, pattern detection, and static inspection | 8 files | Standard domain |
-| **Publishing & Delivery** | Content and artifact publishing, deployment, and distribution | 5 files | Standard domain |
-| **Documentation** | Documentation generation and management | 4 files | Standard domain |
-| **Rendering & Output** | Content rendering, formatting, and output generation | 4 files | Standard domain |
-| **CLI & Commands** | Command-line interface and terminal commands | 2 files | Standard domain |
-| *+8 more* | Additional layers | — | — |
-
-## Module Layers
-
-Modules are classified into **5 architectural roles**:
-
-### test
-
-**Role:** Supporting application functionality
-
-| Module | Files | Description |
-|--------|-------|-------------|
-| `tests` | 22 | Test infrastructure |
-
-### Other Modules
-
-**Role:** General purpose functionality
-
-| Module | Files | Description |
-|--------|-------|-------------|
-| `src` | 8 | Core application module |
-
-### documentation
-
-**Role:** Supporting application functionality
-
-| Module | Files | Description |
-|--------|-------|-------------|
-| `src/ai/document-plan.js` | 1 | Core application module |
-| `src/ai/generate-sections.js` | 1 | Core application module |
-
-### ai
-
-**Role:** Supporting application functionality
-
-| Module | Files | Description |
-|--------|-------|-------------|
-| `src/ai/prompts.js` | 1 | Core application module |
-| `src/ai/provider.js` | 1 | Core application module |
-
-### analyzer
-
-**Role:** Supporting application functionality
-
-| Module | Files | Description |
-|--------|-------|-------------|
-| `src/analyzers/codeowners.js` | 1 | Code analysis and inference |
-| `src/analyzers/context-builder.js` | 1 | User interface components |
-| `src/analyzers/dependency-graph.js` | 1 | Code analysis and inference |
-| `src/analyzers/domain-inference.js` | 1 | Code analysis and inference |
-| `src/analyzers/drift-detector.js` | 1 | Code analysis and inference |
-| *+4 more* | — | Additional modules |
-
-## Technology Foundation
-
-| Layer | Technologies | Architectural Implication |
-|-------|-------------|---------------------------|
-| **Language** | Node.js, JavaScript | Dynamic typing, flexible but requires discipline |
-| **Quality** | Vitest | Enables confident refactoring |
-
-## Scale & Complexity Analysis
-
-| Dimension | Value | Assessment |
-|-----------|-------|------------|
-| **Total Files** | 72 | medium project |
-| **Module Count** | 44 | medium complexity |
-| **Domain Spread** | 16 domains | High specialization |
-| **Interface** | CLI | Terminal-driven interaction |
-
-## Dependency Health
-
-**Architecture Health Score: 🟢 100/100**
-
-| Metric | Value | Status | Recommendation |
-|--------|-------|--------|----------------|
-| Import Edges | 161 | ✅ | Healthy module connectivity |
-| External Packages | 10 | ✅ | Lean dependency set |
-| Circular Deps | 0 | ✅ | Clean module boundaries |
-| Orphan Files | 2 | ⚠️ | Review for dead code |
-
-### Architectural Strengths
-
-- **Clean module boundaries** — No circular dependencies detected. This enables safe refactoring, isolated testing, and clear ownership boundaries.
-- **Testing infrastructure** — Automated testing with Vitest supports confident evolution.
-
-### Concerns
-
-- **Central coupling hotspot** — `src/utils/logger` is imported by 34 files (47%). Consider breaking into smaller modules. Priority: Medium.
-
-**Hub modules** (most imported):
-
-- `src/utils/logger` — imported by 34 files
-
----
-
-*This architecture overview was generated from comprehensive dependency graph analysis and pattern detection. Enable AI enhancement with `GITHUB_TOKEN` for architectural narratives, design rationale explanations, scalability analysis, and refactoring recommendations.*
+## Architecture style
+RepoLens follows a layered, pipeline-oriented architecture with clear separation between analysis, rendering, publishing, and delivery stages. The codebase exhibits a core/kernel style (naming), an acyclic dependency graph, and pipeline patterns for analysis and rendering. Modules are organized into focused domains (repoRoots include src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, src/utils), supporting modular composition and multi-output publishing.
+
+## Application layer
+The application entry and orchestration functions are concentrated in the "Core Engine" and top-level src code. Notable modules:
+- src/core/scan.js and src/core/diff.js — foundational scan and diff logic.
+- src — identified as critical shared infrastructure (imported by 55 modules), acting as the application backbone.
+
+Test orchestration is significant: tests (22 files) are an orchestrator coordinating 54 modules, indicating test-first or test-driven integration coverage.
+
+## UI / component layer
+UI/visual components are minimal in number. Present evidence:
+- src/analyzers/context-builder.js is listed under UI Components (single file).
+There are no detected pages or API routes (pagesDetected: 0, apiRoutesDetected: 0), indicating no web front-end pages in the scanned surface.
+
+## Domain / service layer
+Analysis and domain-specific logic are encapsulated in analyzer modules and domain inference pieces:
+- src/analyzers/* — codeowners.js, dependency-graph.js, domain-inference.js, drift-detector.js, flow-inference.js, graphql-analyzer.js, monorepo-detector.js, typescript-analyzer.js.
+These implement the analysis pipeline and domain inference responsibilities.
+
+Documentation and content generation appear as domain services:
+- src/ai/document-plan.js, src/ai/generate-sections.js
+- src/docs/generate-doc-set.js, src/docs/write-doc-set.js
+
+Publishing services are domain responsibilities:
+- src/publishers/* — confluence.js, github-wiki.js, markdown.js, notion.js, publish.js
+
+## Data / integration layer
+Persistence and external integrations are narrow in scope in the scanned files:
+- src/core/config-schema.js (single data-layer file)
+- src/core/config.js (configuration)
+- src/delivery/comment.js (delivery integration)
+- src/publishers/index.js (search & discovery entry for publishers)
+
+AI integration is part of integration layer responsibilities:
+- src/ai/provider.js and src/ai/prompts.js.
+
+## Cross-cutting concerns
+Shared utilities and infra used across layers:
+- src/utils/branch.js, doc-cache.js, errors.js, logger.js, rate-limit.js, metrics.js.
+Rendering and output formatting are cross-cutting:
+- src/renderers/render.js, renderAnalysis.js, renderDiff.js, renderMap.js.
+CLI pieces:
+- src/ai/prompts.js and bin (command-line entry).
+
+Tech stack evidence: Node.js / JavaScript, Vitest for tests.
+
+## Dependency flow
+Flow follows: core scan/diff → analyzers (analysis pipeline) → context/AI-driven document planning → renderers (render pipeline) → publishers (multi-output publishing) → delivery (comments). Shared utilities and src act as common dependencies, with an acyclic graph and clear layering: analyzers and renderers depend on core and utils; publishers depend on renderers output.
+
+Tests are tightly integrated: tests orchestrate across many modules (22 files coordinating 54 modules), and src is widely imported (55 modules), making it a central dependency hub.
+
+## Architectural strengths
+- Clear pipeline separation: analysis → render → publish → deliver, supported by dedicated modules in src/analyzers, src/renderers, src/publishers, src/delivery.
+- Modular analyzer suite covering dependency graph, domain inference, drift detection, language-specific analyzers.
+- Multi-output publishing supported (Confluence, GitHub Wiki, Markdown, Notion).
+- Strong shared utility layer (logging, errors, rate-limit, doc-cache, metrics) promoting reuse.
+- Dedicated test infrastructure: tests are a visible orchestrator and Vitest is used.
+- AI integration surface with provider, prompts, and document planning modules.
+
+## Architectural weaknesses
+- No web pages or API routes detected (pagesDetected: 0, apiRoutesDetected: 0), indicating no scanned web-front or API surface.
+- Heavy central coupling: the top-level src is imported by 55 modules, creating a single critical infrastructure hotspot (single-point-of-change risk evidenced by import counts).
+- Concentrated test orchestration: tests coordinate 54 modules (22 files), which can indicate tight coupling between tests and many modules.
+- Narrow data/integration footprint: only single files are present for data/config-schema (src/core/config-schema.js) and delivery (src/delivery/comment.js), showing limited scanned persistence/integration surface in this snapshot.

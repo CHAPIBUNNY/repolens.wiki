@@ -5,83 +5,37 @@
 ---
 # Executive Summary
 
-## At a Glance
+## What this system does
+RepoLens is a Node.js code-analysis and documentation pipeline that inspects repositories, runs multiple static analyzers, composes documentation artifacts using AI-assisted modules, formats and renders output, and publishes those artifacts to multiple targets. The codebase contains analyzers for dependency graphs, codeowners, flow and type inference, drift detection, monorepo detection and GraphQL/TypeScript analysis, plus rendering and multi-channel publishers that target Confluence, GitHub Wiki, Notion and Markdown. 72 files were scanned to produce this inventory.
 
-| Aspect | Summary |
-|--------|---------|
-| **What** | RepoLens is a well-structured command-line tool |
-| **Built With** | general-purpose + Node.js, JavaScript |
-| **Scale** | 44 modules across 72 files |
-| **Maturity** | Well-structured (2/3 indicators) |
+## Who it serves
+The system targets engineering teams and documentation consumers who need automated repository analysis and polished documentation delivery. It also supports developers and CI processes via a dedicated test infrastructure and a CLI surface for invoking analysis and publishing workflows.
 
----
+## Core capabilities
+- Automated repository analysis: dependency graphs, domain inference, drift detection, codeowner inspection, flow/type analysis and monorepo detection.  
+- AI-assisted documentation: document planning and section generation backed by an AI provider and prompt modules.  
+- Multi-output publishing: pipeline to render and publish content to Confluence, GitHub Wiki, Notion, and as Markdown.  
+- Rendering and formatting: renderer pipeline that converts analysis outputs and diffs into consumable artifacts.  
+- Test infrastructure and CLI: dedicated test suites (Vitest) and command-line commands for orchestration and developer workflows.  
+- Delivery hooks: comment/delivery integration for posting results (delivery/comment).
 
-## What This System Does
+## Main system areas
+- Analysis & Detection: analyzers under src/analyzers handle source inspection and inference tasks.  
+- AI & Documentation: src/ai contains provider, prompts, document-plan and section generation modules.  
+- Rendering & Publishing: renderers and publishers assemble and distribute final artifacts.  
+- Core Engine & Data Layer: scanning and diffing core, plus configuration schema and core config.  
+- Shared Utilities and Metrics: common helpers (logger, rate-limit, errors, doc-cache, branch) and metrics support.  
+- Testing & CLI: orchestrated tests and command-line entry points.
 
-**RepoLens** is a general-purpose command-line tool built with Node.js, JavaScript. It operates as a **command-line interface**, enabling users to interact with the system through terminal commands. This architecture is optimized for automation, scripting, and integration into CI/CD pipelines.
+## Key dependencies
+The repository is implemented in Node.js/JavaScript and uses Vitest for testing. No other external frameworks or build tools are present in the detected metadata.
 
-## Business Capabilities
+## Operational and architectural risks
+- Central coupling: the top-level src module is indicated as "Critical shared infrastructure (imported by 55 modules)", implying a highly central module surface that could become a change bottleneck.  
+- Test orchestration coupling: tests are reported as an orchestrator coordinating 54 modules, indicating tight coupling between test harness and many modules.  
+- No web routes detected: the analysis found no pages or API routes (pages and APIs arrays empty), so no web/API surface is present for remote or browser-based access.
 
-The system is organized around **16 functional domains**, each representing a distinct business capability:
-
-| Domain | Capability | Scale |
-|--------|------------|-------|
-| **Testing** | Test suites, fixtures, and testing utilities | 1 modules, 22 files |
-| **Shared Utilities** | Common utilities and helper functions | 10 modules, 10 files |
-| **Other** | Uncategorized module | 1 modules, 8 files |
-| **Analysis & Detection** | Code analysis, pattern detection, and static inspection | 8 modules, 8 files |
-| **Publishing & Delivery** | Content and artifact publishing, deployment, and distribution | 5 modules, 5 files |
-| **Documentation** | Documentation generation and management | 4 modules, 4 files |
-| *+10 more* | Additional functional areas | — |
-
-## Technical Foundation
-
-| Layer | Technologies | Purpose |
-|-------|--------------|----------|
-| **Language** | Node.js, JavaScript | Primary development language |
-| **Testing** | Vitest | Quality assurance |
-
-## Module Composition
-
-The codebase follows a **layered architecture** with clear separation of concerns:
-
-| Layer | Count | Key Modules | Responsibility |
-|-------|-------|-------------|----------------|
-| **test** | 1 | `tests` | Supporting application functionality |
-| **Other Modules** | 1 | `src` | General purpose functionality |
-| **documentation** | 2 | `document-plan.js`, `generate-sections.js` | Supporting application functionality |
-| **ai** | 2 | `prompts.js`, `provider.js` | Supporting application functionality |
-| **analyzer** | 9 | `codeowners.js`, `context-builder.js` | Supporting application functionality |
-
-## Codebase Health
-
-**Overall Health: 🟢 100/100**
-
-| Metric | Value | Status |
-|--------|-------|--------|
-| Internal imports | 161 edges | ✅ Connected |
-| External Packages | 10 | ✅ Manageable |
-| Circular Dependencies | cycle-free | ✅ None |
-| Orphan Files | 2 | ⚠️ 2 unused |
-
-### Key Insights
-
-- ✅ **Clean module boundaries** — No circular dependencies detected, enabling safe refactoring and testing.
-- ⚠️ **Coupling hotspot** — `src/utils/logger` is imported by 34 files (47% of codebase). Consider splitting.
-
-## Key Data Flows
-
-The system processes information through **1 identified flow**:
-
-- **cli Command Flow** (critical) — Import chain starting from `src/cli` — traces how this entry point depends on 2 downstream modules
-
-## Strategic Observations
-
-- The codebase follows **Core/kernel architecture (naming only), Renderer pipeline, Multi-output publishing, Analysis pipeline, CLI tool architecture, Shared utility layer, AI/LLM integration, Delivery pipeline, Dedicated test infrastructure, Acyclic dependency graph — clean layering** architectural patterns, providing a familiar structure for developers.
-- With 16 distinct domains, the system has clear separation of concerns suitable for team-based development.
-- Strong engineering practices are in place: automated testing and clean dependency boundaries support ongoing development.
-- As a CLI tool, this system is automation-friendly and can integrate into existing workflows and pipelines.
-
----
-
-*This executive summary was generated from comprehensive repository analysis including dependency graphs, data flow detection, and architectural pattern recognition. Enable AI enhancement with `GITHUB_TOKEN` for strategic recommendations, risk assessments, and plain-language explanations tailored for non-technical stakeholders.*
+## Recommended focus areas
+- Reduce coupling around the central src module to limit blast radius for changes and simplify maintenance (evidence: src imported by 55 modules).  
+- Harden and modularize test orchestration to keep test runs maintainable given the large coordination role of tests.  
+- Confirm product requirements for a web/API surface, since no pages or API routes were detected.
