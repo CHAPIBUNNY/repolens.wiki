@@ -5,4 +5,42 @@
 ---
 # Executive Summary
 
-> This document could not be generated. Check the logs for errors.
+## What this system does
+RepoLens is a Node.js codebase that analyzes repositories, generates structured documentation, and publishes that output to multiple channels. It scans source trees, builds analysis artifacts (dependency graphs, domain and flow inference, drift detection), produces rendered content (multiple formats), and pushes the results to publishing targets such as Confluence, GitHub Wiki, Notion, and Markdown outputs. The repository scan covered 72 files and exposes a pipeline from analysis through content generation to delivery.
+
+## Who it serves
+The system serves engineering and documentation workflows: developers and platform engineers who need codebase analysis and drift detection, documentation teams who require automated doc generation and multi-channel publishing, and release or review workflows that consume diffs and comments via delivery connectors.
+
+## Core capabilities
+- Static analysis and detection (codeowners, dependency graphs, domain and flow inference, TypeScript/GraphQL analysis, monorepo detection).
+- Repository scanning and diffing (core scan and diff engines).
+- AI-assisted documentation generation (document planning, section generation, AI provider and prompts).
+- Rendering and output pipeline (renderAnalysis, renderDiff, renderMap).
+- Multi-output publishing (Confluence, GitHub Wiki, Notion, Markdown).
+- Delivery integrations (comment delivery) and command-line tooling.
+- Shared utilities for logging, errors, rate-limiting, metrics, and config.
+
+## Main system areas
+- Analysis & Detection: analyzers for dependency graphs, drift, domain inference, and language-specific checks.
+- Documentation: AI-driven plan and section generation plus doc-set composition and writing.
+- Rendering & Output: renderer pipeline that formats analysis and diffs for publishing.
+- Publishing & Delivery: adapters for multiple publishing targets and a delivery/comment channel.
+- Core Engine: foundational scan and diff modules and configuration schema.
+- Shared Utilities and Test Infrastructure: utility layer (logger, cache, errors) and an extensive dedicated test suite (Vitest).
+
+Example modules include src/analyzers/dependency-graph.js, src/ai/document-plan.js, src/renderers/renderAnalysis.js, and src/publishers/confluence.js.
+
+## Key dependencies
+- Languages: Node.js and JavaScript.
+- Test framework: Vitest.
+No other external frameworks or build tools are declared in the provided context.
+
+## Operational and architectural risks
+- High centrality of core shared infrastructure: a critical shared module surface (root src) is imported by a large portion of the codebase (55 modules), creating a single point of coupling.
+- Test orchestration coupling: the tests module coordinates many modules (orchestrates 54 modules), indicating heavy integration in the test layer that could increase test fragility or maintenance cost.
+- No detected web pages or API routes: pages and APIs arrays are empty, confirming this is a CLI/processor-focused tool rather than a web service.
+
+## Recommended focus areas
+- Reduce coupling around the critical shared infra (refactor or isolate frequently imported core utilities) to lower blast radius.
+- Harden and document the test orchestration to preserve test stability given its wide reach.
+- Ensure AI provider and publishing connectors are resilient and well-instrumented, since they are central to the content-generation and distribution flows.
