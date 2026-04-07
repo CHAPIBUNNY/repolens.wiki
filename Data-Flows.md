@@ -7,18 +7,12 @@
 
 ## cli Command Flow
 
-A command-line invocation begins at src/cli. The entry module (noted to import ~20 modules) initializes runtime behavior, sets up shared infrastructure, and accesses any protected values required to complete the command. Logging is performed via a shared logger utility used widely across the repository; secrets are read from a leaf utility with no further dependencies.
-
-**Critical dependencies:** Depends on shared logger (centralized infrastructure used by many files) and the secrets utility (leaf provider of protected values). The cli entry imports many modules, making this flow sensitive to upstream changes in shared utilities.
+A user runs the CLI entry (src/cli). The command bootstrap imports shared infrastructure (logger) to record activity, then accesses secrets for runtime configuration. The flow is synchronous module import: CLI → logger → secrets; logger is a widely used utility while secrets is a leaf dependency that provides sensitive configuration.
 
 ## robustness.test Request Flow
 
-A test run executed by the test framework (Vitest listed in the tech stack) begins at tests/robustness.test. The test imports its dependencies, initializes telemetry for measurements or reporting, and may read secrets for configured test inputs. Telemetry is a small shared utility used by a few files; secrets is a terminal dependency.
-
-**Critical dependencies:** Relies on telemetry for metrics and on the secrets utility for test configuration. Marked critical because tests orchestrate many modules and depend on these shared utilities for correctness and observability.
+A test in tests/robustness.test imports telemetry to record metrics, then reads secrets for any test credentials. The test runner triggers the imports: robustness.test → telemetry → secrets. Telemetry is a scoped infrastructure used by a few files; secrets is a leaf providing required test secrets.
 
 ## extended-analysis.test Request Flow
 
-An extended analysis test starts at tests/extended-analysis.test and triggers the repository's analyzer pipeline. The test imports a GraphQL-specific analyzer which itself imports an additional module. The run uses the shared logger for diagnostics and the secrets utility for any protected configuration. This flow ties testing and analysis components together.
-
-**Critical dependencies:** Depends on the graphql-analyzer for analysis logic, the shared logger for diagnostics, and the secrets utility for any protected configuration. Marked critical since it spans analyzers and shared infra used broadly across the repo.
+A test in tests/extended-analysis.test runs a GraphQL analysis module, which itself imports logger, and then secrets are accessed. The chain is: extended-analysis.test → graphql-analyzer → logger → secrets. The analyzer performs analysis work, logger records operations, and secrets supply any required credentials.

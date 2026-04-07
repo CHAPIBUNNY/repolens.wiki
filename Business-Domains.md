@@ -5,66 +5,412 @@
 ---
 # Business Domains
 
-## Testing
+## Overview
 
-**Dependencies:** Core Engine, Shared Utilities, Analysis & Detection
+RepoLens is organized into **16 functional domains**, each representing a distinct area of business capability. This document maps the technical structure to business-oriented functional areas.
 
-## Shared Utilities
+**Quick Reference:**
 
-**Dependencies:** Configuration
+| Domain | Modules | Files | Primary Capability |
+|--------|---------|-------|-------------------|
+| Testing | 1 | 22 | Quality assurance and testing |
+| Shared Utilities | 10 | 10 | Cross-cutting utility functions |
+| Other | 1 | 8 | Supporting business operations |
+| Analysis & Detection | 8 | 8 | Supporting business operations |
+| Publishing & Delivery | 5 | 5 | Content distribution and deployment |
+| Documentation | 4 | 4 | Supporting business operations |
+| Rendering & Output | 4 | 4 | Output generation and templating |
+| CLI & Commands | 2 | 2 | Supporting business operations |
+| Core Engine | 2 | 2 | Supporting business operations |
+| AI & Machine Learning | 1 | 1 | AI/ML capabilities and inference |
+| UI Components | 1 | 1 | Reusable visual interface elements |
+| Data Layer | 1 | 1 | Data persistence and modeling |
+| Configuration | 1 | 1 | Application configuration |
+| Delivery | 1 | 1 | Supporting business operations |
+| Search & Discovery | 1 | 1 | Search and content discovery |
+| Analytics & Reporting | 1 | 1 | Data analysis and business intelligence |
 
-## Other
+---
 
-**Dependencies:** Shared Utilities, Core Engine
+## 1. Testing
 
-## Analysis & Detection
+### Business Capability
 
-**Dependencies:** Shared Utilities, Core Engine, AI & Machine Learning
+Test suites, fixtures, and testing utilities
 
-## Publishing & Delivery
+This is a **significant domain** with 1 module and 22 source files.
 
-**Dependencies:** Rendering & Output, Documentation, Delivery, Shared Utilities
+### Key Modules
 
-## Documentation
+| Module | Purpose |
+|--------|----------|
+| `tests` | Test infrastructure |
 
-**Dependencies:** AI & Machine Learning, Rendering & Output, Shared Utilities
+### Business Impact
 
-## Rendering & Output
+- **Change Frequency Impact:** Medium — Changes here affect 22 files
+- **Domain Complexity:** Simple
 
-**Dependencies:** Shared Utilities, Core Engine, Documentation
+---
 
-## CLI & Commands
+## 2. Shared Utilities
 
-**Dependencies:** Core Engine, AI & Machine Learning, Shared Utilities
+### Business Capability
 
-## Core Engine
+Common utilities and helper functions
 
-**Dependencies:** Configuration, Data Layer, Shared Utilities
+This is a **focused domain** with 10 modules and 10 source files.
 
-## AI & Machine Learning
+### Key Modules
 
-**Dependencies:** Shared Utilities, Configuration
+| Module | Purpose |
+|--------|----------|
+| `src/utils/branch.js` | Utility and helper functions |
+| `src/utils/doc-cache.js` | Utility and helper functions |
+| `src/utils/errors.js` | Utility and helper functions |
+| `src/utils/logger.js` | Utility and helper functions |
+| `src/utils/rate-limit.js` | Utility and helper functions |
 
-## UI Components
+### Business Impact
 
-**Dependencies:** Rendering & Output, Analysis & Detection
+- **Change Frequency Impact:** Low — Changes here affect 10 files
+- **Domain Complexity:** Complex (multiple modules)
 
-## Data Layer
+---
 
-**Dependencies:** Configuration, Shared Utilities
+## 3. Other
 
-## Configuration
+### Business Capability
 
-**Dependencies:** Shared Utilities
+Uncategorized module
 
-## Delivery
+This is a **focused domain** with 1 module and 8 source files.
 
-**Dependencies:** Publishing & Delivery, Shared Utilities
+### Key Modules
 
-## Search & Discovery
+| Module | Purpose |
+|--------|----------|
+| `src` | Core application module |
 
-**Dependencies:** Publishing & Delivery, Rendering & Output
+### Business Impact
 
-## Analytics & Reporting
+- **Change Frequency Impact:** Low — Changes here affect 8 files
+- **Domain Complexity:** Simple
 
-**Dependencies:** Shared Utilities, Documentation
+---
+
+## 4. Analysis & Detection
+
+### Business Capability
+
+Code analysis, pattern detection, and static inspection
+
+This is a **focused domain** with 8 modules and 8 source files.
+
+### Key Modules
+
+| Module | Purpose |
+|--------|----------|
+| `src/analyzers/codeowners.js` | Code analysis and inference |
+| `src/analyzers/dependency-graph.js` | Code analysis and inference |
+| `src/analyzers/domain-inference.js` | Code analysis and inference |
+| `src/analyzers/drift-detector.js` | Code analysis and inference |
+| `src/analyzers/flow-inference.js` | Code analysis and inference |
+
+### Business Impact
+
+- **Change Frequency Impact:** Low — Changes here affect 8 files
+- **Domain Complexity:** Complex (multiple modules)
+
+---
+
+## 5. Publishing & Delivery
+
+### Business Capability
+
+Content and artifact publishing, deployment, and distribution
+
+This is a **focused domain** with 5 modules and 5 source files.
+
+### Key Modules
+
+| Module | Purpose |
+|--------|----------|
+| `src/publishers/confluence.js` | Publishing and output delivery |
+| `src/publishers/github-wiki.js` | Publishing and output delivery |
+| `src/publishers/markdown.js` | Publishing and output delivery |
+| `src/publishers/notion.js` | Publishing and output delivery |
+| `src/publishers/publish.js` | Publishing and output delivery |
+
+### Business Impact
+
+- **Change Frequency Impact:** Low — Changes here affect 5 files
+- **Domain Complexity:** Moderate
+
+---
+
+## 6. Documentation
+
+### Business Capability
+
+Documentation generation and management
+
+This is a **focused domain** with 4 modules and 4 source files.
+
+### Key Modules
+
+| Module | Purpose |
+|--------|----------|
+| `src/ai/document-plan.js` | Core application module |
+| `src/ai/generate-sections.js` | Core application module |
+| `src/docs/generate-doc-set.js` | Core application module |
+| `src/docs/write-doc-set.js` | Core application module |
+
+### Business Impact
+
+- **Change Frequency Impact:** Low — Changes here affect 4 files
+- **Domain Complexity:** Moderate
+
+---
+
+## 7. Rendering & Output
+
+### Business Capability
+
+Content rendering, formatting, and output generation
+
+This is a **focused domain** with 4 modules and 4 source files.
+
+### Key Modules
+
+| Module | Purpose |
+|--------|----------|
+| `src/renderers/render.js` | Rendering and template logic |
+| `src/renderers/renderAnalysis.js` | Rendering and template logic |
+| `src/renderers/renderDiff.js` | Rendering and template logic |
+| `src/renderers/renderMap.js` | Rendering and template logic |
+
+### Business Impact
+
+- **Change Frequency Impact:** Low — Changes here affect 4 files
+- **Domain Complexity:** Moderate
+
+---
+
+## 8. CLI & Commands
+
+### Business Capability
+
+Command-line interface and terminal commands
+
+This is a **focused domain** with 2 modules and 2 source files.
+
+### Key Modules
+
+| Module | Purpose |
+|--------|----------|
+| `src/ai/prompts.js` | Core application module |
+| `bin` | Core application module |
+
+### Business Impact
+
+- **Change Frequency Impact:** Low — Changes here affect 2 files
+- **Domain Complexity:** Simple
+
+---
+
+## 9. Core Engine
+
+### Business Capability
+
+Core business logic and foundational modules
+
+This is a **focused domain** with 2 modules and 2 source files.
+
+### Key Modules
+
+| Module | Purpose |
+|--------|----------|
+| `src/core/diff.js` | Core application module |
+| `src/core/scan.js` | File and repository scanning |
+
+### Business Impact
+
+- **Change Frequency Impact:** Low — Changes here affect 2 files
+- **Domain Complexity:** Simple
+
+---
+
+## 10. AI & Machine Learning
+
+### Business Capability
+
+AI/ML integration, LLM providers, and intelligent features
+
+This is a **focused domain** with 1 module and 1 source file.
+
+### Key Modules
+
+| Module | Purpose |
+|--------|----------|
+| `src/ai/provider.js` | Core application module |
+
+### Business Impact
+
+- **Change Frequency Impact:** Low — Changes here affect 1 file
+- **Domain Complexity:** Simple
+
+---
+
+## 11. UI Components
+
+### Business Capability
+
+Reusable user interface components
+
+This is a **focused domain** with 1 module and 1 source file.
+
+### Key Modules
+
+| Module | Purpose |
+|--------|----------|
+| `src/analyzers/context-builder.js` | User interface components |
+
+### Business Impact
+
+- **Change Frequency Impact:** Low — Changes here affect 1 file
+- **Domain Complexity:** Simple
+
+---
+
+## 12. Data Layer
+
+### Business Capability
+
+Database access, models, and data persistence
+
+This is a **focused domain** with 1 module and 1 source file.
+
+### Key Modules
+
+| Module | Purpose |
+|--------|----------|
+| `src/core/config-schema.js` | Data models and schemas |
+
+### Business Impact
+
+- **Change Frequency Impact:** Low — Changes here affect 1 file
+- **Domain Complexity:** Simple
+
+---
+
+## 13. Configuration
+
+### Business Capability
+
+Application configuration and environment settings
+
+This is a **focused domain** with 1 module and 1 source file.
+
+### Key Modules
+
+| Module | Purpose |
+|--------|----------|
+| `src/core/config.js` | Configuration management |
+
+### Business Impact
+
+- **Change Frequency Impact:** Low — Changes here affect 1 file
+- **Domain Complexity:** Simple
+
+---
+
+## 14. Delivery
+
+### Business Capability
+
+Content delivery and distribution channels
+
+This is a **focused domain** with 1 module and 1 source file.
+
+### Key Modules
+
+| Module | Purpose |
+|--------|----------|
+| `src/delivery/comment.js` | Core application module |
+
+### Business Impact
+
+- **Change Frequency Impact:** Low — Changes here affect 1 file
+- **Domain Complexity:** Simple
+
+---
+
+## 15. Search & Discovery
+
+### Business Capability
+
+Search functionality, filtering, and content discovery
+
+This is a **focused domain** with 1 module and 1 source file.
+
+### Key Modules
+
+| Module | Purpose |
+|--------|----------|
+| `src/publishers/index.js` | Publishing and output delivery |
+
+### Business Impact
+
+- **Change Frequency Impact:** Low — Changes here affect 1 file
+- **Domain Complexity:** Simple
+
+---
+
+## 16. Analytics & Reporting
+
+### Business Capability
+
+Data visualization, reporting, and analytics dashboards
+
+This is a **focused domain** with 1 module and 1 source file.
+
+### Key Modules
+
+| Module | Purpose |
+|--------|----------|
+| `src/utils/metrics.js` | Utility and helper functions |
+
+### Business Impact
+
+- **Change Frequency Impact:** Low — Changes here affect 1 file
+- **Domain Complexity:** Simple
+
+---
+
+## Cross-Domain Dependencies
+
+The following modules serve as **shared infrastructure** across multiple domains:
+
+| Module | Consumers | Role |
+|--------|-----------|------|
+| `src/utils/logger` | 34 modules | Utility and helper functions |
+
+### Cross-Domain Integration Points
+
+These modules facilitate communication and data sharing between domains:
+
+- **`src/utils/logger`** serves as a central integration point, imported by 34 different modules. Changes to this module have wide-ranging impact and should be carefully coordinated.
+
+## Domain Health Summary
+
+| Metric | Value | Assessment |
+|--------|-------|------------|
+| Total Domains | 16 | Consider consolidating related domains |
+| Avg Files/Domain | 5 | Appropriate size |
+| Largest Domain | Testing (22 files) | Reasonable |
+| Domain Concentration | 31% in largest | ✅ Well distributed |
+
+---
+
+*Domain mapping is based on directory naming conventions and code organization patterns. Enable AI enhancement with `GITHUB_TOKEN` for business-language descriptions, stakeholder impact analysis, strategic recommendations, and cross-domain relationship narratives.*
