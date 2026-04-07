@@ -7,12 +7,18 @@
 
 ## cli Command Flow
 
-A user runs the CLI entry (src/cli). The command bootstrap imports shared infrastructure (logger) to record activity, then accesses secrets for runtime configuration. The flow is synchronous module import: CLI → logger → secrets; logger is a widely used utility while secrets is a leaf dependency that provides sensitive configuration.
+A developer or operator invokes the command-line tool; the CLI entry point (src/cli) loads its dependencies, uses shared logging infrastructure to record activity, and accesses secrets for any credentialed operations. The process is synchronous from invocation to rendered terminal output or exit status.
+
+**Critical dependencies:** Relies on src/utils/logger for observable behavior across the app and src/utils/secrets for any credentialed actions; the entry point itself imports many modules (20) so failures in those imports can block command execution.
 
 ## robustness.test Request Flow
 
-A test in tests/robustness.test imports telemetry to record metrics, then reads secrets for any test credentials. The test runner triggers the imports: robustness.test → telemetry → secrets. Telemetry is a scoped infrastructure used by a few files; secrets is a leaf providing required test secrets.
+The test runner executes the robustness test suite; tests import a small dependency set including telemetry and secrets. Telemetry gathers runtime signals during the test, and secrets provide any test credentials or fixtures, producing test results and logs as the system response.
+
+**Critical dependencies:** Depends on src/utils/telemetry for test instrumentation and src/utils/secrets for any secure test data; marked critical, so failures here affect test reliability.
 
 ## extended-analysis.test Request Flow
 
-A test in tests/extended-analysis.test runs a GraphQL analysis module, which itself imports logger, and then secrets are accessed. The chain is: extended-analysis.test → graphql-analyzer → logger → secrets. The analyzer performs analysis work, logger records operations, and secrets supply any required credentials.
+An extended analysis test run triggers the analyzer pipeline: the test entry imports a GraphQL-specific analyzer, which in turn imports one module, while shared logger and secrets support observation and credentialed steps. The test run produces analysis outputs and logs as the observable response.
+
+**Critical dependencies:** Depends on src/analyzers/graphql-analyzer for analysis logic, src/utils/logger for visibility, and src/utils/secrets for secure data; flagged critical so breakage affects extended-analysis test validity.

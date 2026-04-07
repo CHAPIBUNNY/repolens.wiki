@@ -5,7 +5,7 @@
 ---
 # Dependency Graph
 
-> 72 files · 161 imports · 10 external packages · ✓ no circular dependencies · 2 orphan file(s)
+> 74 files · 164 imports · 10 external packages · ✓ no circular dependencies · 2 orphan file(s)
 
 This document maps every import relationship in the codebase, identifies the most-connected modules, and flags circular dependencies that may complicate refactoring or increase build times.
 
@@ -13,8 +13,8 @@ This document maps every import relationship in the codebase, identifies the mos
 
 | Metric | Value |
 |--------|-------|
-| Source files | 72 |
-| Import edges | 161 |
+| Source files | 74 |
+| Import edges | 164 |
 | External packages | 10 |
 | Circular dependencies | 0 |
 | Orphan files (no imports or importers) | 2 |
@@ -25,7 +25,7 @@ These are the most-imported modules in the codebase. Changes to hub modules have
 
 | Module | Imported By |
 |--------|-------------|
-| `src/utils/logger` | 34 files |
+| `src/utils/logger` | 35 files |
 
 ## External Dependencies
 

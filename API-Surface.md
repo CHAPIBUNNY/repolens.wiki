@@ -47,4 +47,239 @@ Third-party services the application connects to, grouped by category.
 
 ---
 
+## Documented Exports
+
+Exported functions with JSDoc/TSDoc documentation. Documentation coverage: **53%**
+
+### ⚠️ Deprecated Functions
+
+- `oldWay` in `tests/jsdoc-analyzer.test.js`: Use newWay() instead
+
+### Function Documentation
+
+#### `src/migrate.js`
+
+**`runMigrate()`**
+
+Main migration function
+
+#### `src/watch.js`
+
+**`runWatch()`**
+
+Start watch mode.
+
+**Parameters:**
+- `configPath` (`string`): Resolved path to .repolens.yml
+
+#### `src/ai/prompts.js`
+
+**`renderStructuredToMarkdown()`**
+
+Render a structured JSON response into Markdown for the given document type.
+
+#### `src/analyzers/codeowners.js`
+
+**`parseCodeowners()`**
+
+Parse CODEOWNERS file and return ownership rules. Searches standard locations: CODEOWNERS, .github/CODEOWNERS, docs/CODEOWNERS
+
+**`findOwners()`**
+
+Find owners for a given file path using CODEOWNERS rules. Rules are matched last-match-wins (same as GitHub behavior).
+
+**`buildOwnershipMap()`**
+
+Build an ownership summary for modules. Returns a map of modulePath → owners[].
+
+#### `src/analyzers/context-builder.js`
+
+**`computeModuleDepMetrics()`**
+
+Compute per-module dependency metrics from the dep graph. Returns a Map<normalizedKey, { fanIn, fanOut, isHub, isOrphan, isLeaf, isOrchestrator }>.
+
+**`computeModuleLevelMetrics()`**
+
+Build a module-level dep metrics map (aggregating file-level metrics). moduleKey → { fanIn, fanOut, isHub, isOrphan, isLeaf, isOrchestrator }
+
+#### `src/analyzers/drift-detector.js`
+
+**`saveBaseline()`**
+
+Save the current architecture state as a baseline for future drift detection.
+
+**Parameters:**
+- `snapshot` (`object`): The architecture snapshot to save
+- `outputDir` (`string`): Directory to save the baseline (typically .repolens/)
+
+**`loadBaseline()`**
+
+Load a previously saved baseline. Returns null if none exists.
+
+**`buildSnapshot()`**
+
+Build an architecture snapshot from scan results and analysis outputs. This is the canonical representation used for drift comparison.
+
+**`detectDrift()`**
+
+Compare a current snapshot against a stored baseline and produce drift analysis.
+
+#### `src/analyzers/flow-inference.js`
+
+**`inferDataFlows()`**
+
+Primary flow inference: uses dep graph when available for real import-chain flows, falls back to keyword heuristics for repos without dep graph data.
+
+#### `src/analyzers/jsdoc-analyzer.js`
+
+**`analyzeJSDoc()`**
+
+Analyze JSDoc/TSDoc across all JavaScript/TypeScript files
+
+**Parameters:**
+- `files` (`string[]`): List of file paths relative to repo root
+- `repoRoot` (`string`): Absolute path to repository root
+
+**Returns:** `Promise<Object>` — Analysis result with documented exports
+
+**`getExportDoc()`**
+
+Get documentation for a specific export
+
+**Parameters:**
+- `jsdocResult` (`Object`): Result from analyzeJSDoc
+- `exportName` (`string`): Name of the export to find
+
+**Returns:** `Object|null` — Export info with JSDoc or null if not found
+
+**`getFileExports()`**
+
+Get all documented exports from a specific file
+
+**Parameters:**
+- `jsdocResult` (`Object`): Result from analyzeJSDoc
+- `filePath` (`string`): Relative path to the file
+
+**Returns:** `Object[]` — Array of exports from that file
+
+**`formatJSDocAsMarkdown()`**
+
+Format JSDoc for display in documentation
+
+**Parameters:**
+- `jsdoc` (`Object`): Parsed JSDoc object
+
+**Returns:** `string` — Markdown-formatted documentation
+
+#### `src/analyzers/monorepo-detector.js`
+
+**`detectMonorepo()`**
+
+Detect monorepo workspaces in a repository. Returns { isMonorepo, tool, packages[] } where each package has { name, path, packageJson }.
+
+#### `src/core/config-schema.js`
+
+**`validateConfig()`**
+
+Validate the complete config object
+
+**`getSchemaVersion()`**
+
+Get the schema version this validator supports
+
+**`isFeatureEnabled()`**
+
+Check if a feature is enabled (with default fallback)
+
+**`detectConfigTypos()`**
+
+Check config for typos in top-level keys.
+
+**Parameters:**
+- `config` (`object`): The parsed config object
+
+**Returns:** `Array<{key: string, suggestion: string` — >} - List of detected typos with suggestions
+
+#### `src/integrations/discord.js`
+
+**`sendDiscordNotification()`**
+
+Send a notification to Discord webhook
+
+**Parameters:**
+- `webhookUrl` (`string`): Discord webhook URL
+- `payload` (`object`): Notification payload
+
+**Returns:** `Promise<boolean>` — - Success status
+
+**`buildDocUpdateNotification()`**
+
+Build documentation update notification
+
+**Parameters:**
+- `options` (`object`): Notification options
+
+**Returns:** `object` — - Notification payload
+
+**`buildErrorNotification()`**
+
+Build error notification
+
+**Parameters:**
+- `options` (`object`): Error options
+
+**Returns:** `object` — - Notification payload
+
+**`shouldNotify()`**
+
+Should send notification based on change threshold
+
+**Parameters:**
+- `changePercent` (`number`): Percentage of changes
+- `notifyOn` (`string`): Notification policy (always, significant, never)
+- `significantThreshold` (`number`): Threshold for significant changes (default: 10)
+
+**Returns:** `boolean` — - Whether to send notification
+
+#### `src/plugins/loader.js`
+
+**`loadPlugins()`**
+
+Load all plugins declared in config. Supports: - Relative paths: "./plugins/my-plugin.js" - Absolute paths: "/home/user/plugins/my-plugin.js" - npm packages: "@org/repolens-plugin-foo" or "repolens-plugin-foo" Each plugin module must export a `register` function.
+
+**Parameters:**
+- `pluginPaths` (`string[]`): Array of plugin specifiers from config
+- `repoRoot` (`string`): Repository root for resolving relative paths
+
+**Returns:** `Promise<object[]>` — Array of validated plugin descriptors
+
+#### `src/publishers/github-wiki.js`
+
+**`publishToGitHubWiki()`**
+
+Publish rendered pages to GitHub Wiki.
+
+**`hasGitHubWikiSecrets()`**
+
+Check if GitHub Wiki publishing secrets are available.
+
+#### `src/utils/branch.js`
+
+**`getCurrentBranch()`**
+
+Detect the current git branch from various sources Priority: CI environment → git command → fallback
+
+
+> *Showing 30 of 89 documented exports.*
+
+---
+
+**Documentation Summary:**
+- Total exports: 167
+- Documented: 89
+- Undocumented: 78
+- Coverage: 53%
+
+---
+
 *HTTP method reference — GET: retrieve data, POST: create, PUT/PATCH: update, DELETE: remove.*

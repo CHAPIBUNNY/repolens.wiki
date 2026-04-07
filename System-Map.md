@@ -7,7 +7,7 @@
 
 > What is this? This visual diagram shows how different parts of your codebase connect to each other. Arrows indicate dependencies (which modules use which).
 
-Showing: 30 modules and 74 relationships
+Showing: 30 modules and 75 relationships
 
 **Source:** Real import analysis
 
@@ -46,6 +46,8 @@ Showing: 30 modules and 74 relationships
 ├── flow-inference.js (1 file)
 ├── graphql-analyzer.js (1 file)
 │      → src
+├── jsdoc-analyzer.js (1 file)
+│      → src
 ├── monorepo-detector.js (1 file)
 │      → src
 └── typescript-analyzer.js (1 file)
@@ -75,9 +77,8 @@ Showing: 30 modules and 74 relationships
 │
 📋  RENDERING
 │
-├── render.js (1 file)
-│      → context-builder.js
-└── renderAnalysis.js (1 file)
+└── render.js (1 file)
+       → context-builder.js
 │
 📤  PUBLISHING
 │
@@ -101,7 +102,7 @@ Showing: 30 modules and 74 relationships
 │
 ✅  TESTING
 │
-└── tests (22 files)
+└── tests (23 files)
        → src
        → config.js
        → generate-sections.js
@@ -129,7 +130,7 @@ Legend:
 
 | Module | Imported by |
 |--------|------------|
-| `src` | 56 modules |
+| `src` | 59 modules |
 | `core/config.js` | 6 modules |
 | `core/scan.js` | 4 modules |
 | `renderers/render.js` | 4 modules |
@@ -139,8 +140,8 @@ Legend:
 
 | Module | Depends on |
 |--------|-----------|
-| `tests` | 54 modules |
+| `tests` | 55 modules |
 | `src` | 18 modules |
-| `docs/generate-doc-set.js` | 14 modules |
+| `docs/generate-doc-set.js` | 15 modules |
 | `ai/generate-sections.js` | 4 modules |
 | `publishers/confluence.js` | 4 modules |

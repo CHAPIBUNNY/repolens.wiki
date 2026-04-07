@@ -13,10 +13,10 @@ RepoLens is organized into **16 functional domains**, each representing a distin
 
 | Domain | Modules | Files | Primary Capability |
 |--------|---------|-------|-------------------|
-| Testing | 1 | 22 | Quality assurance and testing |
+| Testing | 1 | 23 | Quality assurance and testing |
 | Shared Utilities | 10 | 10 | Cross-cutting utility functions |
+| Analysis & Detection | 9 | 9 | Supporting business operations |
 | Other | 1 | 8 | Supporting business operations |
-| Analysis & Detection | 8 | 8 | Supporting business operations |
 | Publishing & Delivery | 5 | 5 | Content distribution and deployment |
 | Documentation | 4 | 4 | Supporting business operations |
 | Rendering & Output | 4 | 4 | Output generation and templating |
@@ -38,7 +38,7 @@ RepoLens is organized into **16 functional domains**, each representing a distin
 
 Test suites, fixtures, and testing utilities
 
-This is a **significant domain** with 1 module and 22 source files.
+This is a **significant domain** with 1 module and 23 source files.
 
 ### Key Modules
 
@@ -48,7 +48,7 @@ This is a **significant domain** with 1 module and 22 source files.
 
 ### Business Impact
 
-- **Change Frequency Impact:** Medium — Changes here affect 22 files
+- **Change Frequency Impact:** Medium — Changes here affect 23 files
 - **Domain Complexity:** Simple
 
 ---
@@ -78,7 +78,32 @@ This is a **focused domain** with 10 modules and 10 source files.
 
 ---
 
-## 3. Other
+## 3. Analysis & Detection
+
+### Business Capability
+
+Code analysis, pattern detection, and static inspection
+
+This is a **focused domain** with 9 modules and 9 source files.
+
+### Key Modules
+
+| Module | Purpose |
+|--------|----------|
+| `src/analyzers/codeowners.js` | Code analysis and inference |
+| `src/analyzers/dependency-graph.js` | Code analysis and inference |
+| `src/analyzers/domain-inference.js` | Code analysis and inference |
+| `src/analyzers/drift-detector.js` | Code analysis and inference |
+| `src/analyzers/flow-inference.js` | Code analysis and inference |
+
+### Business Impact
+
+- **Change Frequency Impact:** Low — Changes here affect 9 files
+- **Domain Complexity:** Complex (multiple modules)
+
+---
+
+## 4. Other
 
 ### Business Capability
 
@@ -96,31 +121,6 @@ This is a **focused domain** with 1 module and 8 source files.
 
 - **Change Frequency Impact:** Low — Changes here affect 8 files
 - **Domain Complexity:** Simple
-
----
-
-## 4. Analysis & Detection
-
-### Business Capability
-
-Code analysis, pattern detection, and static inspection
-
-This is a **focused domain** with 8 modules and 8 source files.
-
-### Key Modules
-
-| Module | Purpose |
-|--------|----------|
-| `src/analyzers/codeowners.js` | Code analysis and inference |
-| `src/analyzers/dependency-graph.js` | Code analysis and inference |
-| `src/analyzers/domain-inference.js` | Code analysis and inference |
-| `src/analyzers/drift-detector.js` | Code analysis and inference |
-| `src/analyzers/flow-inference.js` | Code analysis and inference |
-
-### Business Impact
-
-- **Change Frequency Impact:** Low — Changes here affect 8 files
-- **Domain Complexity:** Complex (multiple modules)
 
 ---
 
@@ -394,13 +394,13 @@ The following modules serve as **shared infrastructure** across multiple domains
 
 | Module | Consumers | Role |
 |--------|-----------|------|
-| `src/utils/logger` | 34 modules | Utility and helper functions |
+| `src/utils/logger` | 35 modules | Utility and helper functions |
 
 ### Cross-Domain Integration Points
 
 These modules facilitate communication and data sharing between domains:
 
-- **`src/utils/logger`** serves as a central integration point, imported by 34 different modules. Changes to this module have wide-ranging impact and should be carefully coordinated.
+- **`src/utils/logger`** serves as a central integration point, imported by 35 different modules. Changes to this module have wide-ranging impact and should be carefully coordinated.
 
 ## Domain Health Summary
 
@@ -408,7 +408,7 @@ These modules facilitate communication and data sharing between domains:
 |--------|-------|------------|
 | Total Domains | 16 | Consider consolidating related domains |
 | Avg Files/Domain | 5 | Appropriate size |
-| Largest Domain | Testing (22 files) | Reasonable |
+| Largest Domain | Testing (23 files) | Reasonable |
 | Domain Concentration | 31% in largest | ✅ Well distributed |
 
 ---
