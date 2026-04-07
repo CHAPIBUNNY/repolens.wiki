@@ -8,7 +8,7 @@
 |---|---|
 | **Project** | RepoLens |
 | **Branch** | `main` |
-| **Pages** | 15 |
+| **Pages** | 17 |
 | **Publisher** | GitHub Wiki |
 | **Source** | [RepoLens](https://github.com/CHAPIBUNNY/repolens) |
 
@@ -31,6 +31,8 @@
 - [[Type Graph|Type-Graph]] — Type-level relationships and structural coupling across the codebase.
 - [[Dependency Graph|Dependency-Graph]] — Module and package dependency relationships.
 - [[Architecture Drift|Architecture-Drift]] — Detected drift between intended and current architecture patterns.
+- [[Security Hotspots|Security-Hotspots]] — Security anti-patterns detected with CWE classification and severity ratings.
+- [[Code Health|Code-Health]] — Cyclomatic complexity analysis with unified health scores per module.
 
 ## 🚀 For New Contributors
 

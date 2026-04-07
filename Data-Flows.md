@@ -7,18 +7,12 @@
 
 ## cli Command Flow
 
-A developer or operator invokes the command-line tool; the CLI entry point (src/cli) loads its dependencies, uses shared logging infrastructure to record activity, and accesses secrets for any credentialed operations. The process is synchronous from invocation to rendered terminal output or exit status.
-
-**Critical dependencies:** Relies on src/utils/logger for observable behavior across the app and src/utils/secrets for any credentialed actions; the entry point itself imports many modules (20) so failures in those imports can block command execution.
+When a user invokes the command-line tool, execution starts at the CLI entry point. The CLI imports many internal modules, initializes shared infrastructure (notably the logger), and reads any required secrets before performing its orchestration and producing terminal output.
 
 ## robustness.test Request Flow
 
-The test runner executes the robustness test suite; tests import a small dependency set including telemetry and secrets. Telemetry gathers runtime signals during the test, and secrets provide any test credentials or fixtures, producing test results and logs as the system response.
-
-**Critical dependencies:** Depends on src/utils/telemetry for test instrumentation and src/utils/secrets for any secure test data; marked critical, so failures here affect test reliability.
+Executing the robustness test suite loads the test entry file, sets up telemetry to capture metrics and events, and accesses secrets if tests require credentials or fixtures. The test orchestrator runs assertions and emits telemetry and logs.
 
 ## extended-analysis.test Request Flow
 
-An extended analysis test run triggers the analyzer pipeline: the test entry imports a GraphQL-specific analyzer, which in turn imports one module, while shared logger and secrets support observation and credentialed steps. The test run produces analysis outputs and logs as the observable response.
-
-**Critical dependencies:** Depends on src/analyzers/graphql-analyzer for analysis logic, src/utils/logger for visibility, and src/utils/secrets for secure data; flagged critical so breakage affects extended-analysis test validity.
+Running the extended-analysis test triggers an analysis flow that culminates in rendering analysis output. The test entry imports a small set of modules and delegates final output formatting to the renderAnalysis renderer.

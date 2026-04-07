@@ -7,7 +7,7 @@
 
 > A complete inventory of all code modules in the repository, organized by location and size. Each module represents a distinct area of responsibility within the codebase.
 
-**Total modules:** 45
+**Total modules:** 47
 
 ---
 
@@ -15,13 +15,14 @@
 
 | Module | Files | Role |
 |--------|-------|------|
-| `tests` | 23 | Test suites and fixtures · Orchestrator (coordinates 55 modules) |
-| `src` | 8 | Application module · Critical shared infrastructure (imported by 56 modules) |
+| `tests` | 25 | Test suites and fixtures · Orchestrator (coordinates 61 modules) |
+| `src` | 8 | Application module · Critical shared infrastructure (imported by 62 modules) |
 | `src/ai/document-plan.js` | 1 | Documentation generation |
 | `src/ai/generate-sections.js` | 1 | Content generation pipeline |
 | `src/ai/prompts.js` | 1 | Prompt engineering and templates |
 | `src/ai/provider.js` | 1 | Service provider adapters |
 | `src/analyzers/codeowners.js` | 1 | Code analysis and intelligence |
+| `src/analyzers/complexity-analyzer.js` | 1 | Code analysis and intelligence |
 | `src/analyzers/context-builder.js` | 1 | Code analysis and intelligence |
 | `src/analyzers/dependency-graph.js` | 1 | Code analysis and intelligence |
 | `src/analyzers/domain-inference.js` | 1 | Code analysis and intelligence |
@@ -30,6 +31,7 @@
 | `src/analyzers/graphql-analyzer.js` | 1 | Code analysis and intelligence |
 | `src/analyzers/jsdoc-analyzer.js` | 1 | Code analysis and intelligence |
 | `src/analyzers/monorepo-detector.js` | 1 | Code analysis and intelligence |
+| `src/analyzers/security-patterns.js` | 1 | Code analysis and intelligence |
 | `src/analyzers/typescript-analyzer.js` | 1 | Type definitions and interfaces |
 | `src/core/config-schema.js` | 1 | Core business logic and shared foundations |
 | `src/core/config.js` | 1 | Core business logic and shared foundations |

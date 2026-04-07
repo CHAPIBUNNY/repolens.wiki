@@ -22,6 +22,8 @@
 - [[Dependency Graph|Dependency-Graph]]
 - [[Architecture Drift|Architecture-Drift]]
 - [[Architecture Diff|Architecture-Diff]]
+- [[Security Hotspots|Security-Hotspots]]
+- [[Code Health|Code-Health]]
 
 ---
 *[RepoLens](https://github.com/CHAPIBUNNY/repolens)*

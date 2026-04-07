@@ -7,7 +7,7 @@
 
 > What is this? This visual diagram shows how different parts of your codebase connect to each other. Arrows indicate dependencies (which modules use which).
 
-Showing: 30 modules and 75 relationships
+Showing: 30 modules and 77 relationships
 
 **Source:** Real import analysis
 
@@ -36,6 +36,8 @@ Showing: 30 modules and 75 relationships
 │
 ├── codeowners.js (1 file)
 │      → src
+├── complexity-analyzer.js (1 file)
+│      → src
 ├── context-builder.js (1 file)
 │      → domain-inference.js
 ├── dependency-graph.js (1 file)
@@ -49,6 +51,8 @@ Showing: 30 modules and 75 relationships
 ├── jsdoc-analyzer.js (1 file)
 │      → src
 ├── monorepo-detector.js (1 file)
+│      → src
+├── security-patterns.js (1 file)
 │      → src
 └── typescript-analyzer.js (1 file)
        → src
@@ -71,14 +75,9 @@ Showing: 30 modules and 75 relationships
 │      → context-builder.js
 │      → flow-inference.js
 │      → graphql-analyzer.js
-│      ... +9 more
+│      ... +10 more
 └── write-doc-set.js (1 file)
        → src
-│
-📋  RENDERING
-│
-└── render.js (1 file)
-       → context-builder.js
 │
 📤  PUBLISHING
 │
@@ -89,10 +88,7 @@ Showing: 30 modules and 75 relationships
 ├── index.js (1 file)
 ├── markdown.js (1 file)
 │      → src
-├── notion.js (1 file)
-│      → src
-└── publish.js (1 file)
-       → notion.js
+└── notion.js (1 file)
        → src
 │
 📬  DELIVERY
@@ -102,11 +98,11 @@ Showing: 30 modules and 75 relationships
 │
 ✅  TESTING
 │
-└── tests (23 files)
+└── tests (25 files)
        → src
-       → config.js
-       → generate-sections.js
-       ... +21 more
+       → complexity-analyzer.js
+       → document-plan.js
+       ... +23 more
 │
 📦  OTHER
 │
@@ -130,18 +126,18 @@ Legend:
 
 | Module | Imported by |
 |--------|------------|
-| `src` | 59 modules |
+| `src` | 64 modules |
 | `core/config.js` | 6 modules |
 | `core/scan.js` | 4 modules |
-| `renderers/render.js` | 4 modules |
 | `core/config-schema.js` | 4 modules |
+| `docs/generate-doc-set.js` | 3 modules |
 
 **Most dependent modules** (highest dependency count):
 
 | Module | Depends on |
 |--------|-----------|
-| `tests` | 55 modules |
+| `tests` | 61 modules |
 | `src` | 18 modules |
-| `docs/generate-doc-set.js` | 15 modules |
+| `docs/generate-doc-set.js` | 17 modules |
 | `ai/generate-sections.js` | 4 modules |
 | `publishers/confluence.js` | 4 modules |

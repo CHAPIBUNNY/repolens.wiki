@@ -5,7 +5,7 @@
 ---
 # Dependency Graph
 
-> 74 files · 164 imports · 10 external packages · ✓ no circular dependencies · 2 orphan file(s)
+> 78 files · 174 imports · 11 external packages · ✓ no circular dependencies · 2 orphan file(s)
 
 This document maps every import relationship in the codebase, identifies the most-connected modules, and flags circular dependencies that may complicate refactoring or increase build times.
 
@@ -13,9 +13,9 @@ This document maps every import relationship in the codebase, identifies the mos
 
 | Metric | Value |
 |--------|-------|
-| Source files | 74 |
-| Import edges | 164 |
-| External packages | 10 |
+| Source files | 78 |
+| Import edges | 174 |
+| External packages | 11 |
 | Circular dependencies | 0 |
 | Orphan files (no imports or importers) | 2 |
 
@@ -25,17 +25,18 @@ These are the most-imported modules in the codebase. Changes to hub modules have
 
 | Module | Imported By |
 |--------|-------------|
-| `src/utils/logger` | 35 files |
+| `src/utils/logger` | 37 files |
 
 ## External Dependencies
 
-The codebase imports **10** external packages. These are third-party modules resolved from `node_modules`:
+The codebase imports **11** external packages. These are third-party modules resolved from `node_modules`:
 
 | Package |
 |---------|
 | `...` |
 | `@apollo/server` |
 | `@sentry/node` |
+| `child_process` |
 | `dotenv` |
 | `express` |
 | `fast-glob` |

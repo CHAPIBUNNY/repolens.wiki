@@ -49,7 +49,7 @@ Third-party services the application connects to, grouped by category.
 
 ## Documented Exports
 
-Exported functions with JSDoc/TSDoc documentation. Documentation coverage: **53%**
+Exported functions with JSDoc/TSDoc documentation. Documentation coverage: **52%**
 
 ### ⚠️ Deprecated Functions
 
@@ -91,6 +91,38 @@ Find owners for a given file path using CODEOWNERS rules. Rules are matched last
 **`buildOwnershipMap()`**
 
 Build an ownership summary for modules. Returns a map of modulePath → owners[].
+
+#### `src/analyzers/complexity-analyzer.js`
+
+**`computeComplexity()`**
+
+Count cyclomatic complexity for a source string. Each decision point adds 1 to the baseline of 1.
+
+**`extractFunctions()`**
+
+Extract function-level complexity from source code. Returns per-function complexity for the top-level functions.
+
+**`analyzeComplexity()`**
+
+Analyze complexity for all JS/TS files in the project.
+
+**Parameters:**
+- `files` (`string[]`): File paths relative to repoRoot
+- `repoRoot` (`string`): Absolute path to repo root
+
+**Returns:** `Promise<Object>` — Complexity analysis results
+
+**`computeCodeHealth()`**
+
+Synthesize signals from all analyzers into per-module health scores. Health score (0–100) is computed from: - Complexity penalty: high cyclomatic complexity - Coupling penalty: high fan-in * fan-out product - Documentation bonus: JSDoc coverage - Security penalty: findings in this file
+
+**Parameters:**
+- `complexityResult` (`Object`): From analyzeComplexity()
+- `depGraph` (`Object`): From analyzeDependencyGraph()
+- `jsdocResult` (`Object`): From analyzeJSDoc()
+- `securityResult` (`Object`): From analyzeSecurityPatterns()
+
+**Returns:** `Object` — Code health report
 
 #### `src/analyzers/context-builder.js`
 
@@ -177,6 +209,18 @@ Format JSDoc for display in documentation
 
 Detect monorepo workspaces in a repository. Returns { isMonorepo, tool, packages[] } where each package has { name, path, packageJson }.
 
+#### `src/analyzers/security-patterns.js`
+
+**`analyzeSecurityPatterns()`**
+
+Scan source files for security anti-patterns
+
+**Parameters:**
+- `files` (`string[]`): List of file paths relative to repo root
+- `repoRoot` (`string`): Absolute path to repository root
+
+**Returns:** `Promise<Object>` — Security analysis result
+
 #### `src/core/config-schema.js`
 
 **`validateConfig()`**
@@ -230,55 +274,16 @@ Build error notification
 
 **Returns:** `object` — - Notification payload
 
-**`shouldNotify()`**
 
-Should send notification based on change threshold
-
-**Parameters:**
-- `changePercent` (`number`): Percentage of changes
-- `notifyOn` (`string`): Notification policy (always, significant, never)
-- `significantThreshold` (`number`): Threshold for significant changes (default: 10)
-
-**Returns:** `boolean` — - Whether to send notification
-
-#### `src/plugins/loader.js`
-
-**`loadPlugins()`**
-
-Load all plugins declared in config. Supports: - Relative paths: "./plugins/my-plugin.js" - Absolute paths: "/home/user/plugins/my-plugin.js" - npm packages: "@org/repolens-plugin-foo" or "repolens-plugin-foo" Each plugin module must export a `register` function.
-
-**Parameters:**
-- `pluginPaths` (`string[]`): Array of plugin specifiers from config
-- `repoRoot` (`string`): Repository root for resolving relative paths
-
-**Returns:** `Promise<object[]>` — Array of validated plugin descriptors
-
-#### `src/publishers/github-wiki.js`
-
-**`publishToGitHubWiki()`**
-
-Publish rendered pages to GitHub Wiki.
-
-**`hasGitHubWikiSecrets()`**
-
-Check if GitHub Wiki publishing secrets are available.
-
-#### `src/utils/branch.js`
-
-**`getCurrentBranch()`**
-
-Detect the current git branch from various sources Priority: CI environment → git command → fallback
-
-
-> *Showing 30 of 89 documented exports.*
+> *Showing 30 of 94 documented exports.*
 
 ---
 
 **Documentation Summary:**
-- Total exports: 167
-- Documented: 89
-- Undocumented: 78
-- Coverage: 53%
+- Total exports: 180
+- Documented: 94
+- Undocumented: 86
+- Coverage: 52%
 
 ---
 

@@ -7,20 +7,39 @@
 
 ## What This System Does
 
-RepoLens appears to be a developer-focused code analysis and documentation pipeline. The codebase performs static analysis and pattern detection (multiple analyzers), scans repositories and computes diffs (src/core/scan.js, src/core/diff.js), builds contextual representations, renders analysis and diffs, generates documentation plans and sections (src/ai/document-plan.js, src/ai/generate-sections.js), and publishes outputs to multiple targets (Confluence, GitHub Wiki, Markdown, Notion). It includes delivery helpers (comment delivery) and a CLI-oriented surface rather than a web pages/API surface.
+RepoLens is a Node.js/JavaScript code analysis and documentation tooling project. It scans repositories, runs a suite of static analyzers (complexity, dependency graph, codeowners, drift, JSDoc, GraphQL, flow inference), computes diffs, renders analysis/artifacts, and publishes outputs to multiple targets. The system includes a core scan/diff engine, a renderer pipeline, multi-target publishers (Confluence, GitHub Wiki, Markdown, Notion), and documentation generation modules that leverage an AI provider for content tasks. There are no detected web pages or API routes, indicating a CLI/tooling focus rather than a web service.
 
 ## Who It Serves
 
-Primary consumers implied by the modules are engineering teams and repository maintainers who need automated analysis, documentation, and distribution workflows; documentation authors and technical writers who rely on generated document sets and multi-output publishing; and QA/test engineers, supported by a dedicated test suite that orchestrates the codebase.
+Engineering teams that need automated code analysis, documentation generation, and multi-channel publishing. The codebase structure supports maintainers, documentation owners, and automation/orchestration processes involved in scanning, reporting, and distributing repository artifacts.
 
 ## Core Capabilities
 
-Repository scanning and diffing; static analysis and domain/flow/dependency inference; context building for documentation; automated document generation and sectioning; multi-target publishing (Confluence, GitHub Wiki, Markdown, Notion); rendering pipeline for analysis and diffs; CLI-based invocation and prompts; integration with an AI provider module for intelligent generation; test orchestration and dedicated test infrastructure.
+• Static analysis and detection: modular analyzers for complexity, ownership, dependencies, drift, and API surface.  
+• Scanning and diffing: foundational core modules perform repository scans and compute diffs.  
+• Documentation generation: document planning and section generation modules produce structured docs.  
+• Rendering and output: renderer pipeline transforms analysis into consumable formats and artifacts.  
+• Multi-output publishing: publisher modules target Confluence, GitHub Wiki, Markdown, Notion.  
+• CLI orchestration: command/terminal entry points and prompts drive workflows.  
+• AI integration: a dedicated AI provider module supports automated content generation.  
+• Testing infrastructure: a dedicated test suite orchestrates broad module coverage (Vitest).
 
 ## Main System Areas
 
-Analysis & Detection: analyzers for codeowners, dependency graph, domain inference, drift, flow and other static inspections. Shared Utilities: common helpers (branch, doc-cache, logger, errors, rate-limit) that underpin many modules. Documentation & AI: document planning and section generation supported by an AI provider. Rendering & Output: renderers for analysis, diffs and maps which feed publishers. Publishing & Delivery: publisher adapters for Confluence, GitHub Wiki, Markdown, Notion and delivery/comment integration. Core Engine: scanning and diffing primitives. Testing: a centralized test suite that coordinates and validates functionality. Supporting areas include CLI/commands, configuration, metrics/analytics, and a small data/config schema layer.
+The repository organizes around distinct domains:  
+• Testing — test suites, fixtures and a dedicated test orchestrator module.  
+• Analysis & Detection — analyzers and detectors for code patterns, ownership, complexity, dependency graphs, drift and domain/flow inference.  
+• Shared Utilities — common helpers (branching, caching, logging, rate limiting, errors, metrics).  
+• Core Engine — scan and diff foundational modules that the rest of the system builds on.  
+• Documentation & AI — document planning, section generation, and an AI provider module for content tasks.  
+• Rendering & Output — renderer pipeline for producing analysis, diffs, maps and formatted output.  
+• Publishing & Delivery — publisher implementations for multiple channels plus a delivery/comment module.  
+• CLI & Commands, Configuration, Data Layer, Search & Discovery, and Analytics — supporting modules for operations and metrics.
 
 ## Operational and Architectural Risks
 
-High coupling to a central shared surface: a top 'src' module is imported by many modules (noted as imported by 56 modules), creating a change-impact hotspot. Test orchestration complexity: the test suite is an orchestrator coordinating many modules (coordinates 55 modules), which can make test maintenance and isolation harder. No web pages or API routes detected: routes analysis shows zero pages and zero API routes, indicating the system exposes functionality via CLI/publishers only—this is an operational constraint where a web/API surface might be expected. Dependency cycles do not appear to be a documented problem (an explicit pattern notes an acyclic dependency graph), so cycle risk is not evidenced.
+• High central coupling: a shared src module is imported by a large portion of the codebase (noted as imported by 62 modules), creating a single-point-of-change risk.  
+• Test orchestration dependency: tests are an orchestration hub coordinating many modules (noted as coordinating 61 modules), meaning test infra changes can have wide impact.  
+• Single AI provider module: AI/ML functionality appears concentrated in one provider module, which is a potential single point of dependency for intelligent features.  
+• No detected runtime routes or pages: zero API routes and zero pages detected, confirming a CLI/tooling surface but limiting assumptions about runtime availability for integrations.  
+• Minimal declared toolchain: frameworks and build tools are not listed in the tech stack, which could indicate gaps in documented build/deployment tooling.
