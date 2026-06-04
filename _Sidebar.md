@@ -1,4 +1,4 @@
-### RepoLens [dependabot-npm_and_yarn-brace-expansion-506]
+### RepoLens
 
 [[Home]]
 
