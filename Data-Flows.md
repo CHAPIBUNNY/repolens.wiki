@@ -7,12 +7,12 @@
 
 ## cli Command Flow
 
-A user invokes the command-line interface; execution begins at src/cli which pulls in shared utilities and configuration. The CLI coordinates work across many modules, uses the shared logger for runtime diagnostics, and reads secrets where required. The flow ends once the requested command completes and output or side effects are produced.
+When a user runs a command at the terminal, the CLI entry module (src/cli) boots and loads its dependencies to perform the requested operation. The CLI initializes shared infrastructure (notably the logger) before performing work that may require protected values. The flow ends when the CLI finishes its task and returns status/output to the terminal.
 
 ## robustness.test Request Flow
 
-A test run starts at tests/robustness.test. The test imports shared telemetry to record or expose runtime signals and accesses secrets for any test credentials or fixtures. The test completes after assertions; telemetry and secrets are leaf dependencies in this chain.
+When the robustness test suite runs (tests/robustness.test under Vitest), the test entry imports its test helpers and telemetry to record or assert instrumentation. Telemetry is initialized before the test uses secrets if needed. The test runner executes assertions and reports results back to the developer or CI system.
 
 ## extended-analysis.test Request Flow
 
-An analysis-focused test begins at tests/extended-analysis.test and invokes rendering logic to produce analysis output. The chain is short: the test triggers renderAnalysis which generates the formatted analysis result. This renderer is a leaf dependency and does not import further modules.
+When the extended-analysis test runs (tests/extended-analysis.test), it imports analysis rendering utilities to produce human-readable analysis output. The entry initializes test helpers, calls the renderAnalysis renderer to produce output, then the test asserts on that output and the runner reports results.

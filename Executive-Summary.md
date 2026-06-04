@@ -7,31 +7,20 @@
 
 ## What This System Does
 
-RepoLens appears to be a repository analysis and documentation pipeline implemented in Node.js. It scans a codebase (78 files scanned) to produce static analyses, diffs, rendered output, and multi-target publishing. Core engine modules (src/core/scan.js, src/core/diff.js) drive repository inspection; a suite of analyzers (src/analyzers/*) perform pattern detection (codeowners, complexity, dependency graph, drift, flow, GraphQL, JSDoc). Renderers (src/renderers/*) format analysis and diffs, and publisher modules (src/publishers/*) distribute content to targets such as Confluence, GitHub Wiki, Markdown, and Notion. Documentation generation is supported by document-plan and generate-sections modules under src/ai and src/docs, and an AI provider (src/ai/provider.js) is present for intelligent content generation. There are no detected web pages or API routes (pagesDetected: 0, apiRoutesDetected: 0), consistent with a CLI/tooling orientation.
+RepoLens is a Node.js/JavaScript code analysis and documentation toolchain that scans a repository (78 files scanned) to analyze code, infer domains and flows, detect drift and complexity, and produce rendered documentation and published artifacts. The system runs a pipeline of analyzers (codeowners, complexity, dependency graph, drift, domain and flow inference, GraphQL and JSDoc analyzers), constructs contextual analysis, computes diffs, and renders outputs through renderer modules. It also generates documentation plans and sections using an AI provider and prompt modules, and supports multi-target publishing (Confluence, GitHub Wiki, Notion, Markdown). No web pages or API routes were detected.
 
 ## Who It Serves
 
-Engineering teams and documentation or knowledge teams. Evidence: a dedicated tests module (tests) that orchestrates many modules indicates heavy developer/test focus; publisher implementations target content owners and documentation consumers; AI/documentation modules target writers and documentation workflows. The CLI & Commands domain (src/ai/prompts.js and bin) indicates command-line usage by developers or automation pipelines.
+Primary audiences are development teams and repository maintainers who need automated code inspection, documentation generation, and multi-channel content publishing. The presence of dedicated testing, CLI modules and delivery/publishing modules indicates support for QA engineers and documentation owners who require repeatable, automated artifact delivery and review.
 
 ## Core Capabilities
 
-- Static analysis and detection: codeowners, complexity, dependency graphs, domain inference, drift detection (modules under src/analyzers).
-- Repository scanning and diffs: src/core/scan.js and src/core/diff.js.
-- Documentation planning and generation: src/ai/document-plan.js, src/ai/generate-sections.js, src/docs/generate-doc-set.js, src/docs/write-doc-set.js.
-- Rendering and output: src/renderers/render.js, renderAnalysis.js, renderDiff.js, renderMap.js.
-- Multi-output publishing and delivery: src/publishers/{confluence,github-wiki,markdown,notion}.js and delivery/comment.js.
-- Shared utilities and operational support: src/utils/* (logger, rate-limit, branch, metrics) and a dedicated test infrastructure (tests).
-- AI/ML integration: src/ai/provider.js.
-Tech stack elements present: Node.js, JavaScript, and Vitest for testing.
+• Static analysis and detection: multiple analyzers for ownership, complexity, dependencies, drift and documentation signals. • Documentation generation: document planning and section generation with renderer pipeline and document writers. • Multi-output publishing: publishers for Confluence, GitHub Wiki, Notion, and Markdown. • Rendering and diffing: renderer pipeline to produce formatted outputs and diffs. • CI/CLI automation and delivery: CLI prompts, delivery/commenting hooks and test orchestration. • AI-assisted content generation: an AI provider plus prompts for generating document sections.
 
 ## Main System Areas
 
-The repository groups functionality into domains that map to system areas: Testing (tests), Analysis & Detection (src/analyzers), Shared Utilities (src/utils), Publishing & Delivery (src/publishers and src/delivery), Documentation generation (src/ai and src/docs), Rendering & Output (src/renderers), CLI & Commands (bin, src/ai/prompts.js), Core Engine (src/core), AI & Machine Learning (src/ai/provider.js), Configuration and Data Layer (src/core/config.js, src/core/config-schema.js), Search & Discovery and Analytics (src/publishers/index.js, src/utils/metrics.js). The top modules list and repo roots corroborate these areas (src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, src/utils).
+The codebase is organized into clear domains: Testing (test suites and fixtures); Analysis & Detection (the suite of analyzers and domain inference); Documentation (planning and document writing modules); Rendering & Output (renderers and render analysis/diff/map); Publishing & Delivery (publishers and a delivery comment module); Shared Utilities (logging, errors, rate limiting, branch helpers, doc-cache); Core Engine (scan and diff entry points); AI & Machine Learning (AI provider, prompts, and generation helpers); CLI & Commands (bin and prompts). Root directories include src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery and src/utils.
 
 ## Operational and Architectural Risks
 
-- Central coupling: a critical shared module set labeled 'src' is imported by 62 modules (topModules shows 'src' as "imported by 62 modules"), indicating a single shared surface that could create tight coupling and blast radius for changes.
-- Test orchestration surface: the tests module coordinates 61 modules (tests described as "orchestrator (coordinates 61 modules)"), suggesting high integration in test runs and potential fragility or long test execution times.
-- Missing toolchain declarations: frameworks and buildTools arrays are empty in the techStack, indicating no recorded framework or build tool choices in the scanned metadata.
-- No web surface detected: pagesDetected and apiRoutesDetected are both 0, confirming this is not a web/API service (operational implication rather than a defect).
-- Mitigation note present in repo patterns: an "Acyclic dependency graph — clean layering" pattern is listed, which suggests the codebase intentionally avoids cyclic dependencies and may reduce architectural risk.
+• High central coupling: a core shared module ('src') is imported by 62 modules and test infrastructure orchestrates 61 modules (dependency roles from top modules), indicating critical shared infrastructure and potential single points of impact. • No detected web/API surface: pagesDetected and apiRoutesDetected are both zero, so integrations expecting REST/HTTP endpoints are not present. • Concentrated test infrastructure: tests serve as an orchestrator across many modules (top module role), which may make test maintenance a systemic risk if tests are brittle. • None of the risks above rely on speculative data; they are drawn directly from dependency-role and route detection metrics in the repository analysis.
