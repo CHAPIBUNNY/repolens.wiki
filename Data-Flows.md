@@ -7,18 +7,12 @@
 
 ## cli Command Flow
 
-Execution begins at the CLI entry point (src/cli). The module imports shared infrastructure and leaf utilities so that a command invocation pulls in logging facilities and secret management before completing its work. The chain is shallow: cli depends directly on a shared logger and a secrets module.
-
-**Critical dependencies:** Depends on src/utils/logger (shared infra used by 37 files) and src/utils/secrets. src/cli itself imports 20 modules; logger is a critical shared dependency.
+A user invokes the command-line entry point (src/cli). The CLI imports a set of modules (20 total) and relies on shared infrastructure for logging plus a secrets helper. The flow ends when the CLI completes its work and returns output or an exit code.
 
 ## robustness.test Request Flow
 
-The robustness test entry point (tests/robustness.test) triggers an import chain that brings in telemetry infrastructure and secret handling. The test module orchestrates dependencies (imports 10 modules) and relies on telemetry for instrumentation and on secrets for sensitive values; secrets is a leaf dependency.
-
-**Critical dependencies:** Depends on src/utils/telemetry (shared infra used by 5 files) and src/utils/secrets. Marked critical.
+A test run originating from tests/robustness.test exercises robustness behaviors. The test imports multiple helpers (10 modules) and depends on telemetry to record metrics and on the secrets helper when needed. The test runner evaluates outcomes and reports pass/fail.
 
 ## extended-analysis.test Request Flow
 
-The extended-analysis test entry point (tests/extended-analysis.test) imports a renderer used to produce analysis output. This is a short, acyclic chain: the test imports a single renderer (renderAnalysis), which is a leaf module with no further dependencies.
-
-**Critical dependencies:** Depends on src/renderers/renderAnalysis. Entry imports 5 modules; renderAnalysis is a leaf. Marked critical.
+A focused test (tests/extended-analysis.test) triggers rendering of analysis output. The test imports a small set of helpers (5 modules) and calls the renderAnalysis renderer to produce formatted analysis output. The renderer is a leaf with no downstream dependencies.
