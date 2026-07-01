@@ -7,43 +7,47 @@
 
 ## Architecture Style
 
-Layered, pipeline-oriented architecture with clear separation between analysis, rendering, and publishing. Observable patterns include a core/kernel layer (src/core), a focused analysis pipeline (src/analyzers), a renderer pipeline (src/renderers), and multi-output publishing (src/publishers). A shared utility layer (src/utils) and a dedicated test infrastructure (tests) cross-cut these layers.
+Layered, pipeline-oriented architecture with a clear separation between analysis, rendering, publishing, and delivery. Observable patterns include an analysis pipeline (multiple analyzers under src/analyzers), a renderer pipeline (src/renderers/*.js), multi-output publishing (src/publishers/*), and a small core/kernel (src/core/diff.js, src/core/scan.js). The repository exhibits a central shared infrastructure (src) heavily imported across the codebase and a dedicated test layer (tests) that orchestrates behavior across modules.
 
 ## Layers
 
-### Application layer
+### application_layer
 
-Contains orchestrating entry points and CLI pieces that drive scanning and document generation. Evidence: src/core/scan.js and bin (CLI) are present; test suites (tests) act as an orchestrator coordinating 61 modules.
+Present as command-line and orchestration entry points. The project exposes CLI/command artifacts (bin and src/ai/prompts.js) and a publish orchestration in src/publishers/publish.js. The application layer coordinates scanning (src/core/scan.js), analysis, rendering, and publishing flows rather than exposing web pages or API surfaces (pagesDetected=0, apiRoutesDetected=0).
 
-### UI / component layer
+### ui_component_layer
 
-Very small surface: a single UI-related module is present. Evidence: UI Components domain lists 1 module (src/analyzers/context-builder.js). No pages or API routes are detected (pagesDetected: 0, apiRoutesDetected: 0).
+Minimal GUI presence. A single UI-related module is listed (src/analyzers/context-builder.js) categorized under UI Components; however there are no web pages or API endpoints detected. The system appears focused on non-graphical outputs (renderers and publishers) rather than a browser-based UI.
 
-### Domain / service layer
+### domain_service_layer
 
-Primary business logic lives in the analysis and core engine. Evidence: Analysis & Detection contains 11 modules (examples: src/analyzers/complexity-analyzer.js, dependency-graph.js, drift-detector.js). Core Engine modules include src/core/diff.js and src/core/scan.js. Documentation generation services live under src/docs and src/ai (document-plan.js, generate-sections.js).
+Core business logic and domain services live under src/core and src/analyzers. Core engine modules include src/core/diff.js and src/core/scan.js. Analysis and detection services are implemented as discrete analyzers (e.g., src/analyzers/codeowners.js, complexity-analyzer.js, dependency-graph.js, domain-inference.js, drift-detector.js). Documentation-generation services appear under src/docs and src/ai (src/ai/document-plan.js, src/ai/generate-sections.js).
 
-### Data / integration layer
+### data_integration_layer
 
-Lightweight configuration and schema components plus delivery adapters. Evidence: Data Layer lists 1 file (src/core/config-schema.js). Configuration module present at src/core/config.js. Delivery integration surfaces include src/delivery/comment.js and publisher entry points such as src/publishers/index.js.
+Integration and data/config concerns are small and concentrated. Application configuration appears in src/core/config.js and schema in src/core/config-schema.js. Delivery and discovery are handled by specific modules: src/delivery/comment.js and src/publishers/index.js (Search & Discovery). There is no evidence of a database or persistent storage layer beyond configuration artifacts.
 
-### Cross-cutting concerns
+### cross_cutting_concerns
 
-Shared utilities, logging, error handling, rate limiting, and metrics are centralized. Evidence: Shared Utilities domain (10 modules) includes src/utils/logger.js, errors.js, rate-limit.js, metrics.js. AI integration exists as a dedicated provider (src/ai/provider.js) and prompts (src/ai/prompts.js).
+Shared utilities are centralized under src/utils (branch.js, doc-cache.js, errors.js, logger.js, rate-limit.js, metrics.js). AI integration is concentrated in src/ai/provider.js and prompts in src/ai/prompts.js. Testing infrastructure is substantial (tests module with 25 files) and treated as a coordinating layer. Rendering and formatting are provided by src/renderers (render.js, renderAnalysis.js, renderDiff.js, renderMap.js) and are reused across publishers.
+
+### dependency_flow
+
+Typical flow: core scan (src/core/scan.js) discovers code -> analyzers (src/analyzers/*) perform detection and produce analysis artifacts -> renderers (src/renderers/*) format those artifacts -> publishers (src/publishers/* and src/publishers/publish.js) produce multiple outputs (Confluence, GitHub Wiki, Markdown, Notion) -> delivery layer (src/delivery/comment.js) posts or distributes content. Cross-cutting utilities (src/utils/*) and central src modules are imported throughout this pipeline. Tests (tests/*) orchestrate and exercise modules across these layers (tests coordinates 61 modules).
 
 ## Architectural Strengths
 
-- Modular analysis pipeline: 11 analyzer modules (e.g., complexity-analyzer.js, dependency-graph.js) indicate focused, testable analysis stages.
-- Renderer and multi-output publishing pipeline: renderers (src/renderers/*) and multiple publishers (confluence, github-wiki, markdown, notion) show clean separation of transformation vs. delivery.
-- Dedicated test infrastructure: tests is the largest single module set (25 files) and is identified as orchestrator coordinating 61 modules, supporting reliable validation.
-- Shared utility layer: central utilities (logger, errors, rate-limit, metrics) reduce duplication and enforce consistent cross-cutting behavior.
-- Acyclic dependency pattern and clear layering: repository patterns list 'Acyclic dependency graph — clean layering', supporting understandable dependency flow and easier maintenance.
+- Clear pipeline separation: distinct analyzer, renderer, and publisher stages are implemented with explicit modules (e.g., src/analyzers/* -> src/renderers/* -> src/publishers/*).
+- Multi-output publishing implemented concretely (confluence.js, github-wiki.js, markdown.js, notion.js and publish.js) enabling flexible distribution.
+- Dedicated test infrastructure (tests module with 25 files) acting as an orchestrator for broad coverage.
+- Central shared utility layer (src/utils) provides consistent logging, error handling, caching, and rate-limiting used across modules.
+- Core kernel is small and focused (src/core/diff.js, src/core/scan.js), promoting a clear separation of concerns.
+- Acyclic dependency pattern is listed among repository patterns and repoRoots show disciplined modularization (src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, src/utils).
+- AI integration is explicit and localized (src/ai/provider.js, src/ai/generate-sections.js, src/ai/document-plan.js), simplifying reasonability of AI-related behavior.
 
 ## Architectural Weaknesses
 
-- High central coupling to src: topModules reports src as 'Critical shared infrastructure (imported by 62 modules)', indicating a single hotspot that many modules depend on.
-- No web pages or API routes: pagesDetected: 0 and apiRoutesDetected: 0 — there is no observable web UI or HTTP API surface in the scanned files.
-- Uncategorized 'Other' domain with 8 files: domains include 'Other' with fileCount: 8 (top module src), suggesting some modules are not categorized.
-- Minimal data layer footprint: Data Layer lists only 1 file (src/core/config-schema.js), indicating a small surface for persistent/data access components in the scanned set.
-- Minimal UI component surface: UI Components domain has only 1 file (src/analyzers/context-builder.js), reflecting a very limited component layer in the repository.
-- AI integration surface is small: AI & Machine Learning domain contains 1 file (src/ai/provider.js), showing the integration surface is concentrated in a single module.
+- High central coupling: a top-level 'src' module is described as 'Critical shared infrastructure (imported by 62 modules)', indicating a single shared area that many modules depend on, increasing coupling risk.
+- Tests tightly coupled to system: 'tests' is an orchestrator coordinating 61 modules (25 test files), suggesting test infrastructure is highly entangled with production modules.
+- No web-facing endpoints detected: pagesDetected = 0 and apiRoutesDetected = 0, i.e., there are no detected pages or API routes in the repository evidence.
+- Concentration of single-file responsibilities: AI provider (src/ai/provider.js), configuration schema (src/core/config-schema.js), and data/discovery publisher index (src/publishers/index.js) are each single-file domains, representing concentration and potential single points for related functionality.

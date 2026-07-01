@@ -7,20 +7,36 @@
 
 ## What This System Does
 
-RepoLens is a Node.js-based code analysis, documentation generation, and multi-channel publishing tool. Its modules perform static inspection and pattern detection (complexity, dependency graphs, drift, codeowners, JSDoc, GraphQL and flow inference), build contextual document plans, render analysis outputs and diffs, and publish artifacts to multiple targets (Confluence, GitHub Wiki, Notion, Markdown). The project exposes a CLI and core scan/diff engine, integrates an AI provider module for content generation, and maintains a large dedicated test suite. No web pages or API routes were detected in the repository.
+RepoLens appears to be a command-line driven repository analysis and documentation pipeline. It scans code (core modules include src/core/scan.js and src/core/diff.js), runs multiple static analyzers (examples: codeowners, complexity, dependency-graph, drift detection, flow and GraphQL analyzers), assembles contextual information, renders analysis outputs (render.js, renderAnalysis.js, renderDiff.js, renderMap.js), generates structured documentation (document-plan.js, generate-sections.js, docs generators), and publishes artifacts to multiple channels (Confluence, GitHub Wiki, Markdown, Notion). The codebase also includes a provider for model-based features (src/ai/provider.js) and a dedicated test suite.
 
 ## Who It Serves
 
-Engineering teams, repository maintainers, and documentation or knowledge teams that need automated code analysis, evidence-based documentation, and multi-format publishing. The structure also supports automation in CI/CD pipelines and teams using AI-assisted content generation.
+Engineering and documentation stakeholders: repository maintainers and developers who need automated analysis and drift detection; technical writers and documentation teams who require generated document sets and multi-channel publishing; release or delivery engineers who use publishing and delivery modules. The presence of a CLI, test orchestrator, and publisher modules indicates usage in developer workflows and CI/CD tasks.
 
 ## Core Capabilities
 
-1) Automated static analysis and detection: multiple analyzers identify code ownership, complexity, dependency structure, and drift. 2) Documentation generation: AI-assisted document planning and section generation plus document-set writers. 3) Rendering and multi-output publishing: renderer pipeline produces analysis, diffs, and maps and feeds publisher modules for Confluence, GitHub Wiki, Notion and Markdown. 4) Core scan/diff engine and CLI: command-line orchestration of scans and diffs. 5) Test infrastructure: a dedicated, orchestrating test suite (Vitest) that coordinates the codebase. 6) Shared utilities: logging, error handling, rate limiting and branch/doc caching to support consistent behavior across modules.
+- Repository scanning and diffing via core engine modules.  
+- Static analysis and pattern detection across multiple concern-specific analyzers.  
+- Context building and model-backed enrichment via a provider module.  
+- Rendering and packaging of analysis and diffs into consumable outputs.  
+- Documentation generation and section assembly.  
+- Multi-target publishing (Confluence, GitHub Wiki, Markdown, Notion) and delivery hooks (comment delivery).  
+- Dedicated test infrastructure (tests module coordinates a large portion of the codebase).
 
 ## Main System Areas
 
-Analysis & Detection: analyzers for codeowners, complexity, dependency graphs, domain and flow inference, drift detection. Documentation & AI: document planning, section generation, and an AI provider module. Rendering & Output: renderers for analysis, diffs and maps. Publishing & Delivery: publisher adapters (Confluence, GitHub Wiki, Notion, Markdown) and delivery/commenting utilities. Core Engine: scan and diff primitives and a config schema. Shared Utilities: common helpers (logger, errors, rate-limit, branch and doc cache). Testing & CLI: a prominent tests module and CLI prompt/command support. Supporting areas include configuration, search/indexing, analytics metrics, and a small UI component used by analyzers.
+- Analysis & Detection: analyzers for complexity, dependency graphs, drift, docs and code patterns.  
+- Core Engine: scanning and diffing foundations.  
+- Rendering & Output: formatting analysis, diffs, and maps for consumption.  
+- Documentation & Publishing: document planning, section generation, and multi-output publishers.  
+- Shared Utilities: logging, rate limiting, branch handling, error utilities used across the stack.  
+- Testing: a dedicated test suite and fixtures that orchestrate broad coverage.  
+- Machine-learning integration: a provider module for model-backed enrichment.  
+- CLI & Delivery: prompts/CLI pieces and delivery/comment integration.
 
 ## Operational and Architectural Risks
 
-1) Central coupling: a central 'src' module is imported by a large portion of the codebase (cited as critical shared infrastructure imported by 62 modules), creating a high-impact single area of change. 2) Test orchestration dependency: the tests module coordinates many modules (noted as orchestrator of 61 modules), implying the CI/test surface is broad and could slow iteration or mask integration brittleness. 3) Delivery surface gap: repository contains no detected pages or API routes, indicating consumers must rely on publisher outputs and CLI; this may limit immediate integration options. 4) Dependence on AI integration: an AI/provider module is present, so runtime behavior may depend on AI service availability and correctness.
+- High central coupling: a top-level shared module (src) is referenced as critical shared infrastructure and is imported by many modules (depRole indicates it is imported by 62 modules), creating a single point of coupling.  
+- Test orchestration centrality: the tests module is recorded as coordinating 61 modules, indicating heavy reliance on a centralized test infrastructure.  
+- No detected runtime HTTP surface: pagesDetected and apiRoutesDetected are both 0, confirming no web pages or API endpoints exist in this codebase (operational expectation should match this).  
+- Minimal declared toolchain: techStack lists Node.js, JavaScript and Vitest but shows empty frameworks and buildTools entries, indicating no explicit framework/build-tool declarations in the scanned metadata.

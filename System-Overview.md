@@ -7,47 +7,20 @@
 
 ## Repository Snapshot
 
-RepoLens is a Node.js/JavaScript CLI-style code analysis and publishing tool. Static scan shows 78 files and 47 detected modules, no web pages or API routes. Tests are prominent (25 test files, Vitest). Key repo roots include src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, and src/utils. Top modules show a test orchestrator (tests) and a critical shared src package imported by many modules.
+RepoLens — 78 files scanned, 47 modules detected. No web pages or API routes observed (pages: 0, apis: 0). Primary languages: Node.js / JavaScript. Test framework: Vitest. Repository roots include src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, src/utils. Top modules by presence: tests (25 files; labeled an orchestrator coordinating 61 modules) and src (8 files; labeled critical shared infrastructure imported by 62 modules).
 
 ## Main Architectural Layers
 
-- Core engine: lightweight kernel modules under src/core (diff and scan) that drive analysis and orchestration.
-- Analysis layer: multiple analyzers in src/analyzers (codeowners, complexity, dependency-graph, domain-inference, drift-detection, etc.) that implement static inspection and pattern detection.
-- AI/ML layer: a small AI provider and prompt/generation helpers in src/ai for intelligent features and documentation generation.
-- Rendering & output: renderer pipeline under src/renderers producing rendered analysis, diffs, and maps consumed by publishers.
-- Publishing & delivery: multi-output publishers in src/publishers (Confluence, GitHub Wiki, Markdown, Notion) and delivery components (src/delivery) for distribution.
-- Documentation & generation: modules to plan and generate document sets (src/ai/document-plan.js, src/ai/generate-sections.js, src/docs/*).
-- Shared utilities: common helpers under src/utils (logging, rate-limit, doc-cache, errors, metrics).
-- CLI & test harness: command/prompts and a dedicated test infrastructure (tests/ directory using Vitest).
-- Configuration & data: small config and schema modules under src/core for app settings and data shape.
+The codebase follows a layered CLI/engine architecture: Core Engine (scan, diff) implements foundational flows; Analysis & Detection contains multiple analyzer modules (codeowners, complexity, dependency-graph, domain inference, drift detection, etc.); AI layer holds provider and prompt helpers; Rendering & Output produces formatted artifacts (render, renderAnalysis, renderDiff, renderMap); Publishing & Delivery contains multi-target publishers (Confluence, GitHub Wiki, Markdown, Notion) and delivery helpers; Documentation generation sits adjacent to AI and renderers (document-plan, generate-sections, docs generators); Shared Utilities host cross-cutting helpers (branch, doc-cache, logger, rate-limit, metrics); Tests form a dedicated layer orchestrating behavior. A small CLI/commands surface (bin, prompts) sits on top.
 
 ## Dominant Domains
 
-- Testing — 1 module group, 25 files: dedicated test suites and fixtures; tests act as an orchestrator importing ~61 modules.
-- Analysis & Detection — 11 modules, 11 files: core static analyzers for complexity, dependencies, domain and flow inference, drift detection.
-- Shared Utilities — 10 modules, 10 files: reusable helpers (logger, errors, rate-limit, doc-cache, branch helpers).
-- Publishing & Delivery — 5 modules, 5 files: multi-target publishers (confluence, github-wiki, markdown, notion) and a publish entrypoint.
-- Documentation — 4 modules, 4 files: document planning and section generation plus docs writers.
-- Rendering & Output — 4 modules, 4 files: renderer pipeline for analysis, diffs, and maps.
-- Core Engine, AI, UI, Config, Data, Search & Analytics — each represented by single-file modules (scan/diff, provider, context-builder, config, config-schema, publishers index, metrics).
+Dominant domains observed: Testing (1 module group, 25 files) — largest single file cluster and orchestration point. Analysis & Detection (11 modules, 11 files) — concentrated analyzers for static inspection and inference. Shared Utilities (10 modules, 10 files) — common helpers imported widely. Publishing & Delivery and Rendering & Output (each 4–5 modules) — multi-output publishing and renderer pipeline. Documentation and AI are present as focused domains (document plan, section generation, provider, prompts). Several single-file domains cover config, delivery comments, search/publish index, and metrics.
 
 ## Main Technology Patterns
 
-- Core/kernel architecture: small core modules coordinate plugins and analyzers.
-- Renderer pipeline: dedicated renderers produce different output artifacts consumed by publishers.
-- Multi-output publishing: multiple publisher implementations (Confluence, GitHub Wiki, Markdown, Notion).
-- Analysis pipeline: chains of analyzers for static inspection and inference.
-- CLI tool architecture: command and prompt helpers with a test-first approach.
-- Shared utility layer: centralized helpers imported across the codebase.
-- AI integration: small AI/provider and prompt modules used for document generation.
-- Acyclic dependency graph: indicated clean layering and clear import boundaries.
+Detectable architectural patterns: Core/kernel architecture (clear core scan/diff), Renderer pipeline (separate renderers for analysis/diff/map), Multi-output publishing (multiple publisher modules), Analysis pipeline (multiple analyzers), CLI tool architecture, Shared utility layer, AI integration (ai/provider, prompts), Delivery pipeline, Dedicated test infrastructure (tests orchestrator), Acyclic dependency tendencies (clean layering noted).
 
 ## Key Observations
 
-- No web pages or API routes detected — repository is primarily a CLI/analysis library rather than a web app.
-- Tests are a major artifact (25 files) and appear to orchestrate much of the codebase (tests coordinate ~61 modules).
-- The 'src' area is central shared infrastructure and is imported by a large portion of modules (critical shared infrastructure).
-- Publishing supports multiple channels, pointing to a multi-output delivery focus rather than a single platform.
-- AI/documentation features are concentrated and limited to a few files, suggesting focused LLM integration for doc generation.
-- Several single-file domain modules imply a modular, file-per-responsibility style; overall module count (47) supports a small-to-medium codebase footprint.
-- Evidence shows deliberate layering and separation of concerns (core, analyzers, renderers, publishers, utils).
+Most business logic appears concentrated in analyzer modules (src/analyzers) and core engine (src/core). Rendering and publishing form the next major surface for output concerns. The tests directory is extensive and acts as an orchestrator, indicating strong test investment. Shared utils and the top-level src act as critical infrastructure imported broadly. There are no web routes or front-end pages in this snapshot; the repo is oriented to CLI/engine processing and multi-target content publishing. Specific runtime/config modules are minimal (single-file config & schema), suggesting configuration is lightweight. AI-related files are present but limited to provider and prompt helpers rather than broad model orchestration.

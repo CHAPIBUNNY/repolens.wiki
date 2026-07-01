@@ -7,12 +7,12 @@
 
 ## cli Command Flow
 
-A user invokes the command-line entry point (src/cli). The CLI imports a set of modules (20 total) and relies on shared infrastructure for logging plus a secrets helper. The flow ends when the CLI completes its work and returns output or an exit code.
+A command-line invocation starts in the CLI entry point and pulls in shared infrastructure before accessing secret configuration.
 
 ## robustness.test Request Flow
 
-A test run originating from tests/robustness.test exercises robustness behaviors. The test imports multiple helpers (10 modules) and depends on telemetry to record metrics and on the secrets helper when needed. The test runner evaluates outcomes and reports pass/fail.
+A robustness test run pulls in lightweight telemetry hooks and secret configuration before executing assertions.
 
 ## extended-analysis.test Request Flow
 
-A focused test (tests/extended-analysis.test) triggers rendering of analysis output. The test imports a small set of helpers (5 modules) and calls the renderAnalysis renderer to produce formatted analysis output. The renderer is a leaf with no downstream dependencies.
+An analysis-focused test runs and directly exercises the renderer that produces human-readable analysis output.
