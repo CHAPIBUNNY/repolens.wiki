@@ -7,36 +7,58 @@
 
 ## Start Here
 
-Clone the repository and open the src/ and tests/ folders first. The codebase is Node.js/JavaScript and uses Vitest for tests. Primary entry points and engine pieces to inspect immediately are src/core/scan.js and src/core/diff.js (listed as Core Engine files). Next, run the test suite (tests/ contains 25 files and is the orchestration point for the system). Use the tests to explore real usage and integration paths because tests coordinate many modules (the analysis shows tests orchestrate 61 modules). Look at src/core/config.js and src/core/config-schema.js for configuration and environment defaults used across the app. Finally, search repoRoots (src/core, src/analyzers, src/ai, src/docs, src/publishers, src/renderers, src/delivery, src/utils) to orient on major areas of functionality.
+Developer Onboarding
+
+Start here
+
+- Local setup: repository uses Node.js and JavaScript. Tests run with Vitest (test framework detected). Begin by running the test suite in the tests/ folder to validate the environment.
+- Read first: src/core/scan.js and src/core/diff.js. These are the Core Engine entry points for scanning and diffs and reveal how analyzers and downstream steps are invoked.
+- Confirm configuration: src/core/config.js and src/core/config-schema.js hold runtime configuration and schema for inputs; review before changing behavior or adding new CLI flags.
+- Run tests and sample commands: the tests folder contains 25 files and is identified as the dedicated test infrastructure. Use it to understand expected behaviours and fixtures.
 
 ## Main Folders
 
-Key folders to inspect and what they contain: 
-- src/analyzers: Analysis & Detection modules. Notable files include src/analyzers/codeowners.js, complexity-analyzer.js, dependency-graph.js, domain-inference.js, drift-detector.js and others. There are 11 analyzer modules/files. 
-- src/ai: AI-related integrations. Contains src/ai/provider.js and src/ai/prompts.js plus documentation-related AI helpers like src/ai/document-plan.js and src/ai/generate-sections.js. 
-- src/renderers: Rendering & Output pipeline with render.js, renderAnalysis.js, renderDiff.js, renderMap.js (4 files). 
-- src/publishers: Multi-output publishing (5 files) including publishers/confluence.js, github-wiki.js, markdown.js, notion.js and a central publishers/publish.js. 
-- src/core: Core engine and configuration (scan.js, diff.js, config.js, config-schema.js). 
-- src/delivery: Delivery pieces such as src/delivery/comment.js. 
-- src/docs: Documentation generation helpers (generate-doc-set.js, write-doc-set.js). 
-- src/utils: Shared utilities including branch.js, doc-cache.js, errors.js, logger.js, rate-limit.js and metrics.js. 
-- tests: Dedicated test infrastructure; 25 test files that reveal integration patterns and expected behaviors. 
-Also note a top-level src/ (8 files) that acts as critical shared infrastructure (imported by 62 modules).
+Main folders
+
+- src/core: Core engine modules (scan.js, diff.js, config.js, config-schema.js). Critical for application flows.
+- src/analyzers: 11 analyzer modules (e.g., codeowners.js, complexity-analyzer.js, dependency-graph.js, domain-inference.js, drift-detector.js). This is the Analysis & Detection layer.
+- src/utils: Common utilities (branch.js, doc-cache.js, errors.js, logger.js, rate-limit.js). Shared Utilities domain with 10 modules.
+- src/renderers: Rendering and output (render.js, renderAnalysis.js, renderDiff.js, renderMap.js). Implements the renderer pipeline.
+- src/publishers: 5 publisher modules (confluence.js, github-wiki.js, markdown.js, notion.js, publish.js). Responsible for multi-target publishing.
+- src/docs and src/ai: Documentation generation modules (document-plan.js, generate-sections.js, docs generators) and provider integration (src/ai/provider.js).
+- src/delivery: Delivery endpoints such as src/delivery/comment.js used for content delivery actions.
+- tests: Dedicated test suite (25 files) which acts as an orchestrator for many modules.
+- bin: CLI entry points and prompts (src/ai/prompts.js is present in CLI & Commands domain).
 
 ## Core Product Flows
 
-High-level product flows, derived from repository structure and key modules: 
-1) Scan & analyze: The scan/diff core (src/core/scan.js and src/core/diff.js) drive collection of repository data. Scanned data is fed to analyzer modules in src/analyzers (complexity, dependency-graph, domain-inference, drift-detector, codeowners, etc.). This is the Analysis pipeline pattern in the project. 
-2) Build context & render: Analyzer outputs are used to build context (src/analyzers/context-builder.js) and then passed to the renderer pipeline (src/renderers/*) to produce different output formats (analysis views, diffs, maps). 
-3) Documentation & AI augmentation: Documentation generation components (src/docs/* and src/ai/document-plan.js, src/ai/generate-sections.js) use AI provider code (src/ai/provider.js and prompts.js) to produce or structure content. 
-4) Publish & deliver: Rendered outputs are delivered via the publishers (src/publishers/*) for multiple targets (Confluence, GitHub Wiki, Markdown, Notion) and delivery channels such as src/delivery/comment.js. 
-These flows are reflected by repository patterns: Analysis pipeline, Renderer pipeline, Multi-output publishing, AI integration and Delivery pipeline.
+Core product flows
+
+Analysis pipeline
+- scan flow: src/core/scan.js coordinates scanning of a repository and delegates to analyzers in src/analyzers. The analyzers group contains 11 modules that implement different static inspections and detections.
+- Analyzers: files such as src/analyzers/dependency-graph.js, complexity-analyzer.js and drift-detector.js perform focused analyses; results are consumed by renderers and publishers.
+
+Renderer pipeline
+- Rendering: src/renderers/render.js and its companions (renderAnalysis.js, renderDiff.js, renderMap.js) take analysis outputs and produce formatted content for publishing or local output.
+
+Publishing & delivery
+- Publishers: src/publishers/publish.js orchestrates multi-output publishing via provider modules (confluence.js, github-wiki.js, markdown.js, notion.js). Delivery hooks (src/delivery/comment.js) handle distribution actions like posting comments.
+
+CLI and orchestration
+- CLI artifacts live in bin and some prompt logic in src/ai/prompts.js. Tests act as a large orchestrator that validates flows across ~61 coordinated modules (tests is listed as orchestrator).
 
 ## Known Complexity Hotspots
 
-Concrete hotspots indicated by repository metrics and top-module roles: 
-- tests/ (25 files): Tests function as the orchestration layer and coordinate 61 modules. Changes here can affect large parts of the system; use tests to understand integration points before refactoring. 
-- src/ (shared infrastructure, 8 files): Labeled as critical shared infrastructure and imported by 62 modules. This area is high-impact; modifications can cascade widely. 
-- src/analyzers (11 modules, 11 files): The analysis & detection domain contains many focused analyzers (codeowners, complexity-analyzer, dependency-graph, domain-inference, drift-detector, flow-inference, graphql-analyzer, jsdoc-analyzer). Because analyzers feed downstream pipelines, they are central to behavior and require careful changes. 
-- src/publishers (5 files) and src/renderers (4 files): These implement multi-output publishing and the renderer pipeline. Bugs or API changes here affect every output target. 
-These hotspots are called out because the repository analysis shows high import/coordination counts and grouped module counts; they are the best places to exercise caution when making cross-cutting changes.
+Known complexity hotspots
+
+- tests/ (25 files; orchestrator): The tests folder contains 25 files and is explicitly identified as an orchestrator coordinating 61 modules. Expect complex fixtures and end-to-end coverage paths here.
+
+- src (critical shared infrastructure; imported widely): The src root (8 files) is called out as critical shared infrastructure and is imported by 62 modules. Changes here can have wide-reaching effects and require careful CI coverage.
+
+- src/analyzers (11 modules): The Analysis & Detection domain contains 11 separate analyzer modules. Multiple small analyzers increase integration surface area; understand each analyzer's inputs/outputs before modifying pipeline behavior.
+
+- src/utils (10 modules): Ten common utility modules provide logging, error handling, caching, branch helpers and rate limiting. These are used across the codebase and are a common change area where regressions propagate.
+
+- src/publishers (5 modules): The multi-target publishing implementation spans five files. Because it implements multiple output targets, changes here affect distribution to several external destinations.
+
+Note: there are no web pages or API routes defined (pages: [], apis: []), so complexity is concentrated in the analysis, rendering, publishing, and test infrastructure rather than server routes.

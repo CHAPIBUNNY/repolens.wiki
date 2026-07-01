@@ -7,6 +7,18 @@
 
 ## cli Command Flow
 
+Execution begins at the CLI entry point (src/cli). The module imports shared infrastructure and leaf utilities so that a command invocation pulls in logging facilities and secret management before completing its work. The chain is shallow: cli depends directly on a shared logger and a secrets module.
+
+**Critical dependencies:** Depends on src/utils/logger (shared infra used by 37 files) and src/utils/secrets. src/cli itself imports 20 modules; logger is a critical shared dependency.
+
 ## robustness.test Request Flow
 
+The robustness test entry point (tests/robustness.test) triggers an import chain that brings in telemetry infrastructure and secret handling. The test module orchestrates dependencies (imports 10 modules) and relies on telemetry for instrumentation and on secrets for sensitive values; secrets is a leaf dependency.
+
+**Critical dependencies:** Depends on src/utils/telemetry (shared infra used by 5 files) and src/utils/secrets. Marked critical.
+
 ## extended-analysis.test Request Flow
+
+The extended-analysis test entry point (tests/extended-analysis.test) imports a renderer used to produce analysis output. This is a short, acyclic chain: the test imports a single renderer (renderAnalysis), which is a leaf module with no further dependencies.
+
+**Critical dependencies:** Depends on src/renderers/renderAnalysis. Entry imports 5 modules; renderAnalysis is a leaf. Marked critical.

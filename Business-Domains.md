@@ -5,412 +5,250 @@
 ---
 # Business Domains
 
-## Overview
+## Domain: Testing
 
-RepoLens is organized into **16 functional domains**, each representing a distinct area of business capability. This document maps the technical structure to business-oriented functional areas.
+Test suites, fixtures, and testing utilities that validate the system, exercise features, and prevent regressions. The tests act as an orchestrator for the repository and are the primary safety net for releases (tests coordinate a large portion of the codebase).
 
-**Quick Reference:**
+Main modules:
+- tests
 
-| Domain | Modules | Files | Primary Capability |
-|--------|---------|-------|-------------------|
-| Testing | 1 | 25 | Quality assurance and testing |
-| Analysis & Detection | 11 | 11 | Supporting business operations |
-| Shared Utilities | 10 | 10 | Cross-cutting utility functions |
-| Other | 1 | 8 | Supporting business operations |
-| Publishing & Delivery | 5 | 5 | Content distribution and deployment |
-| Documentation | 4 | 4 | Supporting business operations |
-| Rendering & Output | 4 | 4 | Output generation and templating |
-| CLI & Commands | 2 | 2 | Supporting business operations |
-| Core Engine | 2 | 2 | Supporting business operations |
-| AI & Machine Learning | 1 | 1 | AI/ML capabilities and inference |
-| UI Components | 1 | 1 | Reusable visual interface elements |
-| Data Layer | 1 | 1 | Data persistence and modeling |
-| Configuration | 1 | 1 | Application configuration |
-| Delivery | 1 | 1 | Supporting business operations |
-| Search & Discovery | 1 | 1 | Search and content discovery |
-| Analytics & Reporting | 1 | 1 | Data analysis and business intelligence |
+User-visible functionality:
+End users do not interact directly with this domain; its output is higher confidence releases and reliable behavior through automated test runs.
 
----
+Dependencies:
+- All other domains (tests are described as an orchestrator coordinating 61 modules).
 
-## 1. Testing
+## Domain: Analysis & Detection
 
-### Business Capability
+Performs static inspection, code-pattern detection, and inference to identify ownership, complexity, dependencies, domain boundaries, and drift within the codebase. This domain aggregates multiple analyzers to produce actionable findings.
 
-Test suites, fixtures, and testing utilities
+Main modules:
+- src/analyzers/codeowners.js
+- src/analyzers/complexity-analyzer.js
+- src/analyzers/dependency-graph.js
+- src/analyzers/domain-inference.js
+- src/analyzers/drift-detector.js
 
-This is a **significant domain** with 1 module and 25 source files.
+User-visible functionality:
+Produces analysis outputs such as ownership hints, complexity metrics, dependency maps, inferred domains, and drift reports that inform maintenance and prioritization.
 
-### Key Modules
+Dependencies:
+- Shared Utilities (common helpers under src/utils)
+- Core Engine (scan/diff capabilities in src/core)
+- AI & Machine Learning (presence of domain-inference alongside src/ai suggests AI-assisted inference)
 
-| Module | Purpose |
-|--------|----------|
-| `tests` | Test infrastructure |
+## Domain: Shared Utilities
 
-### Business Impact
+Common helper functions and infrastructural utilities used across the codebase. These modules provide logging, error handling, caching, branching logic, and rate limiting that other domains reuse.
 
-- **Change Frequency Impact:** Medium — Changes here affect 25 files
-- **Domain Complexity:** Simple
+Main modules:
+- src/utils/branch.js
+- src/utils/doc-cache.js
+- src/utils/errors.js
+- src/utils/logger.js
+- src/utils/rate-limit.js
 
----
+User-visible functionality:
+No direct user features; enables consistent behavior, observability, and resilience for user-facing features across the product.
 
-## 2. Analysis & Detection
+Dependencies:
+- No specific domain dependencies listed; consumed widely across the repository (src is noted as critical shared infrastructure imported by many modules).
 
-### Business Capability
+## Domain: Other
 
-Code analysis, pattern detection, and static inspection
+An uncategorized root or catch-all module area representing critical shared infrastructure. This area contains top-level supporting code referenced broadly across the project.
 
-This is a **focused domain** with 11 modules and 11 source files.
+Main modules:
+- src
 
-### Key Modules
+User-visible functionality:
+None directly; provides foundational code and exports that other domains import to deliver user-facing features.
 
-| Module | Purpose |
-|--------|----------|
-| `src/analyzers/codeowners.js` | Code analysis and inference |
-| `src/analyzers/complexity-analyzer.js` | Code analysis and inference |
-| `src/analyzers/dependency-graph.js` | Code analysis and inference |
-| `src/analyzers/domain-inference.js` | Code analysis and inference |
-| `src/analyzers/drift-detector.js` | Code analysis and inference |
+Dependencies:
+- No explicit downstream dependencies detected; treated as foundational infrastructure imported by many domains.
 
-### Business Impact
+## Domain: Publishing & Delivery
 
-- **Change Frequency Impact:** Low — Changes here affect 11 files
-- **Domain Complexity:** Complex (multiple modules)
+Handles converting internal content into external artifacts and distributing them to target platforms (confluence, GitHub wiki, Markdown, Notion) via publisher modules and a central publisher orchestration module.
 
----
+Main modules:
+- src/publishers/confluence.js
+- src/publishers/github-wiki.js
+- src/publishers/markdown.js
+- src/publishers/notion.js
+- src/publishers/publish.js
 
-## 3. Shared Utilities
+User-visible functionality:
+Enables generating and publishing documentation or artifacts to external platforms so stakeholders can consume generated content in familiar channels.
 
-### Business Capability
+Dependencies:
+- Rendering & Output (rendered content formats)
+- Shared Utilities (helpers and logging)
+- Documentation (content generation inputs)
+- Delivery (distribution channels, e.g., comments)
 
-Common utilities and helper functions
+## Domain: Documentation
 
-This is a **focused domain** with 10 modules and 10 source files.
+Generates, structures, and writes documentation sets using content planning and section generation utilities. It bridges content plans into concrete document artifacts.
 
-### Key Modules
+Main modules:
+- src/ai/document-plan.js
+- src/ai/generate-sections.js
+- src/docs/generate-doc-set.js
+- src/docs/write-doc-set.js
 
-| Module | Purpose |
-|--------|----------|
-| `src/utils/branch.js` | Utility and helper functions |
-| `src/utils/doc-cache.js` | Utility and helper functions |
-| `src/utils/errors.js` | Utility and helper functions |
-| `src/utils/logger.js` | Utility and helper functions |
-| `src/utils/rate-limit.js` | Utility and helper functions |
+User-visible functionality:
+Produces organized documentation sets that can be rendered or published, improving discoverability and onboarding for stakeholders.
 
-### Business Impact
+Dependencies:
+- AI & Machine Learning (AI-driven planning and section generation)
+- Rendering & Output (final formatting)
+- Shared Utilities (caching, logging)
 
-- **Change Frequency Impact:** Low — Changes here affect 10 files
-- **Domain Complexity:** Complex (multiple modules)
+## Domain: Rendering & Output
 
----
+Transforms analyzed or authored content into rendered outputs and multiple output forms (analysis views, diffs, maps). Acts as the formatting pipeline before publishing.
 
-## 4. Other
+Main modules:
+- src/renderers/render.js
+- src/renderers/renderAnalysis.js
+- src/renderers/renderDiff.js
+- src/renderers/renderMap.js
 
-### Business Capability
+User-visible functionality:
+Generates human-readable artifacts such as analysis reports, diffs, and maps that stakeholders review or export.
 
-Uncategorized module
+Dependencies:
+- Shared Utilities (formatting helpers, logger)
+- Documentation (content to render)
+- Core Engine (diff/scan results)
 
-This is a **focused domain** with 1 module and 8 source files.
+## Domain: CLI & Commands
 
-### Key Modules
+Command-line interface and related prompt utilities that provide terminal access to the system’s capabilities and orchestrate workflows from the shell.
 
-| Module | Purpose |
-|--------|----------|
-| `src` | Core application module |
+Main modules:
+- src/ai/prompts.js
+- bin
 
-### Business Impact
+User-visible functionality:
+Enables operators and integrators to run scans, trigger analyses, generate docs, and publish artifacts from the command line.
 
-- **Change Frequency Impact:** Low — Changes here affect 8 files
-- **Domain Complexity:** Simple
+Dependencies:
+- AI & Machine Learning (prompts and provider integration)
+- Shared Utilities (common CLI helpers)
+- Core Engine (scan/diff operations)
 
----
+## Domain: Core Engine
 
-## 5. Publishing & Delivery
+Foundational business logic for scanning and computing differences; this kernel contains the core processes that other domains build upon.
 
-### Business Capability
+Main modules:
+- src/core/diff.js
+- src/core/scan.js
 
-Content and artifact publishing, deployment, and distribution
+User-visible functionality:
+Drives the core capabilities that produce analysis inputs (scans and diffs) used to create reports, documentation, and publishable artifacts.
 
-This is a **focused domain** with 5 modules and 5 source files.
+Dependencies:
+- Configuration (src/core/config.js for runtime settings)
+- Shared Utilities (common helpers)
+- Data Layer (config-schema in src/core for data shapes)
 
-### Key Modules
+## Domain: AI & Machine Learning
 
-| Module | Purpose |
-|--------|----------|
-| `src/publishers/confluence.js` | Publishing and output delivery |
-| `src/publishers/github-wiki.js` | Publishing and output delivery |
-| `src/publishers/markdown.js` | Publishing and output delivery |
-| `src/publishers/notion.js` | Publishing and output delivery |
-| `src/publishers/publish.js` | Publishing and output delivery |
+Encapsulates AI provider integration and intelligent features used across documentation and analysis flows. This domain centralizes access to LLM or AI providers.
 
-### Business Impact
+Main modules:
+- src/ai/provider.js
 
-- **Change Frequency Impact:** Low — Changes here affect 5 files
-- **Domain Complexity:** Moderate
+User-visible functionality:
+Enables AI-assisted features such as automated document planning, section generation, and domain inference that enhance output quality and speed.
 
----
+Dependencies:
+- Shared Utilities (provider helpers, logging)
+- Documentation and Analysis & Detection (consume AI outputs via ai modules)
 
-## 6. Documentation
+## Domain: UI Components
 
-### Business Capability
+Contains reusable components that support user interfaces or context assembly for analyzers. These parts provide composable logic used in presentation or analysis contexts.
 
-Documentation generation and management
+Main modules:
+- src/analyzers/context-builder.js
 
-This is a **focused domain** with 4 modules and 4 source files.
+User-visible functionality:
+Indirect: helps create contextual views or components that appear in generated reports or analysis outputs.
 
-### Key Modules
+Dependencies:
+- Analysis & Detection (co-located with analyzers)
+- Shared Utilities (supporting helpers)
 
-| Module | Purpose |
-|--------|----------|
-| `src/ai/document-plan.js` | Core application module |
-| `src/ai/generate-sections.js` | Core application module |
-| `src/docs/generate-doc-set.js` | Core application module |
-| `src/docs/write-doc-set.js` | Core application module |
+## Domain: Data Layer
 
-### Business Impact
+Defines data models and persistence-related schemas used by core processes. It captures the structural contracts required for configuration and processing.
 
-- **Change Frequency Impact:** Low — Changes here affect 4 files
-- **Domain Complexity:** Moderate
+Main modules:
+- src/core/config-schema.js
 
----
+User-visible functionality:
+Invisible directly; ensures configuration and processed data conform to expected shapes so outputs are reliable.
 
-## 7. Rendering & Output
+Dependencies:
+- Configuration (config schema complements runtime config)
+- Shared Utilities (validation and helpers)
 
-### Business Capability
+## Domain: Configuration
 
-Content rendering, formatting, and output generation
+Manages application configuration, environment settings, and runtime options that influence scanning, rendering, and publishing behaviors.
 
-This is a **focused domain** with 4 modules and 4 source files.
+Main modules:
+- src/core/config.js
 
-### Key Modules
+User-visible functionality:
+Indirect: configuration controls system behavior such as publish targets, analysis scope, and runtime options that affect user-facing outputs.
 
-| Module | Purpose |
-|--------|----------|
-| `src/renderers/render.js` | Rendering and template logic |
-| `src/renderers/renderAnalysis.js` | Rendering and template logic |
-| `src/renderers/renderDiff.js` | Rendering and template logic |
-| `src/renderers/renderMap.js` | Rendering and template logic |
+Dependencies:
+- Shared Utilities (config helpers)
+- Core Engine (configuration consumed by scan/diff)
 
-### Business Impact
+## Domain: Delivery
 
-- **Change Frequency Impact:** Low — Changes here affect 4 files
-- **Domain Complexity:** Moderate
+Implements delivery mechanics and distribution channels used to surface content (for example, comments or notifications tied to artifacts).
 
----
+Main modules:
+- src/delivery/comment.js
 
-## 8. CLI & Commands
+User-visible functionality:
+Delivers contextual outputs (such as comments or notifications) that appear in external systems connected to the publishing pipeline.
 
-### Business Capability
+Dependencies:
+- Publishing & Delivery (publishing modules likely use delivery channels)
+- Shared Utilities (delivery helpers)
 
-Command-line interface and terminal commands
+## Domain: Search & Discovery
 
-This is a **focused domain** with 2 modules and 2 source files.
+Provides indexing or publisher entry points that enable locating, filtering, or exposing published content. Acts as an access layer for discoverability.
 
-### Key Modules
+Main modules:
+- src/publishers/index.js
 
-| Module | Purpose |
-|--------|----------|
-| `src/ai/prompts.js` | Core application module |
-| `bin` | Core application module |
+User-visible functionality:
+Makes generated content discoverable and selectable through publisher/indexing mechanisms so stakeholders can find relevant artifacts.
 
-### Business Impact
+Dependencies:
+- Publishing & Delivery (publishing mechanisms)
+- Shared Utilities (indexing and helper functions)
 
-- **Change Frequency Impact:** Low — Changes here affect 2 files
-- **Domain Complexity:** Simple
+## Domain: Analytics & Reporting
 
----
+Collects metrics and exposes reporting utilities used to measure behavior, performance, and usage across the system.
 
-## 9. Core Engine
+Main modules:
+- src/utils/metrics.js
 
-### Business Capability
+User-visible functionality:
+Feeds dashboards and reports that quantify analysis results, publication activity, and operational metrics for decision-making.
 
-Core business logic and foundational modules
-
-This is a **focused domain** with 2 modules and 2 source files.
-
-### Key Modules
-
-| Module | Purpose |
-|--------|----------|
-| `src/core/diff.js` | Core application module |
-| `src/core/scan.js` | File and repository scanning |
-
-### Business Impact
-
-- **Change Frequency Impact:** Low — Changes here affect 2 files
-- **Domain Complexity:** Simple
-
----
-
-## 10. AI & Machine Learning
-
-### Business Capability
-
-AI/ML integration, LLM providers, and intelligent features
-
-This is a **focused domain** with 1 module and 1 source file.
-
-### Key Modules
-
-| Module | Purpose |
-|--------|----------|
-| `src/ai/provider.js` | Core application module |
-
-### Business Impact
-
-- **Change Frequency Impact:** Low — Changes here affect 1 file
-- **Domain Complexity:** Simple
-
----
-
-## 11. UI Components
-
-### Business Capability
-
-Reusable user interface components
-
-This is a **focused domain** with 1 module and 1 source file.
-
-### Key Modules
-
-| Module | Purpose |
-|--------|----------|
-| `src/analyzers/context-builder.js` | User interface components |
-
-### Business Impact
-
-- **Change Frequency Impact:** Low — Changes here affect 1 file
-- **Domain Complexity:** Simple
-
----
-
-## 12. Data Layer
-
-### Business Capability
-
-Database access, models, and data persistence
-
-This is a **focused domain** with 1 module and 1 source file.
-
-### Key Modules
-
-| Module | Purpose |
-|--------|----------|
-| `src/core/config-schema.js` | Data models and schemas |
-
-### Business Impact
-
-- **Change Frequency Impact:** Low — Changes here affect 1 file
-- **Domain Complexity:** Simple
-
----
-
-## 13. Configuration
-
-### Business Capability
-
-Application configuration and environment settings
-
-This is a **focused domain** with 1 module and 1 source file.
-
-### Key Modules
-
-| Module | Purpose |
-|--------|----------|
-| `src/core/config.js` | Configuration management |
-
-### Business Impact
-
-- **Change Frequency Impact:** Low — Changes here affect 1 file
-- **Domain Complexity:** Simple
-
----
-
-## 14. Delivery
-
-### Business Capability
-
-Content delivery and distribution channels
-
-This is a **focused domain** with 1 module and 1 source file.
-
-### Key Modules
-
-| Module | Purpose |
-|--------|----------|
-| `src/delivery/comment.js` | Core application module |
-
-### Business Impact
-
-- **Change Frequency Impact:** Low — Changes here affect 1 file
-- **Domain Complexity:** Simple
-
----
-
-## 15. Search & Discovery
-
-### Business Capability
-
-Search functionality, filtering, and content discovery
-
-This is a **focused domain** with 1 module and 1 source file.
-
-### Key Modules
-
-| Module | Purpose |
-|--------|----------|
-| `src/publishers/index.js` | Publishing and output delivery |
-
-### Business Impact
-
-- **Change Frequency Impact:** Low — Changes here affect 1 file
-- **Domain Complexity:** Simple
-
----
-
-## 16. Analytics & Reporting
-
-### Business Capability
-
-Data visualization, reporting, and analytics dashboards
-
-This is a **focused domain** with 1 module and 1 source file.
-
-### Key Modules
-
-| Module | Purpose |
-|--------|----------|
-| `src/utils/metrics.js` | Utility and helper functions |
-
-### Business Impact
-
-- **Change Frequency Impact:** Low — Changes here affect 1 file
-- **Domain Complexity:** Simple
-
----
-
-## Cross-Domain Dependencies
-
-The following modules serve as **shared infrastructure** across multiple domains:
-
-| Module | Consumers | Role |
-|--------|-----------|------|
-| `src/utils/logger` | 37 modules | Utility and helper functions |
-
-### Cross-Domain Integration Points
-
-These modules facilitate communication and data sharing between domains:
-
-- **`src/utils/logger`** serves as a central integration point, imported by 37 different modules. Changes to this module have wide-ranging impact and should be carefully coordinated.
-
-## Domain Health Summary
-
-| Metric | Value | Assessment |
-|--------|-------|------------|
-| Total Domains | 16 | Consider consolidating related domains |
-| Avg Files/Domain | 5 | Appropriate size |
-| Largest Domain | Testing (25 files) | Reasonable |
-| Domain Concentration | 32% in largest | ✅ Well distributed |
-
----
-
-*Domain mapping is based on directory naming conventions and code organization patterns. Enable AI enhancement with `GITHUB_TOKEN` for business-language descriptions, stakeholder impact analysis, strategic recommendations, and cross-domain relationship narratives.*
+Dependencies:
+- Shared Utilities (metrics implemented as a utility)
+- Rendering & Output or Documentation (metric outputs are surfaced via reports)
