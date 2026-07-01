@@ -7,12 +7,6 @@
 
 ## cli Command Flow
 
-A user invokes the command-line interface (src/cli). The CLI bootstraps by importing its declared modules, routes logging through the shared logger utility, and reads secrets when needed to perform authenticated operations or configuration lookups. The flow is short and linear: entry point → shared infra → secrets store. The CLI imports ~20 modules and relies on logger for cross-cutting concerns and secrets for sensitive configuration.
-
 ## robustness.test Request Flow
 
-Running the robustness test (tests/robustness.test) triggers an import chain that exercises shared telemetry and may read secrets. The test file orchestrates test scenarios (imports ~10 modules), forwards metrics via the telemetry utility, and accesses secrets where necessary for test fixtures or external integrations.
-
 ## extended-analysis.test Request Flow
-
-Executing the extended analysis test (tests/extended-analysis.test) runs a focused import chain that culminates in the renderAnalysis renderer. The test orchestrates analysis scenarios (imports ~5 modules) and invokes renderAnalysis to produce or validate rendered analysis output. renderAnalysis is a terminal module with no further dependencies.
