@@ -7,22 +7,26 @@
 
 ## Domain: Testing
 
-Business explanation
-This domain contains test suites, fixtures, and test utilities that validate the repository's behavior and integration points. The test code appears to coordinate and verify most of the codebase.
+Test suites, fixtures, and testing utilities that validate and orchestrate repository behavior. The repository contains a dedicated test infrastructure; the top module "tests" is noted as an orchestrator coordinating 61 modules, and Vitest is the recorded test framework.
 
 Main modules:
 - tests
 
 User-visible functionality:
-Runs automated checks that ensure features work as expected, guard regressions, and exercise pipelines across the project.
+End-to-end and unit test coverage validating scanning, analysis, rendering and publishing flows; test harnesses that exercise core features and guard regressions.
 
 Dependencies:
-- All other domains (tests are marked as an orchestrator coordinating 61 modules)
+- Core Engine
+- Analysis & Detection
+- Rendering & Output
+- Publishing & Delivery
+- Shared Utilities
+
+---
 
 ## Domain: Analysis & Detection
 
-Business explanation
-Provides static inspection and pattern detection to evaluate code health and structure. It includes analyzers that measure complexity, map dependencies, detect drift, and infer domain boundaries.
+Code analysis, pattern detection, and static inspection responsible for extracting structural and quality signals from the codebase. Evidence: analyzers include codeowners.js, complexity-analyzer.js, dependency-graph.js, domain-inference.js, drift-detector.js and other analyzer files under src/analyzers.
 
 Main modules:
 - src/analyzers/codeowners.js
@@ -32,19 +36,18 @@ Main modules:
 - src/analyzers/drift-detector.js
 
 User-visible functionality:
-Generates analysis outputs such as complexity metrics, dependency graphs, drift reports, and inferred domain maps for stakeholders reviewing code quality.
+Produce analysis outputs such as ownership hints, complexity metrics, dependency graphs, inferred domains, and drift detection reports used to inform documentation or publishing.
 
 Dependencies:
-- Shared Utilities (src/utils)
-- Core Engine (src/core)
-- Configuration (src/core/config.js)
-- AI & Machine Learning (src/ai/provider.js) — supported by domain-inference
-- Other (src) as shared infrastructure
+- Shared Utilities
+- Core Engine
+- Data Layer
+
+---
 
 ## Domain: Shared Utilities
 
-Business explanation
-Houses common helpers and infrastructural helpers used across modules: logging, error handling, branch utilities, caching, and rate limiting.
+Common utilities and helper functions used across modules. The repository lists multiple utilities (branch.js, doc-cache.js, errors.js, logger.js, rate-limit.js) under src/utils and marks "src" as critical shared infrastructure imported by many modules.
 
 Main modules:
 - src/utils/branch.js
@@ -54,32 +57,31 @@ Main modules:
 - src/utils/rate-limit.js
 
 User-visible functionality:
-Provides reliable logging, error messages, caching and rate controls that improve reliability and observability of user-facing features indirectly.
+Stable primitives for logging, error handling, caching, rate limiting and branch handling that enable consistent behavior across scans, analysis, rendering, and publishing.
 
 Dependencies:
-- Configuration (for environment-driven behavior)
-- Other (src) — this layer is part of critical shared infrastructure imported across the repo
+- Configuration
+
+---
 
 ## Domain: Other
 
-Business explanation
-Contains uncategorized or top-level shared code for cross-cutting concerns; described as critical shared infrastructure imported widely.
+A small uncategorized area represented by the repository root "src" containing miscellaneous or cross-cutting code. The top "src" module is identified as critical shared infrastructure (imported by 62 modules).
 
 Main modules:
 - src
 
 User-visible functionality:
-Acts behind the scenes to enable many features; not directly user-facing but necessary for the system to operate.
+No direct user-facing features; acts as a container for cross-cutting code and shared entry points relied upon by other domains.
 
 Dependencies:
 - Shared Utilities
-- Core Engine
-- All domains that import src (marked as imported by 62 modules)
+
+---
 
 ## Domain: Publishing & Delivery
 
-Business explanation
-Manages publishing content and artifacts to multiple destinations (Confluence, GitHub Wiki, Notion, Markdown output) and orchestrates distribution workflows.
+Content and artifact publishing, deployment and distribution components. Evidence: multiple publisher modules under src/publishers (confluence.js, github-wiki.js, markdown.js, notion.js, publish.js).
 
 Main modules:
 - src/publishers/confluence.js
@@ -89,18 +91,19 @@ Main modules:
 - src/publishers/publish.js
 
 User-visible functionality:
-Publishes generated documentation or analysis outputs to various platforms and formats for consumers and teams.
+Deliver generated documentation and analysis outputs to third‑party targets (Confluence, GitHub Wiki, Notion, Markdown destinations) and perform publication orchestration.
 
 Dependencies:
-- Rendering & Output (uses rendered content)
+- Rendering & Output
+- Documentation
+- Delivery
 - Shared Utilities
-- Delivery (for channel-specific actions)
-- Documentation (consumes generated docs)
+
+---
 
 ## Domain: Documentation
 
-Business explanation
-Focuses on generating and managing documentation artifacts and plans, including section generation and document set assembly.
+Generation and management of documentation artifacts, leveraging AI-guided planning and section generation. Evidence: src/ai/document-plan.js, src/ai/generate-sections.js, src/docs/generate-doc-set.js, src/docs/write-doc-set.js.
 
 Main modules:
 - src/ai/document-plan.js
@@ -109,17 +112,19 @@ Main modules:
 - src/docs/write-doc-set.js
 
 User-visible functionality:
-Produces structured documentation sets and plans, converts analysis into written sections and ready-to-publish docs.
+Generate structured documentation sets from analysis results and write them to disk or hand off to publishers; includes AI-assisted document planning and section creation.
 
 Dependencies:
-- AI & Machine Learning (src/ai/provider.js and prompts)
-- Rendering & Output
+- AI & Machine Learning
+- Analysis & Detection
 - Shared Utilities
+- Rendering & Output
+
+---
 
 ## Domain: Rendering & Output
 
-Business explanation
-Handles formatting and converting analysis and document structures into final outputs (maps, diffs, reports). Implements the renderer pipeline pattern.
+Content rendering, formatting and output generation used to turn analysis and document plans into consumable formats. Evidence: renderers include render.js, renderAnalysis.js, renderDiff.js, renderMap.js under src/renderers.
 
 Main modules:
 - src/renderers/render.js
@@ -128,157 +133,156 @@ Main modules:
 - src/renderers/renderMap.js
 
 User-visible functionality:
-Creates human-readable artifacts such as maps, diffs and formatted analysis reports that are consumable by stakeholders.
+Produce human-readable views and artifacts: rendered analyses, diffs, and maps that feed publishers or documentation writers.
 
 Dependencies:
-- Analysis & Detection (renders its outputs)
+- Analysis & Detection
 - Documentation
 - Shared Utilities
-- Publishing & Delivery (supplies content to publishers)
+
+---
 
 ## Domain: CLI & Commands
 
-Business explanation
-Provides command-line interfaces and prompt helpers to operate the tool from terminals, supporting developer workflows.
+Command-line interface scripts and prompt definitions enabling users to run scanning and generation workflows from the terminal. Evidence: src/ai/prompts.js and bin directory.
 
 Main modules:
 - src/ai/prompts.js
 - bin
 
 User-visible functionality:
-Allows execution of scans, generation and publishing workflows from the command line; supplies prompt templates for AI-driven steps.
+Terminal commands to invoke scans, analyses, document generation and publishing; CLI prompts used in interactive flows.
 
 Dependencies:
-- Shared Utilities
 - Core Engine
-- AI & Machine Learning (prompts integrate with provider)
+- Documentation
+- Shared Utilities
+
+---
 
 ## Domain: Core Engine
 
-Business explanation
-Implements foundational business logic that drives scanning, diffing and core workflows; this is the kernel of the application's functionality.
+Foundational business logic for repository scanning and diffing. Evidence: core modules include src/core/diff.js and src/core/scan.js.
 
 Main modules:
 - src/core/diff.js
 - src/core/scan.js
 
 User-visible functionality:
-Performs the primary actions: scanning repositories and computing diffs that feed analysis and documentation outputs.
+Perform codebase scans and compute diffs that drive analysis pipelines, documentation generation and change reporting.
 
 Dependencies:
-- Configuration (src/core/config.js)
+- Configuration
+- Data Layer
 - Shared Utilities
-- Data Layer (for config/schema)
+
+---
 
 ## Domain: AI & Machine Learning
 
-Business explanation
-Encapsulates AI/ML provider integration to enable intelligent features such as content generation and domain inference.
+Integration layer for ML/LLM providers and intelligent features. Evidence: src/ai/provider.js and related AI modules under src/ai (prompts, document-plan).
 
 Main modules:
 - src/ai/provider.js
 
 User-visible functionality:
-Enables features like automated document planning, section generation, and inference-driven analysis used in reporting and docs.
+Supply AI-backed capabilities used by documentation generation and content planning (e.g., document planning and section generation).
 
 Dependencies:
-- Shared Utilities
 - Documentation
-- Analysis & Detection (domain-inference leverages AI)
+- Shared Utilities
+
+---
 
 ## Domain: UI Components
 
-Business explanation
-Contains reusable components or helpers for building context and assembling UI-related data structures used by analyzers or front-ends.
+Reusable user interface helpers used by analysis tooling. Evidence: src/analyzers/context-builder.js is listed under UI Components but placed within analyzers.
 
 Main modules:
 - src/analyzers/context-builder.js
 
 User-visible functionality:
-Supplies contextual bundles used by analysis and rendering steps to create clearer outputs for consumers.
+Support building contextual UI elements or contextualized outputs used in renderers or documentation—enables richer, structured views of analysis results.
 
 Dependencies:
 - Analysis & Detection
-- Shared Utilities
+- Rendering & Output
+
+---
 
 ## Domain: Data Layer
 
-Business explanation
-Defines data models, schemas, and persistence-related configuration supporting consistent data handling across the system.
+Schema and data modeling for configuration and persistence. Evidence: src/core/config-schema.js is registered under Data Layer.
 
 Main modules:
 - src/core/config-schema.js
 
 User-visible functionality:
-Ensures configuration and persisted artifacts adhere to expected schemas, improving reliability of scans and outputs.
+Provide validated configuration structures and typed schemas used when scanning or executing flows; ensures consistent configuration-driven behavior.
 
 Dependencies:
 - Configuration
-- Core Engine
 - Shared Utilities
+
+---
 
 ## Domain: Configuration
 
-Business explanation
-Centralizes application configuration and environment settings used by core and supporting modules.
+Application configuration and environment settings support. Evidence: src/core/config.js is listed under Configuration.
 
 Main modules:
 - src/core/config.js
 
 User-visible functionality:
-Controls runtime behavior (scan options, publishing targets, environment flags) affecting what features are executed.
+Centralize runtime configuration for scans, analysis, rendering and publishers so workflows behave consistently across environments.
 
 Dependencies:
 - Shared Utilities
-- Data Layer
-- Core Engine
+
+---
 
 ## Domain: Delivery
 
-Business explanation
-Implements content delivery actions, like posting comments or delivering outputs to specific channels.
+Content delivery and distribution channels for feedback or comments. Evidence: single module src/delivery/comment.js.
 
 Main modules:
 - src/delivery/comment.js
 
 User-visible functionality:
-Delivers notifications or content into channels (for example, comments), making analysis actionable in workflows.
+Post delivery artifacts or contextual comments (for example, code review comments or publication notifications) as part of publishing workflows.
 
 Dependencies:
 - Publishing & Delivery
 - Shared Utilities
 
+---
+
 ## Domain: Search & Discovery
 
-Business explanation
-Supports indexing, search, and discovery mechanisms for published content or generated artifacts.
+Search functionality, filtering and content discovery related to publishing. Evidence: src/publishers/index.js is specifically listed under this domain.
 
 Main modules:
 - src/publishers/index.js
 
 User-visible functionality:
-Enables locating published documents or artifacts across outputs, improving access to generated knowledge.
+Index and discover published content or available publisher targets; supports confident selection and retrieval of artifacts for users or automation.
 
 Dependencies:
 - Publishing & Delivery
 - Rendering & Output
-- Shared Utilities
+
+---
 
 ## Domain: Analytics & Reporting
 
-Business explanation
-Provides metrics collection and reporting utilities used to visualize usage, performance, or quality data.
+Data visualization and metrics used across the product. Evidence: src/utils/metrics.js is present and categorized under Analytics & Reporting.
 
 Main modules:
 - src/utils/metrics.js
 
 User-visible functionality:
-Produces measurable insights and dashboards from analyses, supporting decision-making and continuous improvement.
+Expose usage and performance metrics, provide reporting primitives that inform dashboards, analysis outputs and publishing insights.
 
 Dependencies:
 - Shared Utilities
-- Analysis & Detection
-- Rendering & Output
-
-Notes
-- The repo exhibits patterns such as a core/kernel architecture, renderer pipeline, multi-output publishing, and a shared utility layer. The tests directory is an orchestrator, and src is critical shared infrastructure (imported by many modules), which supports the dependency relationships above. If additional dependency detail is required, source-level import graphs would be necessary.
+- Core Engine

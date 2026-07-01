@@ -7,12 +7,6 @@
 
 ## cli Command Flow
 
-A command-line invocation starts in the CLI entry point and pulls in shared infrastructure before accessing secret configuration.
-
 ## robustness.test Request Flow
 
-A robustness test run pulls in lightweight telemetry hooks and secret configuration before executing assertions.
-
 ## extended-analysis.test Request Flow
-
-An analysis-focused test runs and directly exercises the renderer that produces human-readable analysis output.

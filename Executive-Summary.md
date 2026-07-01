@@ -7,36 +7,20 @@
 
 ## What This System Does
 
-RepoLens appears to be a command-line driven repository analysis and documentation pipeline. It scans code (core modules include src/core/scan.js and src/core/diff.js), runs multiple static analyzers (examples: codeowners, complexity, dependency-graph, drift detection, flow and GraphQL analyzers), assembles contextual information, renders analysis outputs (render.js, renderAnalysis.js, renderDiff.js, renderMap.js), generates structured documentation (document-plan.js, generate-sections.js, docs generators), and publishes artifacts to multiple channels (Confluence, GitHub Wiki, Markdown, Notion). The codebase also includes a provider for model-based features (src/ai/provider.js) and a dedicated test suite.
+RepoLens is a Node.js/JavaScript repository analysis and documentation pipeline. It scans source trees (scan/diff core), runs multiple static analyzers (complexity, dependency-graph, drift, codeowners, jsdoc, GraphQL and flow inference), builds contextual document plans and sections (src/ai/document-plan.js, src/ai/generate-sections.js), renders outputs, and publishes them to multiple targets (Confluence, GitHub Wiki, Markdown, Notion). The system exposes CLI entry points and produces delivery artifacts and comments rather than web pages or API routes (no pages or APIs detected). An AI provider module is present to augment generation tasks.
 
 ## Who It Serves
 
-Engineering and documentation stakeholders: repository maintainers and developers who need automated analysis and drift detection; technical writers and documentation teams who require generated document sets and multi-channel publishing; release or delivery engineers who use publishing and delivery modules. The presence of a CLI, test orchestrator, and publisher modules indicates usage in developer workflows and CI/CD tasks.
+Engineering and documentation teams, QA/test engineers, and platform or release engineers who need automated repository analysis, documentation generation, multi-channel publishing, and traceable delivery (commenting) workflows. The presence of dedicated test infrastructure indicates active investment in quality and verification.
 
 ## Core Capabilities
 
-- Repository scanning and diffing via core engine modules.  
-- Static analysis and pattern detection across multiple concern-specific analyzers.  
-- Context building and model-backed enrichment via a provider module.  
-- Rendering and packaging of analysis and diffs into consumable outputs.  
-- Documentation generation and section assembly.  
-- Multi-target publishing (Confluence, GitHub Wiki, Markdown, Notion) and delivery hooks (comment delivery).  
-- Dedicated test infrastructure (tests module coordinates a large portion of the codebase).
+Repository scanning and diffing (src/core/scan.js, src/core/diff.js); static analysis and detection (src/analyzers/* including complexity-analyzer, dependency-graph, drift-detector, codeowners, jsdoc, graphql-analyzer); AI-augmented document planning and content generation (src/ai/* and src/ai/provider.js); rendering and output pipelines (src/renderers/*); multi-output publishing to Confluence, GitHub Wiki, Notion and Markdown (src/publishers/* and src/publishers/publish.js); delivery/comment hooks (src/delivery/comment.js); shared utility services (src/utils/*) and a CLI surface (bin, src/ai/prompts.js).
 
 ## Main System Areas
 
-- Analysis & Detection: analyzers for complexity, dependency graphs, drift, docs and code patterns.  
-- Core Engine: scanning and diffing foundations.  
-- Rendering & Output: formatting analysis, diffs, and maps for consumption.  
-- Documentation & Publishing: document planning, section generation, and multi-output publishers.  
-- Shared Utilities: logging, rate limiting, branch handling, error utilities used across the stack.  
-- Testing: a dedicated test suite and fixtures that orchestrate broad coverage.  
-- Machine-learning integration: a provider module for model-backed enrichment.  
-- CLI & Delivery: prompts/CLI pieces and delivery/comment integration.
+Analysis & Detection: collection of analyzers for static inspection and pattern detection. Documentation: AI-backed document planning and doc-set generation (src/docs/*). Rendering & Output: renderer pipeline that formats analysis and docs into deliverables. Publishing & Delivery: multi-target publishers and delivery/comment module for distribution. Core Engine: scan and diff implement the kernel scanning workflow. Shared Utilities: logging, rate-limiting, branch and cache helpers used across modules. Testing: a dedicated test suite orchestrates broad verification. AI & ML: provider integration for generation-related features. Configuration and data: config modules and a schema indicate structured runtime configuration. Search/metrics: lightweight publisher index and metrics utilities for discovery and reporting.
 
 ## Operational and Architectural Risks
 
-- High central coupling: a top-level shared module (src) is referenced as critical shared infrastructure and is imported by many modules (depRole indicates it is imported by 62 modules), creating a single point of coupling.  
-- Test orchestration centrality: the tests module is recorded as coordinating 61 modules, indicating heavy reliance on a centralized test infrastructure.  
-- No detected runtime HTTP surface: pagesDetected and apiRoutesDetected are both 0, confirming no web pages or API endpoints exist in this codebase (operational expectation should match this).  
-- Minimal declared toolchain: techStack lists Node.js, JavaScript and Vitest but shows empty frameworks and buildTools entries, indicating no explicit framework/build-tool declarations in the scanned metadata.
+High central coupling: a critical shared 'src' infrastructure element is imported broadly (noted as imported by many modules), creating a single-point of coupling. Test maintenance burden: the tests module is an orchestrator coordinating many modules, implying heavy test surface to maintain. Multi-target consistency risk: multiple publisher implementations (Confluence, GitHub Wiki, Notion, Markdown) increase operational surface for keeping outputs consistent. Operational dependency on AI provider: presence of src/ai/provider.js implies runtime reliance on an external model/provider that will require configuration and monitoring. Headless/CLI-only surface: no web pages or API routes were detected, which constrains integration patterns to CLI or library usage rather than a web/API service.
