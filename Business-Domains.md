@@ -5,66 +5,246 @@
 ---
 # Business Domains
 
-## Testing
+## Domain: Testing
 
-**Dependencies:** Shared Utilities, Core Engine, Analysis & Detection, Rendering & Output
+Business explanation
+The Testing domain contains test suites, fixtures, and utilities that ensure RepoLens functions correctly. It is the primary orchestrator for quality assurance and coordinates many modules across the codebase.
 
-## Analysis & Detection
+Main modules:
+- tests
 
-**Dependencies:** Shared Utilities, Core Engine, Data Layer, Configuration, UI Components
+User-visible functionality:
+Provides internal verification of features; no direct user-facing features. Ensures that other domains remain reliable through automated tests.
 
-## Shared Utilities
+Dependencies:
+Shared Utilities; Core Engine; Analysis & Detection; Rendering & Output (serves as the verification layer for most domains)
 
-**Dependencies:** 
+## Domain: Analysis & Detection
 
-## Other
+Business explanation
+Analysis & Detection performs static inspection and pattern recognition across repositories. It encapsulates analyzers that infer ownership, complexity, dependency graphs, domain boundaries, and code drift to surface actionable insights about code health and structure.
 
-**Dependencies:** Shared Utilities, Core Engine
+Main modules:
+- src/analyzers/codeowners.js
+- src/analyzers/complexity-analyzer.js
+- src/analyzers/dependency-graph.js
+- src/analyzers/domain-inference.js
+- src/analyzers/drift-detector.js
 
-## Publishing & Delivery
+User-visible functionality:
+Produces analysis results and signals (e.g., complexity reports, owner hints, dependency maps) that can be rendered or published for stakeholders.
 
-**Dependencies:** Rendering & Output, Documentation, Shared Utilities, Delivery, Search & Discovery
+Dependencies:
+Shared Utilities; Core Engine; Rendering & Output; Configuration
 
-## Documentation
+## Domain: Shared Utilities
 
-**Dependencies:** AI & Machine Learning, Rendering & Output, Shared Utilities, Publishing & Delivery
+Business explanation
+Shared Utilities collects common helpers used across RepoLens — logging, error handling, rate limiting, branch utilities and lightweight caches — providing consistent infrastructure for other domains.
 
-## Rendering & Output
+Main modules:
+- src/utils/branch.js
+- src/utils/doc-cache.js
+- src/utils/errors.js
+- src/utils/logger.js
+- src/utils/rate-limit.js
 
-**Dependencies:** Shared Utilities, Core Engine, Analysis & Detection, Documentation
+User-visible functionality:
+Indirectly improves reliability and consistency of user-facing features by standardizing logging, error messages, and performance protections.
 
-## CLI & Commands
+Dependencies:
+Configuration; Core Engine (used by many higher-level modules)
 
-**Dependencies:** Core Engine, AI & Machine Learning, Shared Utilities, Documentation
+## Domain: Other
 
-## Core Engine
+Business explanation
+The Other domain represents uncategorized or root-level functionality held in the repository root area (src). It contains critical shared infrastructure and miscellaneous utilities not yet classified.
 
-**Dependencies:** Data Layer, Configuration, Shared Utilities, Analysis & Detection
+Main modules:
+- src
 
-## AI & Machine Learning
+User-visible functionality:
+Hosts foundational code that enables many features; no discrete end-user feature by itself.
 
-**Dependencies:** Shared Utilities, Core Engine, Documentation
+Dependencies:
+Shared Utilities; Core Engine; all domains that import src (acts as baseline/infrastructure)
 
-## UI Components
+## Domain: Publishing & Delivery
 
-**Dependencies:** Analysis & Detection, Rendering & Output, Shared Utilities
+Business explanation
+Publishing & Delivery handles creation and distribution of generated content to external systems such as Confluence, GitHub Wiki, Notion, and markdown outputs. It centralizes multi-channel content delivery.
 
-## Data Layer
+Main modules:
+- src/publishers/confluence.js
+- src/publishers/github-wiki.js
+- src/publishers/markdown.js
+- src/publishers/notion.js
+- src/publishers/publish.js
 
-**Dependencies:** Configuration, Core Engine, Shared Utilities
+User-visible functionality:
+Delivers analyzed and rendered documents to target platforms so teams can consume reports, documentation and findings in their chosen tools.
 
-## Configuration
+Dependencies:
+Rendering & Output; Documentation; Delivery; Shared Utilities
 
-**Dependencies:** Shared Utilities
+## Domain: Documentation
 
-## Delivery
+Business explanation
+Documentation generates structured document plans and composes sections into coherent documentation sets. It orchestrates content assembly for publishing and capture of analysis results into readable form.
 
-**Dependencies:** Publishing & Delivery, Shared Utilities
+Main modules:
+- src/ai/document-plan.js
+- src/ai/generate-sections.js
+- src/docs/generate-doc-set.js
+- src/docs/write-doc-set.js
 
-## Search & Discovery
+User-visible functionality:
+Produces document plans and assembled documentation artifacts (sets of pages or markdown) for sharing analysis, architecture summaries, and knowledge.
 
-**Dependencies:** Publishing & Delivery, Rendering & Output, Shared Utilities
+Dependencies:
+AI & Machine Learning; Rendering & Output; Publishing & Delivery; Shared Utilities
 
-## Analytics & Reporting
+## Domain: Rendering & Output
 
-**Dependencies:** Shared Utilities, Rendering & Output, Publishing & Delivery
+Business explanation
+Rendering & Output transforms analysis and documentation artifacts into formatted outputs: rendered analysis views, diffs, maps, and final rendered documents suitable for publishing.
+
+Main modules:
+- src/renderers/render.js
+- src/renderers/renderAnalysis.js
+- src/renderers/renderDiff.js
+- src/renderers/renderMap.js
+
+User-visible functionality:
+Generates human-readable renderings (reports, diffs, dependency maps) that are consumed directly or passed to publishers.
+
+Dependencies:
+Analysis & Detection; Documentation; Shared Utilities; Publishing & Delivery
+
+## Domain: CLI & Commands
+
+Business explanation
+The CLI & Commands domain provides command-line entry points and prompt utilities to operate RepoLens from terminals. It encapsulates prompts and executable binaries.
+
+Main modules:
+- src/ai/prompts.js
+- bin
+
+User-visible functionality:
+Enables command-line interactions to run scans, generate reports, and trigger publishing flows from terminal sessions.
+
+Dependencies:
+Core Engine; Shared Utilities; AI & Machine Learning; Documentation
+
+## Domain: Core Engine
+
+Business explanation
+Core Engine is the kernel of RepoLens, implementing fundamental operations such as scanning repositories and computing diffs. It provides the central workflows that orchestrate analyzers and renderers.
+
+Main modules:
+- src/core/diff.js
+- src/core/scan.js
+
+User-visible functionality:
+Powers repository scans and change analyses which form the raw outputs used by renderers and publishers.
+
+Dependencies:
+Shared Utilities; Configuration; Analysis & Detection; Rendering & Output
+
+## Domain: AI & Machine Learning
+
+Business explanation
+AI & Machine Learning contains the provider integration that enables intelligent features and generative workflows (LLM support) used by documentation and prompting components.
+
+Main modules:
+- src/ai/provider.js
+
+User-visible functionality:
+Enables generation of document plans, section content, and enhanced analysis summaries through model-backed features.
+
+Dependencies:
+Documentation; CLI & Commands; Shared Utilities
+
+## Domain: UI Components
+
+Business explanation
+UI Components hosts reusable building blocks for interactive or contextual features used by analyzers to build richer context bundles for outputs.
+
+Main modules:
+- src/analyzers/context-builder.js
+
+User-visible functionality:
+Supports richer, contextualized output in rendered reports (context enrichment) though not a standalone end-user UI in this code snapshot.
+
+Dependencies:
+Analysis & Detection; Rendering & Output; Shared Utilities
+
+## Domain: Data Layer
+
+Business explanation
+The Data Layer contains schema or data model definitions that govern configuration and persisted structures used by RepoLens workflows.
+
+Main modules:
+- src/core/config-schema.js
+
+User-visible functionality:
+Ensures consistent interpretation of configuration and data used during scans and document generation; not directly user-facing.
+
+Dependencies:
+Configuration; Core Engine; Shared Utilities
+
+## Domain: Configuration
+
+Business explanation
+Configuration centralizes environment and runtime settings used across the application, allowing scans and publishing to adapt to different contexts.
+
+Main modules:
+- src/core/config.js
+
+User-visible functionality:
+Controls operational behavior such as scan parameters, publishing targets, and integrations; users interact indirectly via CLI or config files.
+
+Dependencies:
+Shared Utilities; Core Engine; Data Layer; Publishing & Delivery
+
+## Domain: Delivery
+
+Business explanation
+Delivery implements channel-specific delivery mechanisms for inline interactions such as comments or notifications tied to analysis outputs.
+
+Main modules:
+- src/delivery/comment.js
+
+User-visible functionality:
+Delivers comments or contextual feedback into external systems (e.g., pull requests) derived from analysis results.
+
+Dependencies:
+Publishing & Delivery; Rendering & Output; Analysis & Detection
+
+## Domain: Search & Discovery
+
+Business explanation
+Search & Discovery provides indexing or publisher-level entry points that support locating and surfacing generated content, aiding discovery across outputs.
+
+Main modules:
+- src/publishers/index.js
+
+User-visible functionality:
+Helps teams find published artifacts and navigate generated documentation or reports through publisher entry points.
+
+Dependencies:
+Publishing & Delivery; Rendering & Output; Documentation
+
+## Domain: Analytics & Reporting
+
+Business explanation
+Analytics & Reporting supplies metrics and instrumentation helpers to measure usage, performance, and outcomes of RepoLens features.
+
+Main modules:
+- src/utils/metrics.js
+
+User-visible functionality:
+Enables capture of telemetry and metrics that can be used to produce dashboards or internal reports about tool usage and analysis outcomes.
+
+Dependencies:
+Shared Utilities; Rendering & Output; Publishing & Delivery

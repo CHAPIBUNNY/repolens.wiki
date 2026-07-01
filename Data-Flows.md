@@ -5,53 +5,14 @@
 ---
 # Data Flows
 
-## # Data Flows
-
 ## cli Command Flow
 
-This flow describes what happens when the command-line interface is invoked. The CLI entry module (src/cli) is the starting point: it orchestrates runtime behavior, relies on a shared logging facility for output and diagnostics, and loads the secrets module to obtain required secret data. The path is short and direct — logging is a widely shared infrastructure and secrets are a leaf dependency.
+A user invokes the command-line interface (src/cli). The CLI bootstraps by importing its declared modules, routes logging through the shared logger utility, and reads secrets when needed to perform authenticated operations or configuration lookups. The flow is short and linear: entry point → shared infra → secrets store. The CLI imports ~20 modules and relies on logger for cross-cutting concerns and secrets for sensitive configuration.
 
-Flow steps:
-1. `cli` (entry point, imports 20 modules)
-2. `logger` (shared infrastructure, used by 37 files)
-3. `secrets` (leaf — no further dependencies)
+## robustness.test Request Flow
 
-Involved modules:
-- src/cli
-- src/utils/logger
-- src/utils/secrets
+Running the robustness test (tests/robustness.test) triggers an import chain that exercises shared telemetry and may read secrets. The test file orchestrates test scenarios (imports ~10 modules), forwards metrics via the telemetry utility, and accesses secrets where necessary for test fixtures or external integrations.
 
-Critical dependencies:
-This flow depends critically on src/utils/logger for runtime logging and src/utils/secrets for any secret configuration or credentials. The flow is marked critical in the scan.
+## extended-analysis.test Request Flow
 
-## ## robustness.test Request Flow
-
-This flow traces a test-run entry for robustness checks. When the test suite file tests/robustness.test runs (Vitest is the test framework present in the project), it imports a telemetry utility to record metrics and also pulls in the secrets module. Telemetry is a shared infrastructure used by a small set of files; secrets remain a leaf dependency.
-
-Flow steps:
-1. `robustness.test` (entry point, imports 10 modules)
-2. `telemetry` (shared infrastructure, used by 5 files)
-3. `secrets` (leaf — no further dependencies)
-
-Involved modules:
-- tests/robustness.test
-- src/utils/telemetry
-- src/utils/secrets
-
-Critical dependencies:
-This test flow depends on src/utils/telemetry for metric/telemetry capture and on src/utils/secrets for any secret data required during tests. The flow is flagged critical in the analysis.
-
-## ## extended-analysis.test Request Flow
-
-This flow shows how the extended analysis test triggers rendering logic. The test entry tests/extended-analysis.test imports a renderer module (renderAnalysis) that performs the final output rendering for the analysis; renderAnalysis is a leaf module with no further imports, making the chain concise and focused on the renderer pipeline.
-
-Flow steps:
-1. `extended-analysis.test` (entry point, imports 5 modules)
-2. `renderAnalysis` (leaf — no further dependencies)
-
-Involved modules:
-- tests/extended-analysis.test
-- src/renderers/renderAnalysis
-
-Critical dependencies:
-The flow depends on src/renderers/renderAnalysis to produce rendered analysis output. It is marked critical in the scan and sits within the project's renderer pipeline pattern.
+Executing the extended analysis test (tests/extended-analysis.test) runs a focused import chain that culminates in the renderAnalysis renderer. The test orchestrates analysis scenarios (imports ~5 modules) and invokes renderAnalysis to produce or validate rendered analysis output. renderAnalysis is a terminal module with no further dependencies.
