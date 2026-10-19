@@ -1,4 +1,4 @@
-### RepoLens [dependabot-npm_and_yarn-js-yaml-431]
+### RepoLens
 
 [[Home]]
 
